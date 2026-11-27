@@ -1,0 +1,185 @@
+import XCTest
+@testable import PuzzelknechtCore
+
+/// Kleiner deterministischer Zufallsgenerator für reproduzierbare Testbilder.
+struct LCG: RandomNumberGenerator {
+    var state: UInt64
+    mutating func next() -> UInt64 {
+        state = state &* 6364136223846793005 &+ 1442695040888963407
+        return state
+    }
+}
+
+/// Glattes Zufallsmuster: grobes Rauschen hochskaliert, zwei Oktaven.
+func noisePlane(width: Int, height: Int, rng: inout LCG) -> Plane {
+    func octave(_ gw: Int, _ gh: Int, _ amp: Float) -> Plane {
+        var p = Plane(width: gw, height: gh)
+        for i in 0..<p.data.count { p.data[i] = Float.random(in: 0...amp, using: &rng) }
+        return p.resized(width: width, height: height)
+    }
+    let a = octave(max(2, width / 20), max(2, height / 20), 160)
+    let b = octave(max(2, width / 6), max(2, height / 6), 80)
+    return Plane(width: width, height: height, data: zip(a.data, b.data).map { $0 + $1 + 10 })
+}
+
+/// Maske eines inneren Teils im Ausschnitt mit Rand `m`: Nasen rechts und unten, Löcher links und oben.
+func pieceMask(cell: Int, margin m: Int) -> Plane {
+    let s = cell + 2 * m
+    var p = Plane(width: s, height: s)
+    for y in m..<(m + cell) { for x in m..<(m + cell) { p[x, y] = 1 } }
+    let rad = Double(cell) * 0.15, off = Double(cell) * 0.16
+    func disc(_ cx: Double, _ cy: Double, _ v: Float) {
+        for y in 0..<s { for x in 0..<s where (Double(x) - cx) * (Double(x) - cx) + (Double(y) - cy) * (Double(y) - cy) <= rad * rad { p[x, y] = v } }
+    }
+    let mid = Double(m) + Double(cell) / 2
+    disc(Double(m + cell) + off, mid, 1)      // rechts Nase
+    disc(mid, Double(m + cell) + off, 1)      // unten Nase
+    disc(Double(m) + off, mid, 0)             // links Loch
+    disc(mid, Double(m) + off, 0)             // oben Loch
+    // Hälse
+    let neck = Int(Double(cell) * 0.09)
+    for y in (Int(mid) - neck)...(Int(mid) + neck) {
+        for x in (m + cell - 2)..<(m + cell + Int(off)) { p[x, y] = 1 }
+        for x in m..<(m + Int(off)) { p[x, y] = 0 }
+    }
+    for x in (Int(mid) - neck)...(Int(mid) + neck) {
+        for y in (m + cell - 2)..<(m + cell + Int(off)) { p[x, y] = 1 }
+        for y in m..<(m + Int(off)) { p[x, y] = 0 }
+    }
+    return p
+}
+
+final class GridTests: XCTestCase {
+    func testGuessMatchesCommonFormats() {
+        XCTAssertEqual(PuzzleGrid.guess(pieceCount: 1000, aspect: 68.0 / 48.5), PuzzleGrid(rows: 27, cols: 38))
+        // Seitenverhältnis aus einem leicht verzerrten Foto
+        XCTAssertEqual(PuzzleGrid.guess(pieceCount: 1000, aspect: 1.419), PuzzleGrid(rows: 27, cols: 38))
+        XCTAssertEqual(PuzzleGrid.guess(pieceCount: 500, aspect: 1.5), PuzzleGrid(rows: 18, cols: 27))
+        // Hochformat
+        XCTAssertEqual(PuzzleGrid.guess(pieceCount: 1000, aspect: 48.5 / 68.0), PuzzleGrid(rows: 38, cols: 27))
+    }
+
+    func testIndexAndRegion() {
+        let g = PuzzleGrid(rows: 27, cols: 38)
+        XCTAssertEqual(g.index(row: 2, col: 5), 2 * 38 + 5)
+        let cell = g.cell(at: 81)
+        XCTAssertEqual(cell.row, 2); XCTAssertEqual(cell.col, 5)
+        for (r, c, er, ec) in [(0, 0, 0, 0), (26, 37, 2, 2), (13, 19, 1, 1)] {
+            let reg = g.region(row: r, col: c)
+            XCTAssertEqual(reg.row, er); XCTAssertEqual(reg.col, ec)
+        }
+    }
+}
+
+final class PlaneTests: XCTestCase {
+    func testRot90MatchesNumpy() {
+        // np.rot90([[1,2,3],[4,5,6]]) == [[3,6],[2,5],[1,4]]
+        let p = Plane(width: 3, height: 2, data: [1, 2, 3, 4, 5, 6])
+        let r = p.rotated90(1)
+        XCTAssertEqual(r.width, 2)
+        XCTAssertEqual(r.height, 3)
+        XCTAssertEqual(r.data, [3, 6, 2, 5, 1, 4])
+        XCTAssertEqual(p.rotated90(4), p)
+        XCTAssertEqual(p.rotated90(2).data, [6, 5, 4, 3, 2, 1])
+    }
+
+    func testResizeKeepsMean() {
+        let c = Plane(width: 8, height: 6, repeating: 7)
+        XCTAssertTrue(c.resized(width: 4, height: 3).data.allSatisfy { abs($0 - 7) < 1e-4 })
+        XCTAssertTrue(c.resized(width: 13, height: 9).data.allSatisfy { abs($0 - 7) < 1e-4 })
+        var chk = Plane(width: 4, height: 4)
+        for y in 0..<4 { for x in 0..<4 { chk[x, y] = Float((x + y) % 2) * 2 } }
+        XCTAssertTrue(chk.resized(width: 2, height: 2).data.allSatisfy { abs($0 - 1) < 1e-4 })
+    }
+
+    func testRotateBackAndForth() {
+        var rng = LCG(state: 1)
+        let p = noisePlane(width: 80, height: 60, rng: &rng)
+        let back = p.rotated(degrees: 30).rotated(degrees: -30)
+        // Mitte vergleichen (Ränder sind abgeschnitten bzw. aufgefüllt)
+        let cx = back.width / 2, cy = back.height / 2
+        XCTAssertEqual(back[cx, cy], p[40, 30], accuracy: 6)
+    }
+
+    func testErodeShrinksSquare() {
+        var p = Plane(width: 20, height: 20)
+        for y in 5..<15 { for x in 5..<15 { p[x, y] = 1 } }
+        let e = p.eroded(size: 3)
+        XCTAssertEqual(e.setCount, 8 * 8)
+        let bb = e.boundingBox!
+        XCTAssertEqual([bb.x0, bb.y0, bb.x1, bb.y1], [6, 6, 14, 14])
+    }
+}
+
+final class PieceTests: XCTestCase {
+    func testBodyIgnoresTabsAndFindsStraightEdges() {
+        let m = pieceMask(cell: 60, margin: 20)
+        let (body, flats) = PieceShape.body(mask: m)
+        XCTAssertEqual(Double(body.x0), 20, accuracy: 1)
+        XCTAssertEqual(Double(body.y0), 20, accuracy: 1)
+        XCTAssertEqual(Double(body.x1), 80, accuracy: 1)
+        XCTAssertEqual(Double(body.y1), 80, accuracy: 1)
+        XCTAssertFalse(flats.any, "inneres Teil hat keine gerade Außenkante")
+
+        // Randteil: oben gerade (Loch oben auffüllen)
+        var edge = m
+        for y in 20..<40 { for x in 20..<80 { edge[x, y] = 1 } }
+        let (_, f2) = PieceShape.body(mask: edge)
+        XCTAssertTrue(f2.top)
+        XCTAssertFalse(f2.bottom || f2.left || f2.right)
+    }
+
+    func testAlignmentAngleUndoesRotation() {
+        let m = pieceMask(cell: 60, margin: 25)
+        for angle in [17.0, -8.0, 33.0] {
+            let rotated = m.rotated(degrees: angle).thresholded()
+            let a = PieceShape.alignmentAngle(mask: rotated)
+            // a gleicht die Drehung aus (modulo 90°)
+            var d = (a + angle).truncatingRemainder(dividingBy: 90)
+            if d > 45 { d -= 90 }
+            if d < -45 { d += 90 }
+            XCTAssertEqual(d, 0, accuracy: 1.0, "Drehung \(angle)° → geschätzt \(a)°")
+        }
+    }
+}
+
+final class MatcherTests: XCTestCase {
+    /// Künstliches Poster, ein Teil daraus ausgeschnitten, gedreht, vergrößert, mit Farbstich.
+    func testFindsCutOutPiece() {
+        var rng = LCG(state: 42)
+        let grid = PuzzleGrid(rows: 8, cols: 10)
+        let cell = 40
+        let W = grid.cols * cell, H = grid.rows * cell
+        let poster = RGBImage(r: noisePlane(width: W, height: H, rng: &rng),
+                              g: noisePlane(width: W, height: H, rng: &rng),
+                              b: noisePlane(width: W, height: H, rng: &rng))
+        let prepared = PreparedPoster(poster: poster, grid: grid)
+
+        for (row, col) in [(3, 6), (1, 2), (6, 8)] {
+            let m = cell * 3 / 10
+            let crop = poster.paddedReplicate(m).cropped(x: col * cell, y: row * cell, width: cell + 2 * m, height: cell + 2 * m)
+            let mask = pieceMask(cell: cell, margin: m)
+            // wie ein Foto: größer, gedreht, anderer Farbstich, auf grauem Grund
+            var img = crop.resized(width: crop.width * 3, height: crop.height * 3)
+            var msk = mask.resized(width: crop.width * 3, height: crop.height * 3)
+            img = RGBImage(r: img.r.mapped { $0 * 0.85 }, g: img.g, b: img.b.mapped { $0 * 1.1 })
+            img = img.rotated90(1).rotated(degrees: 12, fill: 128)
+            msk = msk.rotated90(1).rotated(degrees: 12)
+
+            guard let piece = PreparedPiece(image: img, mask: msk) else { return XCTFail("Teil nicht vorbereitet") }
+            let result = Matcher.locate(piece, in: prepared)
+            XCTAssertEqual(result.candidates.first?.row, row, "Teil \(row),\(col): \(result.candidates)")
+            XCTAssertEqual(result.candidates.first?.col, col)
+            XCTAssertTrue(result.isConfident)
+            // Kandidaten liegen mindestens 2 Zellen auseinander
+            let c = result.candidates
+            for i in 0..<c.count { for j in (i + 1)..<c.count {
+                XCTAssertGreaterThanOrEqual(max(abs(c[i].row - c[j].row), abs(c[i].col - c[j].col)), 2)
+            } }
+
+            // gelegte Zelle wird nicht mehr vorgeschlagen
+            let excl = Matcher.locate(piece, in: prepared, excluded: [grid.index(row: row, col: col)])
+            XCTAssertFalse(excl.candidates.contains { $0.row == row && $0.col == col })
+        }
+    }
+}

@@ -1,0 +1,556 @@
+{
+  "sourceLanguage": "de",
+  "version": "1.0",
+  "strings": {
+    "%lld von %lld Teilen gelegt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld pieces placed"
+          }
+        }
+      }
+    },
+    "Abbrechen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "Alle Fotos werden nur auf diesem iPhone verarbeitet und gespeichert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All photos are processed and stored only on this iPhone."
+          }
+        }
+      }
+    },
+    "Alle Teile wieder als nicht gelegt markieren?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark all pieces as not placed again?"
+          }
+        }
+      }
+    },
+    "Auf dem Foto wurde kein Puzzleteil erkannt. Am besten das Teil einzeln auf einen einfarbigen Untergrund legen und von oben fotografieren.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puzzle piece was found in the photo. Put the piece on its own on a plain background and take the photo from above."
+          }
+        }
+      }
+    },
+    "Aus Teilezahl und Seitenverhältnis geschätzt. Bitte prüfen: Die Linien sollten ungefähr auf den Teilen liegen. Ein Puzzle mit 1000 Teilen hat meist 38 × 27.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated from the number of pieces and the aspect ratio. Please check: the lines should roughly follow the pieces. A 1000-piece puzzle is usually 38 × 27."
+          }
+        }
+      }
+    },
+    "Damit beim Puzzeln noch etwas zu tun bleibt, zeigt die App zuerst nur den ungefähren Bereich.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So that there is still something left to do, the app first shows only the rough area."
+          }
+        }
+      }
+    },
+    "Das Foto konnte nicht gelesen werden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The photo could not be read."
+          }
+        }
+      }
+    },
+    "Das Teil soll etwa ein Drittel des Bilds füllen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The piece should fill about a third of the picture"
+          }
+        }
+      }
+    },
+    "Das Teil, so gedreht, wie es ins Bild gehört": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The piece, turned the way it fits into the picture"
+          }
+        }
+      }
+    },
+    "Das ganze Motiv möglichst gerade von oben fotografieren, ohne Spiegelungen. Ein Poster ist besser als die Schachtel, weil es größer gedruckt ist.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a photo of the whole picture, straight from above and without reflections. A poster works better than the box because it is printed larger."
+          }
+        }
+      }
+    },
+    "Einstellungen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "Erst den Bereich, dann genau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First the area, then the exact spot"
+          }
+        }
+      }
+    },
+    "Fertig": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "Fotografiere das Motiv von der Schachtel oder vom Poster. Danach zeigt dir die App für jedes fotografierte Teil, wo es hingehört.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a photo of the picture on the box or the poster. Then the app shows you where each photographed piece belongs."
+          }
+        }
+      }
+    },
+    "Fotos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos"
+          }
+        }
+      }
+    },
+    "Gelegte Teile zurücksetzen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset placed pieces"
+          }
+        }
+      }
+    },
+    "Genau zeigen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show exact spot"
+          }
+        }
+      }
+    },
+    "Gleichmäßiges Licht, keine harten Schatten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Even light, no hard shadows"
+          }
+        }
+      }
+    },
+    "Gute Fotos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good photos"
+          }
+        }
+      }
+    },
+    "Hinweise": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hints"
+          }
+        }
+      }
+    },
+    "Irgendwo in diesem Bereich": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Somewhere in this area"
+          }
+        }
+      }
+    },
+    "Kein Platz gefunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No place found"
+          }
+        }
+      }
+    },
+    "Kein Rand erkannt, es wird das ganze Foto verwendet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No edge found, the whole photo is used."
+          }
+        }
+      }
+    },
+    "Links: so gedreht gehört das Teil ins Bild.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left: turned like this, the piece fits into the picture."
+          }
+        }
+      }
+    },
+    "Mehr": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More"
+          }
+        }
+      }
+    },
+    "Motiv": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picture"
+          }
+        }
+      }
+    },
+    "Motiv fotografieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photograph picture"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "Neu fotografieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take new photo"
+          }
+        }
+      }
+    },
+    "Neues Puzzle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New puzzle"
+          }
+        }
+      }
+    },
+    "Noch kein Puzzle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puzzle yet"
+          }
+        }
+      }
+    },
+    "Passt, als gelegt markieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fits, mark as placed"
+          }
+        }
+      }
+    },
+    "Puzzelknecht": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puzzelknecht"
+          }
+        }
+      }
+    },
+    "Puzzle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puzzle"
+          }
+        }
+      }
+    },
+    "Puzzle vom %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puzzle from %@"
+          }
+        }
+      }
+    },
+    "Rand automatisch erkennen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find edge automatically"
+          }
+        }
+      }
+    },
+    "Raster": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid"
+          }
+        }
+      }
+    },
+    "Reihe %lld, Spalte %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Row %lld, column %lld"
+          }
+        }
+      }
+    },
+    "Reihen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rows"
+          }
+        }
+      }
+    },
+    "Schließen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "Senkrecht von oben fotografieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take the photo straight from above"
+          }
+        }
+      }
+    },
+    "Sichern": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "Sind vielleicht schon alle passenden Stellen als gelegt markiert?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maybe all matching spots are already marked as placed?"
+          }
+        }
+      }
+    },
+    "Sofort die genaue Stelle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exact spot right away"
+          }
+        }
+      }
+    },
+    "Spalten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Columns"
+          }
+        }
+      }
+    },
+    "Suche den Platz …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking for the spot …"
+          }
+        }
+      }
+    },
+    "Teil einzeln auf einen einfarbigen Untergrund legen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put the piece on its own on a plain background"
+          }
+        }
+      }
+    },
+    "Teil fotografieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photograph piece"
+          }
+        }
+      }
+    },
+    "Teile": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pieces"
+          }
+        }
+      }
+    },
+    "Tipp: Das Teil einzeln auf einen einfarbigen Untergrund legen und senkrecht von oben fotografieren, so dass es etwa ein Drittel des Bilds füllt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tip: put the piece on its own on a plain background and take the photo straight from above, so that it fills about a third of the picture."
+          }
+        }
+      }
+    },
+    "Unsicher, schau dir auch die anderen Vorschläge an": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sure, also look at the other suggestions"
+          }
+        }
+      }
+    },
+    "Vorschlag": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggestion"
+          }
+        }
+      }
+    },
+    "Wahrscheinlichkeit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probability"
+          }
+        }
+      }
+    },
+    "Zurücksetzen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        }
+      }
+    }
+  }
+}

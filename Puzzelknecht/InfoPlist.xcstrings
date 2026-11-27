@@ -1,0 +1,39 @@
+{
+  "sourceLanguage": "de",
+  "version": "1.0",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "comment": "Begründung für den Kamerazugriff",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puzzelknecht fotografiert das Motiv und einzelne Puzzleteile, um zu zeigen, wo ein Teil hingehört. Die Fotos bleiben auf dem iPhone."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puzzelknecht takes photos of the puzzle picture and of single pieces to show where a piece belongs. The photos stay on your iPhone."
+          }
+        }
+      }
+    },
+    "CFBundleDisplayName": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puzzelknecht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puzzelknecht"
+          }
+        }
+      }
+    }
+  }
+}

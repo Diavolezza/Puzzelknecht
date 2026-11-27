@@ -1,0 +1,101 @@
+import CoreGraphics
+import Foundation
+import ImageIO
+import PuzzelknechtCore
+import UniformTypeIdentifiers
+
+/// Ergebnis der Suche für ein fotografiertes Teil.
+struct PieceMatch: Identifiable, @unchecked Sendable {
+    let id = UUID()
+    let result: MatchResult
+    /// Das freigestellte Teil in seinen vier Lagen (Index = Candidate.orientation)
+    let orientationImages: [CGImage]
+}
+
+/// Das entzerrte Motiv eines neuen Puzzles.
+struct RectifiedPoster: @unchecked Sendable {
+    let image: CGImage
+    let jpeg: Data
+    /// Wurde ein Rand erkannt und entzerrt?
+    let found: Bool
+    var aspect: Double { Double(image.width) / Double(image.height) }
+}
+
+enum EngineError: LocalizedError {
+    case unreadable
+    case noPiece
+
+    var errorDescription: String? {
+        switch self {
+        case .unreadable: return String(localized: "Das Foto konnte nicht gelesen werden.")
+        case .noPiece: return String(localized: "Auf dem Foto wurde kein Puzzleteil erkannt. Am besten das Teil einzeln auf einen einfarbigen Untergrund legen und von oben fotografieren.")
+        }
+    }
+}
+
+/// Rechnet abseits der Oberfläche und hält das vorbereitete Motiv des zuletzt benutzten Puzzles vor.
+actor MatchingEngine {
+    static let shared = MatchingEngine()
+
+    /// Längste Seite, mit der Motive gespeichert und verarbeitet werden
+    static let posterPixels = 2600
+    static let piecePixels = 2400
+
+    private var cached: (id: UUID, grid: PuzzleGrid, poster: PreparedPoster)?
+
+    /// Bereitet das Motiv im Voraus vor, damit die erste Suche schneller ist.
+    func prepare(id: UUID, posterData: Data, grid: PuzzleGrid) {
+        _ = try? preparedPoster(id: id, posterData: posterData, grid: grid)
+    }
+
+    /// Bereitet das Motiv vor (dauert ein bis zwei Sekunden); danach aus dem Zwischenspeicher.
+    private func preparedPoster(id: UUID, posterData: Data, grid: PuzzleGrid) throws -> PreparedPoster {
+        if let c = cached, c.id == id, c.grid == grid { return c.poster }
+        guard let cg = Imaging.loadCGImage(data: posterData, maxPixelSize: Self.posterPixels) else {
+            throw EngineError.unreadable
+        }
+        let p = PreparedPoster(poster: Imaging.rgbImage(from: cg), grid: grid)
+        cached = (id: id, grid: grid, poster: p)
+        return p
+    }
+
+    func locate(pieceData: Data, puzzleID: UUID, posterData: Data, grid: PuzzleGrid,
+                placed: Set<Int>) throws -> PieceMatch {
+        let poster = try preparedPoster(id: puzzleID, posterData: posterData, grid: grid)
+        guard let cg = Imaging.loadCGImage(data: pieceData, maxPixelSize: Self.piecePixels) else {
+            throw EngineError.unreadable
+        }
+        guard let seg = try? PieceSegmentation.extract(from: cg),
+              let piece = PreparedPiece(image: seg.image, mask: seg.mask) else {
+            throw EngineError.noPiece
+        }
+        let result = Matcher.locate(piece, in: poster, excluded: placed)
+        let images = piece.orientations.compactMap { Imaging.cgImage(from: $0.image, mask: $0.mask) }
+        return PieceMatch(result: result, orientationImages: images)
+    }
+
+    /// Entzerrt ein Foto des Motivs (oder nimmt es unverändert) und erzeugt das JPEG zum Speichern.
+    func rectify(photo: Data, automatic: Bool) throws -> RectifiedPoster {
+        guard let cg = Imaging.loadCGImage(data: photo, maxPixelSize: Self.posterPixels) else {
+            throw EngineError.unreadable
+        }
+        var image = cg
+        var found = false
+        if automatic {
+            let r = PosterRectification.rectify(cg)
+            image = r.image
+            found = r.found
+        }
+        guard let jpeg = Self.jpeg(image) else { throw EngineError.unreadable }
+        return RectifiedPoster(image: image, jpeg: jpeg, found: found)
+    }
+
+    static func jpeg(_ cg: CGImage, quality: Double = 0.9) -> Data? {
+        let data = NSMutableData()
+        guard let dest = CGImageDestinationCreateWithData(data as CFMutableData, UTType.jpeg.identifier as CFString, 1, nil)
+        else { return nil }
+        CGImageDestinationAddImage(dest, cg, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
+        guard CGImageDestinationFinalize(dest) else { return nil }
+        return data as Data
+    }
+}

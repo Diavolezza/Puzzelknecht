@@ -1,0 +1,93 @@
+import PuzzelknechtCore
+import SwiftData
+import SwiftUI
+
+struct PuzzleDetailView: View {
+    @Bindable var puzzle: Puzzle
+    @State private var posterImage: UIImage?
+    @State private var busy = false
+    @State private var match: PieceMatch?
+    @State private var errorText: String?
+    @State private var confirmReset = false
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                if let posterImage {
+                    PosterGridView(image: posterImage, grid: puzzle.grid, placed: puzzle.placed, showGrid: false)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                } else {
+                    ProgressView().frame(height: 200)
+                }
+
+                Text("\(puzzle.placedCells.count) von \(puzzle.grid.count) Teilen gelegt")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+
+                PhotoSourceButtons(cameraTitle: "Teil fotografieren") { data in
+                    find(data)
+                }
+                .disabled(busy)
+
+                if busy {
+                    ProgressView("Suche den Platz …")
+                }
+                if let errorText {
+                    Text(errorText)
+                        .font(.callout)
+                        .foregroundStyle(.red)
+                        .multilineTextAlignment(.center)
+                }
+
+                Text("Tipp: Das Teil einzeln auf einen einfarbigen Untergrund legen und senkrecht von oben fotografieren, so dass es etwa ein Drittel des Bilds füllt.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            .padding()
+        }
+        .navigationTitle(puzzle.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button("Gelegte Teile zurücksetzen", role: .destructive) { confirmReset = true }
+                } label: {
+                    Label("Mehr", systemImage: "ellipsis.circle")
+                }
+            }
+        }
+        .confirmationDialog("Alle Teile wieder als nicht gelegt markieren?", isPresented: $confirmReset,
+                            titleVisibility: .visible) {
+            Button("Zurücksetzen", role: .destructive) { puzzle.placedCells = [] }
+        }
+        .sheet(item: $match) { m in
+            if let posterImage {
+                ResultView(puzzle: puzzle, match: m, poster: posterImage)
+            }
+        }
+        .task(id: puzzle.id) {
+            puzzle.lastUsed = Date()
+            let data = puzzle.posterData
+            posterImage = UIImage(data: data)
+            // Motiv im Hintergrund vorbereiten, damit die erste Suche schneller ist
+            let id = puzzle.id, grid = puzzle.grid
+            await MatchingEngine.shared.prepare(id: id, posterData: data, grid: grid)
+        }
+    }
+
+    private func find(_ pieceData: Data) {
+        busy = true
+        errorText = nil
+        let id = puzzle.id, data = puzzle.posterData, grid = puzzle.grid, placed = puzzle.placed
+        Task {
+            do {
+                match = try await MatchingEngine.shared.locate(pieceData: pieceData, puzzleID: id,
+                                                                posterData: data, grid: grid, placed: placed)
+            } catch {
+                errorText = error.localizedDescription
+            }
+            busy = false
+        }
+    }
+}

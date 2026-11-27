@@ -1,0 +1,260 @@
+import Foundation
+
+/// Ein möglicher Platz für ein Teil.
+public struct Candidate: Equatable {
+    public let row: Int
+    public let col: Int
+    /// Wahrscheinlichkeit 0…1 (Softmax über die feinen Vergleichswerte; noch nicht geeicht)
+    public let probability: Double
+    /// Lage des Teils: Drehung um k × 90° gegen den Uhrzeigersinn gegenüber der ausgerichteten Lage
+    public let orientation: Int
+    /// Vergleichswert (normierte Kreuzkorrelation, -1…1, mit Randabzug)
+    public let score: Float
+}
+
+public struct MatchResult {
+    /// Bis zu drei Kandidaten, der wahrscheinlichste zuerst; je mindestens 2 Zellen voneinander entfernt.
+    public let candidates: [Candidate]
+    /// Ab dieser Wahrscheinlichkeit gilt Platz 1 als sicher (im Test: Treffer ≥ 52 %, Fehlschläge ≤ 28 %).
+    public static let confidenceThreshold = 0.5
+    public var isConfident: Bool { (candidates.first?.probability ?? 0) >= MatchResult.confidenceThreshold }
+}
+
+/// Einstellungen des Verfahrens (Werte aus dem Python-Prototyp).
+public struct MatcherSettings {
+    public var coarseCell = 24
+    public var fineCell = 56
+    public var coarseBlur = 0.8
+    public var fineBlur = 1.5
+    public var scales: [Double] = [0.92, 1.0, 1.08]
+    /// Suchfenster um die erwartete Lage, als Anteil einer Zelle (Kantenlänge)
+    public var window = 0.3
+    /// Rand des Posters, als Anteil einer Zelle
+    public var padding = 0.6
+    /// Abzug, wenn die Randform nicht zur Position passt
+    public var edgePenalty: Float = 0.15
+    /// Wie viele Zellen aus der groben Stufe fein verglichen werden
+    public var shortlist = 40
+    /// Temperatur der Softmax
+    public var temperature = 0.03
+    public init() {}
+}
+
+/// Das vorbereitete Motiv (Poster oder Schachtel), einmal pro Puzzle berechnet.
+public final class PreparedPoster {
+    struct Level {
+        let cell: Int
+        let pad: Int
+        let blur: Double
+        let width: Int      // inklusive Rand
+        let height: Int
+        let channels: [[Float]]   // logarithmiert, geglättet, mit Rand
+    }
+
+    public let grid: PuzzleGrid
+    public let settings: MatcherSettings
+    let coarse: Level
+    let fine: Level
+
+    /// - Parameter poster: entzerrtes Motiv, genau der Bereich des Puzzles
+    public init(poster: RGBImage, grid: PuzzleGrid, settings: MatcherSettings = MatcherSettings()) {
+        self.grid = grid
+        self.settings = settings
+        func level(cell: Int, blur: Double) -> Level {
+            let img = poster.resized(width: grid.cols * cell, height: grid.rows * cell)
+                .gaussianBlurred(sigma: blur)
+                .logarithmic()
+            let pad = Int(settings.padding * Double(cell))
+            let p = img.paddedReplicate(pad)
+            return Level(cell: cell, pad: pad, blur: blur, width: p.width, height: p.height,
+                         channels: [p.r.data, p.g.data, p.b.data])
+        }
+        coarse = level(cell: settings.coarseCell, blur: settings.coarseBlur)
+        fine = level(cell: settings.fineCell, blur: settings.fineBlur)
+    }
+
+    /// Passt die Randform (gerade Kanten) des Teils zur Zelle?
+    func edgeOK(_ f: Flats, row: Int, col: Int) -> Bool {
+        (f.top == (row == 0)) && (f.bottom == (row == grid.rows - 1))
+            && (f.left == (col == 0)) && (f.right == (col == grid.cols - 1))
+    }
+}
+
+/// Maskierte Schablone eines Teils für eine Stufe, als zusammenhängende Läufe je Zeile.
+struct Template {
+    let width: Int, height: Int
+    /// Läufe gesetzter Maskenpixel: Versatz im Posterbild (dy * Breite + dx), Start in `t`, Länge
+    let runs: [(offset: Int, start: Int, length: Int)]
+    /// mittelwertfreie Schablone je Kanal, nur an gesetzten Pixeln (in Lauf-Reihenfolge)
+    let t: [[Float]]
+    let n: Int
+    let norm: Float
+    /// Körpermitte in Schablonenpixeln
+    let bodyX: Double, bodyY: Double
+    let flats: Flats
+    let orientation: Int
+
+    init?(orientation o: PreparedPiece.Orientation, k: Int, level: PreparedPoster.Level, scale: Double) {
+        let f = scale * Double(level.cell) / o.body.size
+        let tw = max(8, Int((Double(o.image.width) * f).rounded()))
+        let th = max(8, Int((Double(o.image.height) * f).rounded()))
+        guard tw < level.width, th < level.height else { return nil }
+        let img = o.image.resized(width: tw, height: th).gaussianBlurred(sigma: level.blur).logarithmic()
+        var m = o.mask.resizedNearest(width: tw, height: th)
+        let er = max(level.cell >= 40 ? 3 : 1, Int(0.06 * scale * Double(level.cell)) | 1)
+        m = m.eroded(size: er)
+        let chans = img.planes
+        var runs: [(offset: Int, start: Int, length: Int)] = []
+        var vals: [[Float]] = [[], [], []]
+        for y in 0..<th {
+            var x = 0
+            while x < tw {
+                if m.data[y * tw + x] > 0.5 {
+                    let s = x
+                    while x < tw && m.data[y * tw + x] > 0.5 { x += 1 }
+                    runs.append((offset: y * level.width + s, start: vals[0].count, length: x - s))
+                    for c in 0..<3 { for xx in s..<x { vals[c].append(chans[c].data[y * tw + xx]) } }
+                } else { x += 1 }
+            }
+        }
+        let n = vals[0].count
+        guard n >= 20 else { return nil }
+        var norm2: Float = 0
+        for c in 0..<3 {
+            let mean = vals[c].reduce(0, +) / Float(n)
+            for i in 0..<n { vals[c][i] -= mean; norm2 += vals[c][i] * vals[c][i] }
+        }
+        self.width = tw; self.height = th
+        self.runs = runs; self.t = vals; self.n = n
+        self.norm = norm2.squareRoot()
+        self.bodyX = o.body.centerX * f; self.bodyY = o.body.centerY * f
+        self.flats = o.flats; self.orientation = k
+    }
+
+    /// Normierte Kreuzkorrelation (wie cv2.TM_CCOEFF_NORMED mit Maske) bei oberer linker Ecke `base`.
+    @inline(__always)
+    func score(level: PreparedPoster.Level, base: Int) -> Float {
+        var num: Float = 0, varI: Float = 0
+        let fn = Float(n)
+        for c in 0..<3 {
+            var s1: Float = 0, s2: Float = 0, st: Float = 0
+            level.channels[c].withUnsafeBufferPointer { img in
+                t[c].withUnsafeBufferPointer { tv in
+                    for r in runs {
+                        let o = base + r.offset
+                        for i in 0..<r.length {
+                            let v = img[o + i]
+                            s1 += v
+                            s2 += v * v
+                            st += tv[r.start + i] * v
+                        }
+                    }
+                }
+            }
+            num += st
+            varI += s2 - s1 * s1 / fn
+        }
+        let den = norm * max(varI, 0).squareRoot()
+        return den > 1e-6 ? num / den : -1
+    }
+
+    /// Bester Wert im Suchfenster um die erwartete Lage der Zelle.
+    func bestScore(level: PreparedPoster.Level, row: Int, col: Int, window: Double) -> Float {
+        let cx = (Double(col) + 0.5) * Double(level.cell) + Double(level.pad)
+        let cy = (Double(row) + 0.5) * Double(level.cell) + Double(level.pad)
+        let maxX = level.width - width, maxY = level.height - height
+        let tx = min(maxX, max(0, Int((cx - bodyX).rounded())))
+        let ty = min(maxY, max(0, Int((cy - bodyY).rounded())))
+        let half = max(3, Int(window * Double(level.cell)) | 1) / 2
+        var best: Float = -2
+        for y in max(0, ty - half)...min(maxY, ty + half) {
+            for x in max(0, tx - half)...min(maxX, tx + half) {
+                let s = score(level: level, base: y * level.width + x)
+                if s > best { best = s }
+            }
+        }
+        return best
+    }
+}
+
+public enum Matcher {
+    /// Sucht die wahrscheinlichsten Plätze eines Teils.
+    /// - Parameter excluded: Zellen (PuzzleGrid.index), die schon gelegt sind
+    public static func locate(_ piece: PreparedPiece, in poster: PreparedPoster,
+                              excluded: Set<Int> = []) -> MatchResult {
+        let grid = poster.grid, st = poster.settings
+        let cells = grid.count
+
+        // Stufe 1: grob, alle Zellen
+        let coarseT = templates(piece, level: poster.coarse, scales: st.scales)
+        let coarseScores = evaluate(coarseT, poster: poster, level: poster.coarse,
+                                    cells: Array(0..<cells).filter { !excluded.contains($0) })
+        let ranked = coarseScores.sorted { $0.value.score > $1.value.score }
+        let shortlist = ranked.prefix(st.shortlist).map { $0.key }
+
+        // Stufe 2: fein, nur die besten Zellen
+        let fineT = templates(piece, level: poster.fine, scales: st.scales)
+        let fineScores = evaluate(fineT, poster: poster, level: poster.fine, cells: shortlist)
+        guard !fineScores.isEmpty else { return MatchResult(candidates: []) }
+
+        // Softmax
+        let maxS = fineScores.values.map { $0.score }.max()!
+        var probs: [Int: Double] = [:]
+        var sum = 0.0
+        for (cell, v) in fineScores {
+            let p = exp(Double(v.score - maxS) / st.temperature)
+            probs[cell] = p; sum += p
+        }
+        let order = fineScores.keys.sorted { fineScores[$0]!.score > fineScores[$1]!.score }
+        var picks: [Candidate] = []
+        for cell in order {
+            let (r, c) = grid.cell(at: cell)
+            if picks.allSatisfy({ max(abs($0.row - r), abs($0.col - c)) >= 2 }) {
+                let v = fineScores[cell]!
+                picks.append(Candidate(row: r, col: c, probability: probs[cell]! / sum,
+                                       orientation: v.orientation, score: v.score))
+                if picks.count == 3 { break }
+            }
+        }
+        return MatchResult(candidates: picks)
+    }
+
+    static func templates(_ piece: PreparedPiece, level: PreparedPoster.Level, scales: [Double]) -> [Template] {
+        var out: [Template] = []
+        for (k, o) in piece.orientations.enumerated() {
+            for s in scales {
+                if let t = Template(orientation: o, k: k, level: level, scale: s) { out.append(t) }
+            }
+        }
+        return out
+    }
+
+    /// Bester Wert je Zelle über alle Schablonen (Lagen × Maßstäbe), mit Randabzug. Parallel über die Schablonen.
+    static func evaluate(_ ts: [Template], poster: PreparedPoster, level: PreparedPoster.Level,
+                         cells: [Int]) -> [Int: (score: Float, orientation: Int)] {
+        guard !ts.isEmpty, !cells.isEmpty else { return [:] }
+        let grid = poster.grid, st = poster.settings
+        let nC = cells.count
+        let buf = UnsafeMutableBufferPointer<Float>.allocate(capacity: ts.count * nC)
+        defer { buf.deallocate() }
+        DispatchQueue.concurrentPerform(iterations: ts.count) { ti in
+            let t = ts[ti]
+            for (j, cell) in cells.enumerated() {
+                let (r, c) = grid.cell(at: cell)
+                var s = t.bestScore(level: level, row: r, col: c, window: st.window)
+                if !poster.edgeOK(t.flats, row: r, col: c) { s -= st.edgePenalty }
+                buf[ti * nC + j] = s
+            }
+        }
+        var out: [Int: (score: Float, orientation: Int)] = [:]
+        for (j, cell) in cells.enumerated() {
+            var bestScore = -Float.infinity, bestK = 0
+            for ti in 0..<ts.count where buf[ti * nC + j] > bestScore {
+                bestScore = buf[ti * nC + j]
+                bestK = ts[ti].orientation
+            }
+            out[cell] = (score: bestScore, orientation: bestK)
+        }
+        return out
+    }
+}

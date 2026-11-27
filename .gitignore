@@ -19,3 +19,6 @@ prototyp/testdaten/**/*.JPG
 prototyp/testdaten/**/*.HEIC
 prototyp/testdaten/**/*.heic
 prototyp/testdaten/**/*.png
+# Swift Package Manager
+.build/
+.swiftpm/
