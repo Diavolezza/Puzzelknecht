@@ -182,6 +182,16 @@
         }
       }
     },
+    "Diagnose teilen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share diagnostics"
+          }
+        }
+      }
+    },
     "Die Teilezahl allein legt das Raster nicht fest, und manchmal ist sie gar nicht bekannt. Am sichersten: die Randteile einer langen und einer kurzen Seite zählen, Ecken mitgezählt, und als Spalten und Reihen einstellen.": {
       "localizations": {
         "en": {

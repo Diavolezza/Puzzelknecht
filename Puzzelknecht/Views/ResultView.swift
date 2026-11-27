@@ -14,6 +14,7 @@ struct ResultView: View {
     @State private var index = 0
     @State private var revealed = false
     @State private var zoomed = false
+    @State private var diagnosis: [URL] = []
 
     private var candidates: [Candidate] { match.result.candidates }
     private var current: Candidate? { candidates.indices.contains(index) ? candidates[index] : nil }
@@ -61,7 +62,15 @@ struct ResultView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Schließen") { dismiss() } }
+                if !diagnosis.isEmpty {
+                    ToolbarItem(placement: .primaryAction) {
+                        ShareLink(items: diagnosis) {
+                            Label("Diagnose teilen", systemImage: "square.and.arrow.up")
+                        }
+                    }
+                }
             }
+            .task { diagnosis = DiagnosisExport.files(puzzle: puzzle, match: match) }
             .onAppear { revealed = hintMode == .exact }
             .fullScreenCover(isPresented: $zoomed) {
                 if let c = current {

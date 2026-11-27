@@ -12,6 +12,8 @@ struct PieceMatch: Identifiable, @unchecked Sendable {
     let orientationImages: [CGImage]
     /// Winkel, um den das Foto ausgerichtet wurde (Grad, gegen den Uhrzeigersinn)
     let alignmentAngle: Double
+    /// Das Foto des Teils, wie aufgenommen (für die Diagnose)
+    let pieceData: Data
 
     /// Wie das Teil gegenüber dem Foto gedreht werden muss, damit es wie im Puzzle liegt:
     /// Vielfaches von 90° gegen den Uhrzeigersinn (-90, 0, 90, 180).
@@ -86,7 +88,8 @@ actor MatchingEngine {
         }
         let result = Matcher.locate(piece, in: poster, excluded: placed)
         let images = piece.orientations.compactMap { Imaging.cgImage(from: $0.image, mask: $0.mask) }
-        return PieceMatch(result: result, orientationImages: images, alignmentAngle: piece.alignmentAngle)
+        return PieceMatch(result: result, orientationImages: images, alignmentAngle: piece.alignmentAngle,
+                          pieceData: pieceData)
     }
 
     /// Entzerrt ein Foto des Motivs (oder nimmt es unverändert) und erzeugt das JPEG zum Speichern.
