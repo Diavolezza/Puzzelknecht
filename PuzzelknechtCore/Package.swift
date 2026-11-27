@@ -5,6 +5,13 @@ import PackageDescription
 // wird deshalb immer optimiert übersetzt (unsafeFlags sind bei lokalen Packages erlaubt).
 let optimize: [SwiftSetting] = [.unsafeFlags(["-O"], .when(configuration: .debug))]
 
+// Die Header im fertig übersetzten OpenCV-Framework erzeugen beim Import Hunderte Warnungen
+// (unvollständiger Umbrella-Header, veraltete AVFoundation-Klasse). Ändern lässt sich daran nichts,
+// deshalb werden sie beim Import abgeschaltet; Warnungen im eigenen Swift-Code bleiben.
+let quietOpenCV: [SwiftSetting] = [
+    .unsafeFlags(["-Xcc", "-Wno-incomplete-umbrella", "-Xcc", "-Wno-deprecated-declarations"]),
+]
+
 let package = Package(
     name: "PuzzelknechtCore",
     platforms: [.iOS(.v17), .macOS(.v14)],
@@ -19,7 +26,7 @@ let package = Package(
     targets: [
         .target(name: "PuzzelknechtCore",
                 dependencies: [.product(name: "OpenCV-NoDNN", package: "opencv-spm")],
-                swiftSettings: optimize),
+                swiftSettings: optimize + quietOpenCV),
         .executableTarget(name: "pk-eval", dependencies: ["PuzzelknechtCore"], swiftSettings: optimize),
         .testTarget(name: "PuzzelknechtCoreTests", dependencies: ["PuzzelknechtCore"]),
     ]
