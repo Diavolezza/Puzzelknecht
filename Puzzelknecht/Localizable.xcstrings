@@ -22,6 +22,16 @@
         }
       }
     },
+    "Abstand etwa %lld cm – zum Scharfstellen aufs Bild tippen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance about %lld cm – tap the picture to focus"
+          }
+        }
+      }
+    },
     "Alle Fotos werden nur auf diesem iPhone verarbeitet und gespeichert.": {
       "localizations": {
         "en": {
@@ -788,6 +798,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Move further away – the whole piece must be in the picture"
+          }
+        }
+      }
+    },
+    "Zum Vergrößern antippen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to enlarge"
+          }
+        }
+      }
+    },
+    "Zum Vergrößern aufs Bild tippen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the picture to enlarge"
           }
         }
       }

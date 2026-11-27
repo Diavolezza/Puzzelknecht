@@ -13,6 +13,8 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
     @Published var gravity: CGSize = .zero
     @Published var available = true
     @Published var authorized = true
+    /// Abstand, bei dem das Teil den Rahmen füllt (nach Zoom), in cm
+    @Published var distanceCM: Int?
 
     let session = AVCaptureSession()
     var detectPiece = true
@@ -24,6 +26,7 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
     private let videoQueue = DispatchQueue(label: "puzzelknecht.camera.video")
     private let motion = CMMotionManager()
     private var lastCheck = Date.distantPast
+    private var device: AVCaptureDevice?
 
     /// Neigung gegenüber waagerecht, in Grad
     var tiltDegrees: Double {
@@ -86,7 +89,55 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
                 if let c = connection, c.isVideoRotationAngleSupported(90) { c.videoRotationAngle = 90 }
             }
             self.session.commitConfiguration()
+            self.device = device
+            self.configureFocus(device)
             self.session.startRunning()
+        }
+    }
+
+    /// Dauerfokus auf die Bildmitte; für Teile Nahbereich und Zoom, damit das iPhone
+    /// nicht näher als der kürzeste Fokusabstand an das Teil muss.
+    private func configureFocus(_ device: AVCaptureDevice) {
+        let zoom: (factor: CGFloat, distanceCM: Int?) = detectPiece ? Self.recommendedZoom(device) : (1, nil)
+        guard (try? device.lockForConfiguration()) != nil else { return }
+        defer { device.unlockForConfiguration() }
+        if device.isFocusModeSupported(.continuousAutoFocus) { device.focusMode = .continuousAutoFocus }
+        if device.isFocusPointOfInterestSupported { device.focusPointOfInterest = CGPoint(x: 0.5, y: 0.5) }
+        if device.isAutoFocusRangeRestrictionSupported {
+            device.autoFocusRangeRestriction = detectPiece ? .near : .none
+        }
+        if device.isExposureModeSupported(.continuousAutoExposure) { device.exposureMode = .continuousAutoExposure }
+        if device.isExposurePointOfInterestSupported { device.exposurePointOfInterest = CGPoint(x: 0.5, y: 0.5) }
+        device.videoZoomFactor = zoom.factor
+        DispatchQueue.main.async { self.distanceCM = zoom.distanceCM }
+    }
+
+    /// Zoom, bei dem ein Teil (mit Nasen etwa 2,5 cm) den Rahmen füllt, während das iPhone
+    /// etwas weiter weg ist als der kürzeste Fokusabstand. Der Rahmen ist 45 % der kurzen
+    /// Bildseite breit, das sind 34 % der langen Seite, auf die sich das Bildfeld bezieht.
+    static func recommendedZoom(_ device: AVCaptureDevice) -> (factor: CGFloat, distanceCM: Int?) {
+        let fov = Double(device.activeFormat.videoFieldOfView) * .pi / 180
+        guard fov > 0 else { return (1, nil) }
+        let pieceMM = 25.0
+        let fill = 0.45 * 0.75
+        // Abstand, bei dem das Teil ohne Zoom den Rahmen füllt
+        let natural = pieceMM / fill / 2 / tan(fov / 2)
+        let minFocus = Double(device.minimumFocusDistance)   // mm, -1 wenn unbekannt
+        let wanted = minFocus > 0 ? minFocus * 1.25 : 120
+        let maxZoom = min(Double(device.activeFormat.videoMaxZoomFactor), 6)
+        let factor = min(max(wanted / natural, 1), maxZoom)
+        return (CGFloat(factor), Int((natural * factor / 10).rounded()))
+    }
+
+    /// Scharfstellen auf einen angetippten Punkt (Gerätekoordinaten 0…1).
+    func focus(at point: CGPoint) {
+        sessionQueue.async {
+            guard let device = self.device, (try? device.lockForConfiguration()) != nil else { return }
+            defer { device.unlockForConfiguration() }
+            if device.isFocusPointOfInterestSupported { device.focusPointOfInterest = point }
+            if device.isFocusModeSupported(.continuousAutoFocus) { device.focusMode = .continuousAutoFocus }
+            if device.isExposurePointOfInterestSupported { device.exposurePointOfInterest = point }
+            if device.isExposureModeSupported(.continuousAutoExposure) { device.exposureMode = .continuousAutoExposure }
         }
     }
 
@@ -140,6 +191,18 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
 /// Vorschau der Kamera.
 struct CameraPreview: UIViewRepresentable {
     let session: AVCaptureSession
+    /// Antippen: Punkt in Gerätekoordinaten (0…1) zum Scharfstellen
+    var onTap: ((CGPoint) -> Void)?
+
+    final class Coordinator: NSObject {
+        var onTap: ((CGPoint) -> Void)?
+        @objc func tapped(_ g: UITapGestureRecognizer) {
+            guard let v = g.view as? PreviewView else { return }
+            onTap?(v.previewLayer.captureDevicePointConverted(fromLayerPoint: g.location(in: v)))
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
     final class PreviewView: UIView {
         override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
@@ -151,10 +214,14 @@ struct CameraPreview: UIViewRepresentable {
         v.previewLayer.session = session
         v.previewLayer.videoGravity = .resizeAspectFill
         if let c = v.previewLayer.connection, c.isVideoRotationAngleSupported(90) { c.videoRotationAngle = 90 }
+        context.coordinator.onTap = onTap
+        v.addGestureRecognizer(UITapGestureRecognizer(target: context.coordinator,
+                                                      action: #selector(Coordinator.tapped(_:))))
         return v
     }
 
     func updateUIView(_ uiView: PreviewView, context: Context) {
+        context.coordinator.onTap = onTap
         if let c = uiView.previewLayer.connection, c.isVideoRotationAngleSupported(90), c.videoRotationAngle != 90 {
             c.videoRotationAngle = 90
         }
@@ -191,12 +258,17 @@ struct CameraScreen: View {
                         Label("oben im Puzzle", systemImage: "arrow.up")
                             .font(.headline)
                             .foregroundStyle(.white)
+                        if let cm = camera.distanceCM {
+                            Text("Abstand etwa \(cm) cm – zum Scharfstellen aufs Bild tippen")
+                                .font(.footnote)
+                                .foregroundStyle(.white.opacity(0.8))
+                        }
                     } else {
                         Text("Das ganze Motiv mit etwas Rand")
                             .font(.headline)
                             .foregroundStyle(.white)
                     }
-                    CameraPreview(session: camera.session)
+                    CameraPreview(session: camera.session) { camera.focus(at: $0) }
                         .aspectRatio(3.0 / 4.0, contentMode: .fit)
                         .overlay { guides }
                         .clipped()

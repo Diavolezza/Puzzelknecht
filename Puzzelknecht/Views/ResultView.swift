@@ -13,6 +13,7 @@ struct ResultView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var index = 0
     @State private var revealed = false
+    @State private var zoomed = false
 
     private var candidates: [Candidate] { match.result.candidates }
     private var current: Candidate? { candidates.indices.contains(index) ? candidates[index] : nil }
@@ -26,10 +27,20 @@ struct ResultView: View {
                         PosterGridView(image: poster, grid: puzzle.grid, placed: puzzle.placed,
                                        highlight: highlight(c), showGrid: revealed)
                             .clipShape(RoundedRectangle(cornerRadius: 8))
+                            .overlay(alignment: .bottomTrailing) { zoomBadge }
+                            .contentShape(Rectangle())
+                            .onTapGesture { zoomed = true }
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityHint(Text("Zum Vergrößern antippen"))
                         if revealed {
                             ZoomedCellView(image: poster, grid: puzzle.grid, row: c.row, col: c.col)
                                 .frame(maxHeight: 260)
+                                .contentShape(Rectangle())
+                                .onTapGesture { zoomed = true }
                         }
+                        Text("Zum Vergrößern aufs Bild tippen")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
                         if candidates.count > 1 {
                             Picker("Vorschlag", selection: $index) {
                                 ForEach(candidates.indices, id: \.self) { i in
@@ -52,7 +63,25 @@ struct ResultView: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Schließen") { dismiss() } }
             }
             .onAppear { revealed = hintMode == .exact }
+            .fullScreenCover(isPresented: $zoomed) {
+                if let c = current {
+                    PosterZoomScreen(image: poster, grid: puzzle.grid, placed: puzzle.placed,
+                                     highlight: highlight(c), showGrid: revealed,
+                                     title: revealed ? Text("Reihe \(c.row + 1), Spalte \(c.col + 1)")
+                                                     : Text("Irgendwo in diesem Bereich"))
+                }
+            }
         }
+    }
+
+    private var zoomBadge: some View {
+        Image(systemName: "plus.magnifyingglass")
+            .font(.body.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(8)
+            .background(.black.opacity(0.55), in: Circle())
+            .padding(8)
+            .accessibilityHidden(true)
     }
 
     @ViewBuilder
