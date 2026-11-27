@@ -50,7 +50,7 @@ struct NewPuzzleView: View {
                         Text("Das ganze Motiv möglichst gerade von oben fotografieren, ohne Spiegelungen. Ein Poster ist besser als die Schachtel, weil es größer gedruckt ist.")
                             .font(.footnote).foregroundStyle(.secondary)
                     }
-                    PhotoSourceButtons(cameraTitle: poster == nil ? "Motiv fotografieren" : "Neu fotografieren") { data in
+                    PhotoSourceButtons(cameraTitle: poster == nil ? "Motiv fotografieren" : "Neu fotografieren", cameraMode: .poster) { data in
                         photo = data
                         rectify()
                     }

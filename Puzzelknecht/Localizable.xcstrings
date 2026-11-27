@@ -52,6 +52,36 @@
         }
       }
     },
+    "Auf diesem Gerät gibt es keine Kamera. Fotos lassen sich über „Fotos“ auswählen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device has no camera. You can choose a photo with “Photos”."
+          }
+        }
+      }
+    },
+    "Auslösen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take photo"
+          }
+        }
+      }
+    },
+    "Bitte in den Einstellungen den Kamerazugriff für Puzzelknecht erlauben.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please allow camera access for Puzzelknecht in Settings."
+          }
+        }
+      }
+    },
     "Damit beim Puzzeln noch etwas zu tun bleibt, zeigt die App zuerst nur den ungefähren Bereich.": {
       "localizations": {
         "en": {
@@ -108,6 +138,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The piece, turned the way it fits into the picture"
+          }
+        }
+      }
+    },
+    "Das ganze Motiv mit etwas Rand": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The whole picture with some space around it"
           }
         }
       }
@@ -222,6 +262,16 @@
         }
       }
     },
+    "Gut – auslösen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good – take the photo"
+          }
+        }
+      }
+    },
     "Gute Fotos": {
       "localizations": {
         "en": {
@@ -252,6 +302,16 @@
         }
       }
     },
+    "Kein Kamerazugriff": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No camera access"
+          }
+        }
+      }
+    },
     "Kein Platz gefunden": {
       "localizations": {
         "en": {
@@ -268,6 +328,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No edge found, the whole photo is used."
+          }
+        }
+      }
+    },
+    "Keine Kamera": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No camera"
           }
         }
       }
@@ -358,6 +428,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No puzzle yet"
+          }
+        }
+      }
+    },
+    "Näher heran": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move closer"
           }
         }
       }
@@ -552,6 +632,16 @@
         }
       }
     },
+    "Teil in den Rahmen legen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Place the piece in the frame"
+          }
+        }
+      }
+    },
     "Teil liegt schon richtig herum": {
       "localizations": {
         "en": {
@@ -642,12 +732,42 @@
         }
       }
     },
+    "Weiter weg – das Teil muss ganz ins Bild": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move further away – the whole piece must be in the picture"
+          }
+        }
+      }
+    },
     "Zurücksetzen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Reset"
+          }
+        }
+      }
+    },
+    "iPhone waagerecht halten, bis der Punkt im Kreis ist": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the iPhone level until the dot is in the circle"
+          }
+        }
+      }
+    },
+    "oben im Puzzle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "top of the puzzle"
           }
         }
       }

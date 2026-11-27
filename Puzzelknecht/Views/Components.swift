@@ -3,44 +3,10 @@ import PuzzelknechtCore
 import SwiftUI
 import UIKit
 
-/// Kamera über UIImagePickerController; liefert das Foto als Daten (mit EXIF-Drehung).
-/// Ohne Kamera (Simulator) öffnet sich die Fotomediathek.
-struct CameraPicker: UIViewControllerRepresentable {
-    var onImage: (Data) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    func makeUIViewController(context: Context) -> UIImagePickerController {
-        let picker = UIImagePickerController()
-        picker.sourceType = UIImagePickerController.isSourceTypeAvailable(.camera) ? .camera : .photoLibrary
-        picker.delegate = context.coordinator
-        return picker
-    }
-
-    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
-
-    func makeCoordinator() -> Coordinator { Coordinator(self) }
-
-    final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-        let parent: CameraPicker
-        init(_ parent: CameraPicker) { self.parent = parent }
-
-        func imagePickerController(_ picker: UIImagePickerController,
-                                   didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
-            if let image = info[.originalImage] as? UIImage, let data = image.jpegData(compressionQuality: 0.95) {
-                parent.onImage(data)
-            }
-            parent.dismiss()
-        }
-
-        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-            parent.dismiss()
-        }
-    }
-}
-
-/// Zwei Wege zu einem Foto: Kamera oder Fotomediathek.
+/// Zwei Wege zu einem Foto: Kamera mit Sucherhilfen oder Fotomediathek.
 struct PhotoSourceButtons: View {
     let cameraTitle: LocalizedStringKey
+    var cameraMode: CameraScreen.Mode = .piece
     var onImage: (Data) -> Void
     @State private var showCamera = false
     @State private var item: PhotosPickerItem?
@@ -62,7 +28,7 @@ struct PhotoSourceButtons: View {
         }
         .controlSize(.large)
         .fullScreenCover(isPresented: $showCamera) {
-            CameraPicker(onImage: onImage).ignoresSafeArea()
+            CameraScreen(mode: cameraMode, onImage: onImage)
         }
         .onChange(of: item) { _, newItem in
             guard let newItem else { return }
