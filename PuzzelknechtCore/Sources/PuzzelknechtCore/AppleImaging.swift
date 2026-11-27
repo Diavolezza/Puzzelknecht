@@ -30,9 +30,13 @@ public enum Imaging {
         return CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary)
     }
 
-    /// CGImage → RGBImage (sRGB, Werte 0…255).
-    public static func rgbImage(from cg: CGImage) -> RGBImage {
-        let w = cg.width, h = cg.height
+    /// CGImage → RGBImage (sRGB, Werte 0…255); mit `maxSide` gleich verkleinert.
+    public static func rgbImage(from cg: CGImage, maxSide: Int? = nil) -> RGBImage {
+        var w = cg.width, h = cg.height
+        if let m = maxSide, max(w, h) > m {
+            let s = Double(m) / Double(max(w, h))
+            w = max(1, Int(Double(w) * s)); h = max(1, Int(Double(h) * s))
+        }
         var bytes = [UInt8](repeating: 0, count: w * h * 4)
         let cs = CGColorSpace(name: CGColorSpace.sRGB)!
         bytes.withUnsafeMutableBytes { ptr in
@@ -134,10 +138,43 @@ public enum PieceSegmentation {
     }
 }
 
-/// Entzerren des Motivs (Poster oder Schachteldeckel) über die Rechteckerkennung von Vision.
+/// Entzerren des Motivs (Poster oder Schachteldeckel).
 public enum PosterRectification {
-    /// Liefert das entzerrte Motiv; wird kein Rechteck gefunden, das unveränderte Bild.
+    /// Liefert das entzerrte Motiv; wird kein Rand gefunden, das unveränderte Bild.
+    /// Zuerst über den Farbabstand zum Untergrund (zuverlässig auf dem Tisch), sonst mit der
+    /// Rechteckerkennung von Vision.
     public static func rectify(_ cg: CGImage) -> (image: CGImage, found: Bool) {
+        let small = Imaging.rgbImage(from: cg, maxSide: 800)
+        if let c = PosterOutline.corners(in: small, workingSize: 600) {
+            let f = Double(cg.width) / Double(small.width)
+            let h = Double(cg.height)
+            // Bildpixel (Ursprung oben links) → Core-Image-Koordinaten (Ursprung unten links)
+            func pt(_ p: PosterOutline.Point) -> CGPoint { CGPoint(x: p.x * f, y: h - p.y * f) }
+            if let out = perspective(cg, topLeft: pt(c[0]), topRight: pt(c[1]),
+                                     bottomRight: pt(c[2]), bottomLeft: pt(c[3])) {
+                return (out, true)
+            }
+        }
+        return rectifyWithVision(cg)
+    }
+
+    /// Perspektivisch entzerren und einen schmalen Rand (Kante des Posters) abschneiden.
+    static func perspective(_ cg: CGImage, topLeft: CGPoint, topRight: CGPoint,
+                            bottomRight: CGPoint, bottomLeft: CGPoint) -> CGImage? {
+        let f = CIFilter.perspectiveCorrection()
+        f.inputImage = CIImage(cgImage: cg)
+        f.topLeft = topLeft
+        f.topRight = topRight
+        f.bottomLeft = bottomLeft
+        f.bottomRight = bottomRight
+        guard let out = f.outputImage else { return nil }
+        let ctx = CIContext(options: [.useSoftwareRenderer: false])
+        let e = out.extent
+        let m = 0.004 * max(e.width, e.height)
+        return ctx.createCGImage(out, from: e.insetBy(dx: m, dy: m))
+    }
+
+    static func rectifyWithVision(_ cg: CGImage) -> (image: CGImage, found: Bool) {
         let req = VNDetectRectanglesRequest()
         req.minimumAspectRatio = 0.2
         req.maximumAspectRatio = 1.0
@@ -151,18 +188,10 @@ public enum PosterRectification {
         // Vision: normiert, Ursprung unten links – wie Core Image
         let w = CGFloat(cg.width), h = CGFloat(cg.height)
         func pt(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x * w, y: p.y * h) }
-        let f = CIFilter.perspectiveCorrection()
-        f.inputImage = CIImage(cgImage: cg)
-        f.topLeft = pt(r.topLeft)
-        f.topRight = pt(r.topRight)
-        f.bottomLeft = pt(r.bottomLeft)
-        f.bottomRight = pt(r.bottomRight)
-        guard let out = f.outputImage else { return (cg, false) }
-        let ctx = CIContext(options: [.useSoftwareRenderer: false])
-        // schmalen Rand wegschneiden (Kante des Posters)
-        let e = out.extent
-        let m = 0.004 * max(e.width, e.height)
-        guard let res = ctx.createCGImage(out, from: e.insetBy(dx: m, dy: m)) else { return (cg, false) }
+        guard let res = perspective(cg, topLeft: pt(r.topLeft), topRight: pt(r.topRight),
+                                    bottomRight: pt(r.bottomRight), bottomLeft: pt(r.bottomLeft)) else {
+            return (cg, false)
+        }
         return (res, true)
     }
 }

@@ -150,6 +150,50 @@ final class PieceTests: XCTestCase {
     }
 }
 
+final class PosterOutlineTests: XCTestCase {
+    /// Buntes Motiv auf beigem Tisch, leicht schräg: die vier Ecken werden gefunden.
+    func testFindsPosterOnTable() {
+        var rng = LCG(state: 7)
+        let W = 400, H = 300
+        var img = RGBImage(width: W, height: H)
+        // Tisch: beige mit leichtem Rauschen
+        for i in 0..<(W * H) {
+            img.r.data[i] = 205 + Float.random(in: -6...6, using: &rng)
+            img.g.data[i] = 185 + Float.random(in: -6...6, using: &rng)
+            img.b.data[i] = 150 + Float.random(in: -6...6, using: &rng)
+        }
+        // Motiv: Viereck mit Ecken (40,30) (370,40) (360,270) (30,260), buntes Muster
+        let corners = [(40.0, 30.0), (370.0, 40.0), (360.0, 270.0), (30.0, 260.0)]
+        let pr = noisePlane(width: W, height: H, rng: &rng), pg = noisePlane(width: W, height: H, rng: &rng)
+        func inside(_ x: Double, _ y: Double) -> Bool {
+            for i in 0..<4 {
+                let (ax, ay) = corners[i], (bx, by) = corners[(i + 1) % 4]
+                if (bx - ax) * (y - ay) - (by - ay) * (x - ax) < 0 { return false }
+            }
+            return true
+        }
+        for y in 0..<H {
+            for x in 0..<W where inside(Double(x) + 0.5, Double(y) + 0.5) {
+                let i = y * W + x
+                img.r.data[i] = pr.data[i] * 0.3
+                img.g.data[i] = pg.data[i]
+                img.b.data[i] = 220
+            }
+        }
+        guard let found = PosterOutline.corners(in: img) else { return XCTFail("kein Motiv gefunden") }
+        for (p, c) in zip(found, corners) {
+            XCTAssertEqual(p.x, c.0, accuracy: 6, "\(found)")
+            XCTAssertEqual(p.y, c.1, accuracy: 6, "\(found)")
+        }
+    }
+
+    /// Ohne abgesetztes Motiv kein Ergebnis.
+    func testNothingOnPlainTable() {
+        let img = RGBImage(width: 200, height: 150, repeating: 180)
+        XCTAssertNil(PosterOutline.corners(in: img))
+    }
+}
+
 final class MatcherTests: XCTestCase {
     /// Künstliches Poster, ein Teil daraus ausgeschnitten, gedreht, vergrößert, mit Farbstich.
     func testFindsCutOutPiece() {

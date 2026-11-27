@@ -27,8 +27,9 @@ public struct MatcherSettings {
     public var coarseBlur = 0.8
     public var fineBlur = 1.5
     public var scales: [Double] = [0.92, 1.0, 1.08]
-    /// Suchfenster um die erwartete Lage, als Anteil einer Zelle (Kantenlänge)
-    public var window = 0.3
+    /// Suchfenster um die erwartete Lage, als Anteil einer Zelle (Kantenlänge). Poster und Puzzle decken
+    /// sich nicht exakt (anderer Bildausschnitt, Entzerrung); mit 0,6 statt 0,3 traf der Prototyp 20/24 statt 18/24.
+    public var window = 0.6
     /// Rand des Posters, als Anteil einer Zelle
     public var padding = 0.6
     /// Abzug, wenn die Randform nicht zur Position passt

@@ -39,16 +39,24 @@ for f in files:
     tm = cv2.warpAffine(mk, M, (int(2 * half), int(2 * half)))
     tile[tm == 0] = 255
     row = [cv2.resize(tile, (S, S))]
-    c = ref.cell
+    cwx, cwy = ref.cellx, ref.celly
     for (r, q, p) in picks:
-        ccx, ccy = (q + 0.5) * c + ref.pad, (r + 0.5) * c + ref.pad
-        h2 = win * c / 2
-        crop = ref.padded[int(ccy - h2):int(ccy + h2), int(ccx - h2):int(ccx + h2)]
+        ccx, ccy = (q + 0.5) * cwx + ref.pad, (r + 0.5) * cwy + ref.pad
+        hx, hy = win * cwx / 2, win * cwy / 2
+        crop = ref.padded[int(ccy - hy):int(ccy + hy), int(ccx - hx):int(ccx + hx)]
         crop = cv2.resize(crop, (S, S))
         cv2.rectangle(crop, (int(S * (1 - 1 / win) / 2), int(S * (1 - 1 / win) / 2)),
                       (int(S * (1 + 1 / win) / 2), int(S * (1 + 1 / win) / 2)), (0, 255, 0), 1)
         cv2.putText(crop, f"R{r+1} S{q+1} {p*100:.0f}%", (3, 14), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (255, 255, 255), 2)
         cv2.putText(crop, f"R{r+1} S{q+1} {p*100:.0f}%", (3, 14), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (0, 0, 0), 1)
+        row.append(crop)
+    truth = pp.truth_from_name(piece.name)
+    if truth:   # richtige Stelle als letzte Spalte
+        r, q = truth
+        ccx, ccy = (q + 0.5) * cwx + ref.pad, (r + 0.5) * cwy + ref.pad
+        crop = cv2.resize(ref.padded[int(ccy - hy):int(ccy + hy), int(ccx - hx):int(ccx + hx)], (S, S))
+        cv2.putText(crop, f"richtig R{r+1} S{q+1}", (3, 14), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (255, 255, 255), 2)
+        cv2.putText(crop, f"richtig R{r+1} S{q+1}", (3, 14), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (0, 120, 0), 1)
         row.append(crop)
     label = np.full((S + 4, 90, 3), 255, np.uint8)
     cv2.putText(label, f.stem, (3, S // 2), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1)

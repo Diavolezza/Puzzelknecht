@@ -344,11 +344,23 @@ class Reference:
             self.rows, self.cols = grid
         else:
             self.rows, self.cols = guess_grid(count, w / h)
+        # Zellen dürfen rechteckig sein (40 x 25 Teile auf 68 x 48,5 cm: 1,70 x 1,94 cm).
+        # 'cell' ist das geometrische Mittel; Breite und Höhe folgen aus Motiv und Raster.
         self.cell = cell
-        W, H = self.cols * cell, self.rows * cell
+        ratio = (w / self.cols) / (h / self.rows)          # Zellbreite / Zellhöhe
+        self.cellx = max(4, int(round(cell * math.sqrt(ratio))))
+        self.celly = max(4, int(round(cell / math.sqrt(ratio))))
+        W, H = self.cols * self.cellx, self.rows * self.celly
         self.img = cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA if W < w else cv2.INTER_CUBIC)
+        self._rect = img   # entzerrtes Original, für das DINO-Arbeitsbild
         self.pad = int(0.6 * cell)
         self.padded = cv2.copyMakeBorder(self.img, self.pad, self.pad, self.pad, self.pad, cv2.BORDER_REPLICATE)
+
+    def image_at(self, cell):
+        """Entzerrtes Poster mit 'cell' Pixeln pro Rasterzelle."""
+        h, w = self._rect.shape[:2]
+        W, H = self.cols * cell, self.rows * cell
+        return cv2.resize(self._rect, (W, H), interpolation=cv2.INTER_AREA if W < w else cv2.INTER_CUBIC)
 
     def edge_ok(self, flats):
         """Bool-Matrix rows x cols: Positionen, die zur Randinformation des Teils passen."""
@@ -375,16 +387,20 @@ def to_log(img):
 EDGE_PENALTY = {"tm": 0.15, "dino": 0.08}   # Abzug, wenn die Randform nicht zur Position passt
 
 
+SEARCH_WINDOW = 0.6   # Suchfenster als Anteil einer Zelle; Poster und Puzzle decken sich nicht exakt
+
+
 def score_tm(ref, piece, scales=(0.92, 1.0, 1.08), use_edges=True, blur=1.5):
     cell = ref.cell
     best = np.full((ref.rows, ref.cols), -np.inf, np.float32)
     best_k = np.zeros((ref.rows, ref.cols), np.int8)
     refb = to_log(cv2.GaussianBlur(ref.padded, (0, 0), blur) if blur else ref.padded)
-    cy = (np.arange(ref.rows) + 0.5) * cell + ref.pad
-    cx = (np.arange(ref.cols) + 0.5) * cell + ref.pad
-    win = max(3, int(0.3 * cell) | 1)
+    cy = (np.arange(ref.rows) + 0.5) * ref.celly + ref.pad
+    cx = (np.arange(ref.cols) + 0.5) * ref.cellx + ref.pad
+    winx = max(3, int(SEARCH_WINDOW * ref.cellx) | 1)
+    winy = max(3, int(SEARCH_WINDOW * ref.celly) | 1)
     for k, (im, mk, (x0, y0, x1, y1), flats) in enumerate(piece.rot):
-        body = 0.5 * ((x1 - x0) + (y1 - y0))
+        body = math.sqrt((x1 - x0) * (y1 - y0))          # geometrisches Mittel, passend zu 'cell'
         ok = ref.edge_ok(flats) if use_edges else np.ones_like(best, bool)
         for s in scales:
             f = s * cell / body
@@ -400,7 +416,7 @@ def score_tm(ref, piece, scales=(0.92, 1.0, 1.08), use_edges=True, blur=1.5):
                 continue
             R = cv2.matchTemplate(refb, tpl, cv2.TM_CCOEFF_NORMED, mask=m)
             R = np.nan_to_num(R, nan=-1.0, posinf=-1.0, neginf=-1.0)
-            R = cv2.dilate(R, np.ones((win, win), np.uint8))   # kleine Lagefehler zulassen
+            R = cv2.dilate(R, np.ones((winy, winx), np.uint8))   # kleine Lagefehler zulassen
             bcx, bcy = 0.5 * (x0 + x1) * f, 0.5 * (y0 + y1) * f
             ys = np.clip(np.round(cy - bcy).astype(int), 0, R.shape[0] - 1)
             xs = np.clip(np.round(cx - bcx).astype(int), 0, R.shape[1] - 1)
@@ -429,62 +445,91 @@ class Dino:
         self.mean = np.array([0.485, 0.456, 0.406], np.float32)
         self.std = np.array([0.229, 0.224, 0.225], np.float32)
 
-    def embed(self, crops, size=224, batch=64):
+    def tokens(self, crops, size=224, batch=32):
+        """Patch-Tokens je Ausschnitt: (N, 16*16, D) bei 224 px und Patchgröße 14."""
         out = []
         for i in range(0, len(crops), batch):
             arr = np.stack([cv2.resize(cv2.cvtColor(c, cv2.COLOR_BGR2RGB), (size, size),
-                                       interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+                                       interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255
                             for c in crops[i:i + batch]])
             arr = (arr - self.mean) / self.std
             x = self.torch.from_numpy(arr).permute(0, 3, 1, 2).to(self.dev)
             with self.torch.no_grad():
                 hs = self.model(pixel_values=x).last_hidden_state
-            e = self.torch.cat([hs[:, 0], hs[:, 1:].mean(1)], dim=1)
-            e = self.torch.nn.functional.normalize(e, dim=1)
-            out.append(e.cpu().numpy())
+            out.append(hs[:, 1:].float().cpu().numpy().astype(np.float16))   # ohne CLS-Token
         return np.concatenate(out)
 
 
-INNER = 0.8   # Anteil des Körpers, der verglichen wird (Löcher am Rand stören weniger)
+DINO_CELL = 144   # Pixel pro Rasterzelle für den DINO-Vergleich (Poster und Teil gleich groß)
+DINO_GRID = 16    # 224 px / Patchgröße 14
+DINO_SHIFT = 2    # zulässige Verschiebung in Feldern (Ungenauigkeit der Körpermitte)
+DINO_KEY = 4      # Version des Caches; ändern, wenn sich die Ausschnitte ändern
+
+
+def _unit(x):
+    return x / (np.linalg.norm(x, axis=-1, keepdims=True) + 1e-6)
 
 
 def ref_embeddings(ref, dino, cache=None):
+    """Patch-Tokens aller Rasterzellen (genau eine Zelle = Körper eines Teils).
+    Zentriert (mittleres Token abgezogen, gegen 'Hubs') und normiert.
+    Liefert (tokens rows*cols x P x D als float16, mittleres Token D)."""
+    key = np.array([ref.rows, ref.cols, DINO_CELL, DINO_KEY])
     if cache and cache.exists():
         d = np.load(cache)
-        if tuple(d["shape"]) == (ref.rows, ref.cols, ref.cell):
-            return d["emb"]
-    c, half = ref.cell, INNER * ref.cell / 2
-    crops = []
-    for r in range(ref.rows):
-        for q in range(ref.cols):
-            cy, cx = (r + 0.5) * c, (q + 0.5) * c
-            crops.append(ref.img[int(cy - half):int(cy + half), int(cx - half):int(cx + half)])
-    emb = dino.embed(crops).reshape(ref.rows, ref.cols, -1)
+        if "key" in d and np.array_equal(d["key"], key):
+            return d["tok"], d["mean"]
+    img = ref.image_at(DINO_CELL)
+    c = DINO_CELL
+    crops = [img[r * c:(r + 1) * c, q * c:(q + 1) * c] for r in range(ref.rows) for q in range(ref.cols)]
+    tok = dino.tokens(crops).astype(np.float32)
+    mean = tok.reshape(-1, tok.shape[-1]).mean(0)
+    tok = _unit(tok - mean).astype(np.float16)
     if cache:
-        np.savez(cache, emb=emb, shape=np.array([ref.rows, ref.cols, ref.cell]))
-    return emb
+        np.savez(cache, tok=tok, mean=mean, key=key)
+    return tok, mean
 
 
 def score_dino(ref, piece, dino, ref_emb, use_edges=True):
-    crops, oks = [], []
+    """Vergleich Feld für Feld: mittlere Kosinus-Ähnlichkeit der Patch-Tokens an gleicher Stelle,
+    nur über Felder, die ganz im Teil liegen (Löcher und Schnittkante zählen nicht)."""
+    tok, mean = ref_emb
+    G = DINO_GRID
+    C = tok.shape[0]
+    T = tok.reshape(C, G, G, -1).astype(np.float32)   # einmal pro Teil umwandeln
+    crops, masks, oks = [], [], []
     for im, mk, (x0, y0, x1, y1), flats in piece.rot:
-        bw, bh = x1 - x0, y1 - y0
-        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-        crop = im[int(cy - INNER * bh / 2):int(cy + INNER * bh / 2), int(cx - INNER * bw / 2):int(cx + INNER * bw / 2)]
-        cm = mk[int(cy - INNER * bh / 2):int(cy + INNER * bh / 2), int(cx - INNER * bw / 2):int(cx + INNER * bw / 2)]
-        if (cm == 0).any():   # Ausbuchtungen (Löcher) aus dem Teil selbst auffüllen
-            crop = cv2.inpaint(crop, (cm == 0).astype(np.uint8) * 255, 5, cv2.INPAINT_TELEA)
+        crop = cv2.resize(im[y0:y1, x0:x1], (DINO_CELL, DINO_CELL), interpolation=cv2.INTER_AREA)
+        cm = cv2.resize(mk[y0:y1, x0:x1], (DINO_CELL, DINO_CELL), interpolation=cv2.INTER_NEAREST)
+        if (cm == 0).any():   # Löcher aus dem Teil selbst auffüllen (DINO nutzt den ganzen Ausschnitt als Kontext)
+            crop = cv2.inpaint(crop, (cm == 0).astype(np.uint8) * 255, 3, cv2.INPAINT_TELEA)
+        m = cv2.resize(mk[y0:y1, x0:x1], (G, G), interpolation=cv2.INTER_AREA) / 255.0
+        w = (m > 0.95).astype(np.float32)
+        if w.sum() < 10:
+            w = (m > 0.5).astype(np.float32)
         crops.append(crop)
+        masks.append(w)
         oks.append(ref.edge_ok(flats) if use_edges else np.ones((ref.rows, ref.cols), bool))
-    pe = dino.embed(crops)
+    pt = _unit(dino.tokens(crops).astype(np.float32) - mean).reshape(4, G, G, -1)
     best = np.full((ref.rows, ref.cols), -np.inf, np.float32)
     best_k = np.zeros((ref.rows, ref.cols), np.int8)
+    R = DINO_SHIFT
     for k in range(4):
-        S = ref_emb @ pe[k]
-        S[~oks[k]] -= EDGE_PENALTY["dino"]
-        upd = S > best
-        best[upd] = S[upd]
-        best_k[upd] = k
+        for dy in range(-R, R + 1):
+            for dx in range(-R, R + 1):
+                # Teil-Feld (i, j) wird mit Poster-Feld (i+dy, j+dx) verglichen
+                ys, yd = slice(max(0, -dy), G - max(0, dy)), slice(max(0, dy), G - max(0, -dy))
+                xs, xd = slice(max(0, -dx), G - max(0, dx)), slice(max(0, dx), G - max(0, -dx))
+                w = masks[k][ys, xs]
+                if w.sum() < 10:
+                    continue
+                q = (pt[k][ys, xs] * w[..., None]) / w.sum()
+                S = np.tensordot(T[:, yd, xd], q, axes=([1, 2, 3], [0, 1, 2]))
+                S = S.reshape(ref.rows, ref.cols)
+                S[~oks[k]] -= EDGE_PENALTY["dino"]
+                upd = S > best
+                best[upd] = S[upd]
+                best_k[upd] = k
     return best, best_k
 
 
@@ -518,7 +563,7 @@ def truth_from_name(name):
 
 
 def render(ref, piece, prob, best_k, picks, truth, title):
-    cell = ref.cell
+    cell, cw, ch = ref.cell, ref.cellx, ref.celly
     vis = ref.img.copy()
     heat = np.log10(np.maximum(prob, 1e-6))
     heat = ((heat + 6) / 6 * 255).clip(0, 255).astype(np.uint8)
@@ -526,16 +571,16 @@ def render(ref, piece, prob, best_k, picks, truth, title):
     cm = cv2.applyColorMap(heat, cv2.COLORMAP_INFERNO)
     vis = cv2.addWeighted(vis, 0.55, cm, 0.45, 0)
     for i in range(1, ref.cols):
-        cv2.line(vis, (i * cell, 0), (i * cell, vis.shape[0]), (80, 80, 80), 1)
+        cv2.line(vis, (i * cw, 0), (i * cw, vis.shape[0]), (80, 80, 80), 1)
     for i in range(1, ref.rows):
-        cv2.line(vis, (0, i * cell), (vis.shape[1], i * cell), (80, 80, 80), 1)
+        cv2.line(vis, (0, i * ch), (vis.shape[1], i * ch), (80, 80, 80), 1)
     if truth:
         r, c = truth
-        cv2.rectangle(vis, (c * cell, r * cell), ((c + 1) * cell, (r + 1) * cell), (255, 255, 0), 3)
+        cv2.rectangle(vis, (c * cw, r * ch), ((c + 1) * cw, (r + 1) * ch), (255, 255, 0), 3)
     colors = [(0, 255, 0), (0, 200, 255), (0, 80, 255)]
     for i, (r, c, p) in enumerate(picks):
-        cv2.rectangle(vis, (c * cell + 2, r * cell + 2), ((c + 1) * cell - 2, (r + 1) * cell - 2), colors[i], 3)
-        cv2.putText(vis, f"{i + 1}: {p * 100:.0f}%", (c * cell + 3, r * cell + 16),
+        cv2.rectangle(vis, (c * cw + 2, r * ch + 2), ((c + 1) * cw - 2, (r + 1) * ch - 2), colors[i], 3)
+        cv2.putText(vis, f"{i + 1}: {p * 100:.0f}%", (c * cw + 3, r * ch + 16),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.5, colors[i], 2)
     # Teil in der besten Drehung oben links einblenden
     r0, c0, _ = picks[0]
