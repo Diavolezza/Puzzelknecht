@@ -17,31 +17,23 @@ public struct PuzzleGrid: Equatable, Codable, Hashable {
     public func index(row: Int, col: Int) -> Int { row * cols + col }
     public func cell(at index: Int) -> (row: Int, col: Int) { (index / cols, index % cols) }
 
-    /// Plausible Raster für Teilezahl und Seitenverhältnis (Breite / Höhe) des Motivs, das wahrscheinlichste zuerst.
+    /// Raster mit genau der angegebenen Teilezahl (Hersteller runden nicht), das plausibelste zuerst.
     ///
-    /// Das Raster lässt sich nicht sicher erraten: Zu 1000 Teilen auf 68 × 48,5 cm passen z. B. 40 × 25
-    /// (Teile 1,7 × 1,9 cm) und 37 × 27 (999 Teile, fast quadratisch). Die Liste enthält Raster, deren
-    /// Teilezahl höchstens 4 % abweicht (falls die Angabe auf der Schachtel gerundet ist) und deren Teile
-    /// höchstens ein Drittel von quadratisch abweichen. Raster mit genau der angegebenen Teilezahl
-    /// kommen zuerst, sonst nach Abweichung der Teilezahl und schwach nach Abweichung von quadratisch.
+    /// Plausibel heißt: Die Teile weichen höchstens ein Drittel von quadratisch ab. Zu 1000 Teilen auf
+    /// 68 × 48,5 cm bleibt so nur 40 × 25 (Teile 1,7 × 1,9 cm); 50 × 20 ergäbe Teile von 1,4 × 2,4 cm.
+    /// Gibt es kein plausibles Raster, kommen alle Teiler-Paare, nach Abweichung von quadratisch sortiert.
     public static func candidates(pieceCount: Int, aspect: Double, limit: Int = 6) -> [PuzzleGrid] {
         guard pieceCount >= 4, aspect > 0 else { return [] }
         var found: [(score: Double, grid: PuzzleGrid)] = []
-        let n = Double(pieceCount)
-        for cols in 2...max(2, pieceCount / 2) {
-            let base = n / Double(cols)
-            let lo = max(2, Int((base * 0.95).rounded(.down))), hi = Int((base * 1.05).rounded(.up))
-            guard lo <= hi else { continue }
-            for rows in lo...hi {
-                let d = abs(Double(rows * cols) - n) / n
-                guard d <= 0.04 else { continue }
-                let cellAspect = aspect / Double(cols) * Double(rows)   // Teilbreite / Teilhöhe
-                guard cellAspect >= 0.75, cellAspect <= 1.33 else { continue }
-                let exact = rows * cols == pieceCount ? 0.0 : 1.0
-                found.append((score: exact + d + 0.1 * abs(log(cellAspect)), grid: PuzzleGrid(rows: rows, cols: cols)))
-            }
+        for cols in 2...max(2, pieceCount / 2) where pieceCount % cols == 0 {
+            let rows = pieceCount / cols
+            guard rows >= 2 else { continue }
+            let cellAspect = aspect / Double(cols) * Double(rows)   // Teilbreite / Teilhöhe
+            found.append((score: abs(log(cellAspect)), grid: PuzzleGrid(rows: rows, cols: cols)))
         }
-        return found.sorted { $0.score < $1.score }.prefix(limit).map { $0.grid }
+        let plausible = found.filter { $0.score <= log(1.34) }
+        let list = plausible.isEmpty ? found : plausible
+        return list.sorted { $0.score < $1.score }.prefix(limit).map { $0.grid }
     }
 
     /// Erstes Element von `candidates`; ohne Kandidaten ein Raster mit annähernd quadratischen Teilen.

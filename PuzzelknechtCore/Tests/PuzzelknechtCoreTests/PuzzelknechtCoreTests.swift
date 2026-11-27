@@ -50,20 +50,20 @@ func pieceMask(cell: Int, margin m: Int) -> Plane {
 }
 
 final class GridTests: XCTestCase {
-    func testCandidatesOfferCommonFormats() {
-        // 1000 Teile auf 68 × 48,5 cm (das Testpuzzle hat 40 × 25): genaue Teilezahl zuerst
+    func testCandidatesUseExactPieceCount() {
+        // 1000 Teile auf 68 × 48,5 cm: einziges plausibles Raster ist 40 × 25 (das Testpuzzle)
         let c = PuzzleGrid.candidates(pieceCount: 1000, aspect: 68.0 / 48.5)
-        XCTAssertEqual(c.first, PuzzleGrid(rows: 25, cols: 40), "\(c)")
-        XCTAssertTrue(c.contains(PuzzleGrid(rows: 27, cols: 37)), "\(c)")
-        XCTAssertLessThanOrEqual(c.count, 6)
+        XCTAssertEqual(c, [PuzzleGrid(rows: 25, cols: 40)])
         // Seitenverhältnis aus einem leicht verzerrten Foto
-        XCTAssertTrue(PuzzleGrid.candidates(pieceCount: 1000, aspect: 1.419).contains(PuzzleGrid(rows: 25, cols: 40)))
+        XCTAssertEqual(PuzzleGrid.candidates(pieceCount: 1000, aspect: 1.419).first, PuzzleGrid(rows: 25, cols: 40))
         // Hochformat
-        XCTAssertTrue(PuzzleGrid.candidates(pieceCount: 1000, aspect: 48.5 / 68.0).contains(PuzzleGrid(rows: 40, cols: 25)))
-        // alle Vorschläge innerhalb von 4 % der Teilezahl
-        for g in c { XCTAssertLessThanOrEqual(abs(g.count - 1000), 40) }
-        // guess = erster Vorschlag
-        XCTAssertEqual(PuzzleGrid.guess(pieceCount: 1000, aspect: 68.0 / 48.5), c.first)
+        XCTAssertEqual(PuzzleGrid.candidates(pieceCount: 1000, aspect: 48.5 / 68.0).first, PuzzleGrid(rows: 40, cols: 25))
+        // nur genaue Teilezahlen
+        for g in PuzzleGrid.candidates(pieceCount: 500, aspect: 1.4) { XCTAssertEqual(g.count, 500) }
+        // Primzahl: kein Raster möglich; guess liefert trotzdem einen Ausgangswert zum Einstellen
+        XCTAssertTrue(PuzzleGrid.candidates(pieceCount: 997, aspect: 1.4).isEmpty)
+        XCTAssertGreaterThan(PuzzleGrid.guess(pieceCount: 997, aspect: 1.4).count, 900)
+        XCTAssertEqual(PuzzleGrid.guess(pieceCount: 1000, aspect: 68.0 / 48.5), PuzzleGrid(rows: 25, cols: 40))
     }
 
     func testIndexAndRegion() {
