@@ -75,6 +75,12 @@ public enum Imaging {
                        provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
     }
 
+    /// Um 90° im Uhrzeigersinn gedreht.
+    public static func rotatedClockwise(_ cg: CGImage) -> CGImage? {
+        let img = CIImage(cgImage: cg).oriented(.right)
+        return CIContext(options: [.useSoftwareRenderer: false]).createCGImage(img, from: img.extent)
+    }
+
     /// Einkanaliger Float-Pixelpuffer (Vision-Maske) → Plane.
     static func plane(from pb: CVPixelBuffer) -> Plane {
         CVPixelBufferLockBaseAddress(pb, .readOnly)

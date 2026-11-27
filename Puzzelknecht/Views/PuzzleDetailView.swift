@@ -9,6 +9,7 @@ struct PuzzleDetailView: View {
     @State private var match: PieceMatch?
     @State private var errorText: String?
     @State private var confirmReset = false
+    @State private var showPosterSettings = false
 
     var body: some View {
         ScrollView {
@@ -39,7 +40,7 @@ struct PuzzleDetailView: View {
                         .multilineTextAlignment(.center)
                 }
 
-                Text("Tipp: Das Teil einzeln auf einen einfarbigen Untergrund legen und senkrecht von oben fotografieren, so dass es etwa ein Drittel des Bilds füllt.")
+                Text("Tipp: Das Teil einzeln auf einen einfarbigen Untergrund legen und senkrecht von oben fotografieren, so dass es etwa ein Drittel des Bilds füllt. Das iPhone so halten, dass oben im Foto dieselbe Richtung ist wie oben im Puzzle, dann stimmt der Drehhinweis.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -51,6 +52,7 @@ struct PuzzleDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    Button { showPosterSettings = true } label: { Label("Motiv und Raster …", systemImage: "rectangle.split.3x3") }
                     Button("Gelegte Teile zurücksetzen", role: .destructive) { confirmReset = true }
                 } label: {
                     Label("Mehr", systemImage: "ellipsis.circle")
@@ -61,6 +63,8 @@ struct PuzzleDetailView: View {
                             titleVisibility: .visible) {
             Button("Zurücksetzen", role: .destructive) { puzzle.placedCells = [] }
         }
+        .sheet(isPresented: $showPosterSettings) { PosterSettingsView(puzzle: puzzle) }
+        .onChange(of: puzzle.posterData) { _, data in posterImage = UIImage(data: data) }
         .sheet(item: $match) { m in
             if let posterImage {
                 ResultView(puzzle: puzzle, match: m, poster: posterImage)

@@ -2,8 +2,9 @@ import Foundation
 
 /// Findet das Motiv (Poster oder Schachteldeckel) auf einem Foto über den Farbabstand zum Untergrund.
 ///
-/// Vorgehen wie im Python-Prototyp: Farbe des Untergrunds aus dem Bildrand, alles deutlich Abweichende
-/// ist Motiv, größte zusammenhängende Fläche, deren vier Ecken. Funktioniert, solange das Motiv
+/// Vorgehen wie im Python-Prototyp: Farben des Untergrunds aus dem Bildrand (bis zu vier, z. B. helle und
+/// dunkle Dielen), alles deutlich Abweichende ist Motiv, größte zusammenhängende Fläche, deren vier Ecken.
+/// Ecken als Extrempunkte, nicht über gerade Kanten: Poster sind wellig und haben Falze. Funktioniert, solange das Motiv
 /// sich farblich vom Tisch abhebt und nicht über den Bildrand hinausragt.
 public enum PosterOutline {
     public struct Point: Equatable {
@@ -19,18 +20,23 @@ public enum PosterOutline {
         let small = image.resized(width: w, height: h).gaussianBlurred(sigma: 1)
         let (L, A, B) = lab(small)
 
-        // Untergrund aus einem schmalen Randstreifen
+        // Untergrund aus einem schmalen Randstreifen. Der Tisch kann mehrere Töne haben (Dielen,
+        // Unterlage, Lichtverlauf): bis zu vier Farben per k-Means, jede mit mindestens 5 % des Rands.
         let b = max(4, Int(0.015 * Double(min(w, h))))
         var border: [Int] = []
         for y in 0..<h {
             for x in 0..<w where x < b || y < b || x >= w - b || y >= h - b { border.append(y * w + x) }
         }
-        func median(_ v: [Float]) -> Float { let s = v.sorted(); return s[s.count / 2] }
-        let bgL = median(border.map { L[$0] }), bgA = median(border.map { A[$0] }), bgB = median(border.map { B[$0] })
+        let centers = tableColors(border.map { (L[$0], A[$0], B[$0]) })
         func dist(_ i: Int) -> Float {
-            let dl = L[i] - bgL, da = A[i] - bgA, db = B[i] - bgB
-            return (dl * dl + da * da + db * db).squareRoot()
+            var best = Float.infinity
+            for c in centers {
+                let dl = L[i] - c.0, da = A[i] - c.1, db = B[i] - c.2
+                best = min(best, dl * dl + da * da + db * db)
+            }
+            return best.squareRoot()
         }
+        func median(_ v: [Float]) -> Float { let s = v.sorted(); return s[s.count / 2] }
         // Streuung robust über den Median (das Motiv kann den Bildrand berühren)
         let spread = median(border.map(dist))
         let thr = max(15, 2.5 * spread)
@@ -65,6 +71,39 @@ public enum PosterOutline {
             }
         }
         return [tl.p, tr.p, br.p, bl.p]
+    }
+
+    /// Bis zu vier Tischfarben aus den Randpixeln (k-Means, Startwerte nach Helligkeit, deterministisch).
+    static func tableColors(_ px: [(Float, Float, Float)], k: Int = 4, minShare: Float = 0.05) -> [(Float, Float, Float)] {
+        guard !px.isEmpty else { return [] }
+        let order = px.indices.sorted { px[$0].0 < px[$1].0 }
+        var c = [0.10, 0.40, 0.70, 0.95].prefix(k).map { px[order[min(order.count - 1, Int($0 * Double(order.count)))]] }
+        var label = [Int](repeating: 0, count: px.count)
+        func nearest(_ p: (Float, Float, Float)) -> Int {
+            var bi = 0, bd = Float.infinity
+            for (i, q) in c.enumerated() {
+                let d = (p.0 - q.0) * (p.0 - q.0) + (p.1 - q.1) * (p.1 - q.1) + (p.2 - q.2) * (p.2 - q.2)
+                if d < bd { bd = d; bi = i }
+            }
+            return bi
+        }
+        for _ in 0..<15 {
+            var sum = [(Float, Float, Float)](repeating: (0, 0, 0), count: c.count)
+            var cnt = [Int](repeating: 0, count: c.count)
+            for (j, p) in px.enumerated() {
+                let i = nearest(p)
+                label[j] = i
+                sum[i].0 += p.0; sum[i].1 += p.1; sum[i].2 += p.2; cnt[i] += 1
+            }
+            for i in c.indices where cnt[i] > 0 {
+                c[i] = (sum[i].0 / Float(cnt[i]), sum[i].1 / Float(cnt[i]), sum[i].2 / Float(cnt[i]))
+            }
+        }
+        for (j, p) in px.enumerated() { label[j] = nearest(p) }
+        var share = [Int](repeating: 0, count: c.count)
+        for l in label { share[l] += 1 }
+        let kept = c.indices.filter { Float(share[$0]) >= minShare * Float(px.count) }.map { c[$0] }
+        return kept.isEmpty ? c : kept
     }
 
     /// sRGB → CIELAB, skaliert wie OpenCV bei 8 Bit (L · 2,55; a und b unverändert).

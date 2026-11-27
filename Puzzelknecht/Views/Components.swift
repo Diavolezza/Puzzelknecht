@@ -153,3 +153,32 @@ struct ZoomedCellView: View {
         return (image: UIImage(cgImage: part), rows: rows, cols: cols, row: row - r0, col: col - c0)
     }
 }
+
+/// Rasterwahl: Vorschläge zur Teilezahl als Knöpfe, dazu Spalten und Reihen zum Einstellen.
+struct GridChooser: View {
+    let options: [PuzzleGrid]
+    @Binding var rows: Int
+    @Binding var cols: Int
+
+    var body: some View {
+        if !options.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack {
+                    ForEach(options, id: \.self) { g in
+                        Button {
+                            cols = g.cols
+                            rows = g.rows
+                        } label: {
+                            Text(verbatim: "\(g.cols) × \(g.rows)")
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(g.rows == rows && g.cols == cols ? Color.accentColor : Color.secondary)
+                    }
+                }
+            }
+        }
+        Stepper(value: $cols, in: 2...200) { LabeledContent("Spalten", value: "\(cols)") }
+        Stepper(value: $rows, in: 2...200) { LabeledContent("Reihen", value: "\(rows)") }
+        LabeledContent("Teile im Raster", value: "\(rows * cols)")
+    }
+}

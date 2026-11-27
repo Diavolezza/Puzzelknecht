@@ -10,6 +10,18 @@ struct PieceMatch: Identifiable, @unchecked Sendable {
     let result: MatchResult
     /// Das freigestellte Teil in seinen vier Lagen (Index = Candidate.orientation)
     let orientationImages: [CGImage]
+    /// Winkel, um den das Foto ausgerichtet wurde (Grad, gegen den Uhrzeigersinn)
+    let alignmentAngle: Double
+
+    /// Wie das Teil gegenüber dem Foto gedreht werden muss, damit es wie im Puzzle liegt:
+    /// Vielfaches von 90° gegen den Uhrzeigersinn (-90, 0, 90, 180).
+    func turn(for c: Candidate) -> Int {
+        var t = (alignmentAngle + 90 * Double(c.orientation)).truncatingRemainder(dividingBy: 360)
+        if t > 180 { t -= 360 }
+        if t <= -180 { t += 360 }
+        let q = Int((t / 90).rounded()) * 90
+        return q == -180 ? 180 : q
+    }
 }
 
 /// Das entzerrte Motiv eines neuen Puzzles.
@@ -41,7 +53,10 @@ actor MatchingEngine {
     static let posterPixels = 2600
     static let piecePixels = 2400
 
-    private var cached: (id: UUID, grid: PuzzleGrid, poster: PreparedPoster)?
+    private var cached: (id: UUID, grid: PuzzleGrid, bytes: Int, poster: PreparedPoster)?
+
+    /// Nach Änderungen am Motiv oder Raster neu vorbereiten.
+    func invalidate() { cached = nil }
 
     /// Bereitet das Motiv im Voraus vor, damit die erste Suche schneller ist.
     func prepare(id: UUID, posterData: Data, grid: PuzzleGrid) {
@@ -50,12 +65,12 @@ actor MatchingEngine {
 
     /// Bereitet das Motiv vor (dauert ein bis zwei Sekunden); danach aus dem Zwischenspeicher.
     private func preparedPoster(id: UUID, posterData: Data, grid: PuzzleGrid) throws -> PreparedPoster {
-        if let c = cached, c.id == id, c.grid == grid { return c.poster }
+        if let c = cached, c.id == id, c.grid == grid, c.bytes == posterData.count { return c.poster }
         guard let cg = Imaging.loadCGImage(data: posterData, maxPixelSize: Self.posterPixels) else {
             throw EngineError.unreadable
         }
         let p = PreparedPoster(poster: Imaging.rgbImage(from: cg), grid: grid)
-        cached = (id: id, grid: grid, poster: p)
+        cached = (id: id, grid: grid, bytes: posterData.count, poster: p)
         return p
     }
 
@@ -71,7 +86,7 @@ actor MatchingEngine {
         }
         let result = Matcher.locate(piece, in: poster, excluded: placed)
         let images = piece.orientations.compactMap { Imaging.cgImage(from: $0.image, mask: $0.mask) }
-        return PieceMatch(result: result, orientationImages: images)
+        return PieceMatch(result: result, orientationImages: images, alignmentAngle: piece.alignmentAngle)
     }
 
     /// Entzerrt ein Foto des Motivs (oder nimmt es unverändert) und erzeugt das JPEG zum Speichern.
@@ -88,6 +103,20 @@ actor MatchingEngine {
         }
         guard let jpeg = Self.jpeg(image) else { throw EngineError.unreadable }
         return RectifiedPoster(image: image, jpeg: jpeg, found: found)
+    }
+
+    /// Motiv um 90° im Uhrzeigersinn drehen.
+    func rotate(_ poster: RectifiedPoster) throws -> RectifiedPoster {
+        guard let r = Imaging.rotatedClockwise(poster.image), let jpeg = Self.jpeg(r) else { throw EngineError.unreadable }
+        return RectifiedPoster(image: r, jpeg: jpeg, found: poster.found)
+    }
+
+    /// Gespeichertes Motiv (JPEG) um 90° im Uhrzeigersinn drehen.
+    func rotate(posterData: Data) throws -> Data {
+        guard let cg = Imaging.loadCGImage(data: posterData, maxPixelSize: Self.posterPixels),
+              let r = Imaging.rotatedClockwise(cg), let jpeg = Self.jpeg(r) else { throw EngineError.unreadable }
+        cached = nil
+        return jpeg
     }
 
     static func jpeg(_ cg: CGImage, quality: Double = 0.9) -> Data? {

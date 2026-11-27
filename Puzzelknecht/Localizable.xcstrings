@@ -72,6 +72,26 @@
         }
       }
     },
+    "Das Motiv so drehen, wie dein Puzzle liegt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotate the picture so that it lies like your puzzle."
+          }
+        }
+      }
+    },
+    "Das Motiv so drehen, wie dein Puzzle liegt. Ist Tisch mit im Bild, neu fotografieren, mit etwas Abstand zum Rand.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotate the picture so that it lies like your puzzle. If part of the table is in the picture, take a new photo with some space around the edge."
+          }
+        }
+      }
+    },
     "Das Teil soll etwa ein Drittel des Bilds füllen": {
       "localizations": {
         "en": {
@@ -108,6 +128,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The number of pieces alone does not fix the grid, and sometimes it is not known at all. The safest way: count the edge pieces of one long and one short side, corners included, and set them as columns and rows."
+          }
+        }
+      }
+    },
+    "Drehen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotate"
           }
         }
       }
@@ -242,16 +272,6 @@
         }
       }
     },
-    "Links: so gedreht gehört das Teil ins Bild.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Left: turned like this, the piece fits into the picture."
-          }
-        }
-      }
-    },
     "Mehr": {
       "localizations": {
         "en": {
@@ -278,6 +298,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Photograph picture"
+          }
+        }
+      }
+    },
+    "Motiv und Raster": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picture and grid"
+          }
+        }
+      }
+    },
+    "Motiv und Raster …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picture and grid …"
           }
         }
       }
@@ -318,6 +358,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No puzzle yet"
+          }
+        }
+      }
+    },
+    "Oben im Foto = oben im Puzzle, dann stimmt der Drehhinweis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top of the photo = top of the puzzle, then the turn hint is right"
           }
         }
       }
@@ -472,6 +522,16 @@
         }
       }
     },
+    "Teil auf den Kopf drehen (180°)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn the piece upside down (180°)"
+          }
+        }
+      }
+    },
     "Teil einzeln auf einen einfarbigen Untergrund legen": {
       "localizations": {
         "en": {
@@ -488,6 +548,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Photograph piece"
+          }
+        }
+      }
+    },
+    "Teil liegt schon richtig herum": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The piece is already the right way round"
+          }
+        }
+      }
+    },
+    "Teil um 90° gegen den Uhrzeigersinn drehen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn the piece 90° counterclockwise"
+          }
+        }
+      }
+    },
+    "Teil um 90° im Uhrzeigersinn drehen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn the piece 90° clockwise"
           }
         }
       }
@@ -512,12 +602,12 @@
         }
       }
     },
-    "Tipp: Das Teil einzeln auf einen einfarbigen Untergrund legen und senkrecht von oben fotografieren, so dass es etwa ein Drittel des Bilds füllt.": {
+    "Tipp: Das Teil einzeln auf einen einfarbigen Untergrund legen und senkrecht von oben fotografieren, so dass es etwa ein Drittel des Bilds füllt. Das iPhone so halten, dass oben im Foto dieselbe Richtung ist wie oben im Puzzle, dann stimmt der Drehhinweis.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tip: put the piece on its own on a plain background and take the photo straight from above, so that it fills about a third of the picture."
+            "value": "Tip: put the piece on its own on a plain background and take the photo straight from above, so that it fills about a third of the picture. Hold the iPhone so that the top of the photo points the same way as the top of the puzzle, then the turn hint is right."
           }
         }
       }
@@ -558,6 +648,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reset"
+          }
+        }
+      }
+    },
+    "Ändern setzt die gelegten Teile zurück.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changing this resets the placed pieces."
           }
         }
       }

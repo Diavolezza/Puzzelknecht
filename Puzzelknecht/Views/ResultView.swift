@@ -83,12 +83,22 @@ struct ResultView: View {
                         .foregroundStyle(.orange)
                 }
                 if revealed {
-                    Text("Links: so gedreht gehört das Teil ins Bild.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                    turnHint(match.turn(for: c))
+                        .font(.subheadline.weight(.semibold))
                 }
             }
             Spacer(minLength: 0)
+        }
+    }
+
+    /// Drehung gegenüber der Lage beim Fotografieren (oben im Foto = oben im Puzzle).
+    @ViewBuilder
+    private func turnHint(_ degrees: Int) -> some View {
+        switch degrees {
+        case 90: Label("Teil um 90° gegen den Uhrzeigersinn drehen", systemImage: "arrow.counterclockwise")
+        case -90: Label("Teil um 90° im Uhrzeigersinn drehen", systemImage: "arrow.clockwise")
+        case 180: Label("Teil auf den Kopf drehen (180°)", systemImage: "arrow.2.circlepath")
+        default: Label("Teil liegt schon richtig herum", systemImage: "checkmark")
         }
     }
 

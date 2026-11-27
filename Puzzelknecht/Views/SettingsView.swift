@@ -25,6 +25,7 @@ struct SettingsView: View {
                     Label("Senkrecht von oben fotografieren", systemImage: "arrow.down.to.line")
                     Label("Gleichmäßiges Licht, keine harten Schatten", systemImage: "sun.max")
                     Label("Das Teil soll etwa ein Drittel des Bilds füllen", systemImage: "viewfinder")
+                    Label("Oben im Foto = oben im Puzzle, dann stimmt der Drehhinweis", systemImage: "arrow.up")
                 } header: {
                     Text("Gute Fotos")
                 }

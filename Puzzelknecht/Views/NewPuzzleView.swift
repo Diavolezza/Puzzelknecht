@@ -14,6 +14,8 @@ struct NewPuzzleView: View {
     @State private var photo: Data?
     @State private var poster: RectifiedPoster?
     @State private var automatic = true
+    /// Vierteldrehungen im Uhrzeigersinn, damit das Motiv so liegt wie das Puzzle
+    @State private var turns = 0
     @State private var busy = false
     @State private var errorText: String?
 
@@ -30,6 +32,13 @@ struct NewPuzzleView: View {
                     if let poster {
                         PosterGridView(image: UIImage(cgImage: poster.image), grid: grid)
                             .listRowInsets(EdgeInsets())
+                        Button {
+                            turns = (turns + 1) % 4
+                            rectify()
+                        } label: {
+                            Label("Drehen", systemImage: "rotate.right")
+                        }
+                        .disabled(busy)
                         Toggle("Rand automatisch erkennen", isOn: $automatic)
                         if automatic && !poster.found {
                             Text("Kein Rand erkannt, es wird das ganze Foto verwendet.")
@@ -48,6 +57,10 @@ struct NewPuzzleView: View {
                     .listRowBackground(Color.clear)
                 } header: {
                     Text("Motiv")
+                } footer: {
+                    if poster != nil {
+                        Text("Das Motiv so drehen, wie dein Puzzle liegt. Ist Tisch mit im Bild, neu fotografieren, mit etwas Abstand zum Rand.")
+                    }
                 }
 
                 Section {
@@ -62,25 +75,7 @@ struct NewPuzzleView: View {
                 }
 
                 Section {
-                    if !gridOptions.isEmpty {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack {
-                                ForEach(gridOptions, id: \.self) { g in
-                                    Button {
-                                        cols = g.cols
-                                        rows = g.rows
-                                    } label: {
-                                        Text(verbatim: "\(g.cols) × \(g.rows)")
-                                    }
-                                    .buttonStyle(.bordered)
-                                    .tint(g == grid ? Color.accentColor : Color.secondary)
-                                }
-                            }
-                        }
-                    }
-                    Stepper(value: $cols, in: 2...200) { LabeledContent("Spalten", value: "\(cols)") }
-                    Stepper(value: $rows, in: 2...200) { LabeledContent("Reihen", value: "\(rows)") }
-                    LabeledContent("Teile im Raster", value: "\(rows * cols)")
+                    GridChooser(options: gridOptions, rows: $rows, cols: $cols)
                 } header: {
                     Text("Raster")
                 } footer: {
@@ -108,7 +103,9 @@ struct NewPuzzleView: View {
         errorText = nil
         Task {
             do {
-                poster = try await MatchingEngine.shared.rectify(photo: photo, automatic: automatic)
+                var p = try await MatchingEngine.shared.rectify(photo: photo, automatic: automatic)
+                for _ in 0..<turns { p = try await MatchingEngine.shared.rotate(p) }
+                poster = p
                 guessGrid()
             } catch {
                 errorText = error.localizedDescription
