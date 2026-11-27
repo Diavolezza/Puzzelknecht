@@ -1,0 +1,13 @@
+.DS_Store
+__pycache__/
+.venv/
+*.pyc
+# Ausgaben der Prüfskripte
+ergebnis/
+*_out/
+synth/
+*_dino_cache.npz
+# Xcode (für später)
+xcuserdata/
+DerivedData/
+*.xcuserstate
