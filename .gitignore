@@ -11,3 +11,11 @@ synth/
 xcuserdata/
 DerivedData/
 *.xcuserstate
+ergebnis*/
+# Testfotos nur lokal: die Rechte am Puzzlemotiv liegen beim Verlag bzw. Illustrator
+prototyp/testdaten/**/*.jpg
+prototyp/testdaten/**/*.jpeg
+prototyp/testdaten/**/*.JPG
+prototyp/testdaten/**/*.HEIC
+prototyp/testdaten/**/*.heic
+prototyp/testdaten/**/*.png
