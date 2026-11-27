@@ -247,3 +247,38 @@ final class MatcherTests: XCTestCase {
         }
     }
 }
+
+final class SimilarityTests: XCTestCase {
+    /// Bekannte Abbildung: Maßstab 0,2, um 30° gedreht, verschoben; dazu Ausreißer.
+    func testRansacFindsSimilarityDespiteOutliers() {
+        let truth = Similarity(a: 0.2 * cos(.pi / 6), b: 0.2 * sin(.pi / 6), tx: 500, ty: 300)
+        var rng = SplitMix64(seed: 7)
+        func r(_ m: Double) -> Double { Double(rng.next() % 10_000) / 10_000 * m }
+        var src: [Point2] = [], dst: [Point2] = []
+        for _ in 0..<12 {
+            let p = Point2(x: r(600), y: r(600))
+            src.append(p); dst.append(truth.apply(p))
+        }
+        for _ in 0..<40 {
+            src.append(Point2(x: r(600), y: r(600))); dst.append(Point2(x: r(2000), y: r(1500)))
+        }
+        guard let fit = Similarity.ransac(src: src, dst: dst, threshold: 3, scales: 0.15...0.3) else {
+            return XCTFail("keine Abbildung gefunden")
+        }
+        XCTAssertGreaterThanOrEqual(fit.inliers, 12)
+        XCTAssertEqual(fit.model.scale, 0.2, accuracy: 0.005)
+        XCTAssertEqual(fit.model.angleDegrees, 30, accuracy: 1)
+        let c = fit.model.apply(Point2(x: 300, y: 300))
+        let e = truth.apply(Point2(x: 300, y: 300))
+        XCTAssertEqual(c.x, e.x, accuracy: 1)
+        XCTAssertEqual(c.y, e.y, accuracy: 1)
+    }
+
+    /// Ein Maßstab außerhalb des erlaubten Bereichs wird nicht akzeptiert.
+    func testRansacRejectsImplausibleScale() {
+        let truth = Similarity(a: 2, b: 0, tx: 0, ty: 0)
+        let src = (0..<10).map { Point2(x: Double($0 * 13 % 97), y: Double($0 * 29 % 89)) }
+        let dst = src.map { truth.apply($0) }
+        XCTAssertNil(Similarity.ransac(src: src, dst: dst, threshold: 3, scales: 0.1...0.5))
+    }
+}

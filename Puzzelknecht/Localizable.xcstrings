@@ -12,6 +12,16 @@
         }
       }
     },
+    "%lld übereinstimmende Bildpunkte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld matching image points"
+          }
+        }
+      }
+    },
     "Abbrechen": {
       "localizations": {
         "en": {

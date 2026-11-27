@@ -52,7 +52,8 @@ actor MatchingEngine {
     static let shared = MatchingEngine()
 
     /// Längste Seite, mit der Motive gespeichert und verarbeitet werden
-    static let posterPixels = 2600
+    /// (höher aufgelöst findet SIFT mehr Teile: im Test 17 statt 15 von 26 bei 3200 statt 2333 Pixeln Breite)
+    static let posterPixels = 3600
     static let piecePixels = 2400
 
     private var cached: (id: UUID, grid: PuzzleGrid, bytes: Int, poster: PreparedPoster)?

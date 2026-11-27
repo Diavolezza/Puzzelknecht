@@ -94,7 +94,8 @@ for f in files {
     let dt = Date().timeIntervalSince(t)
     times.append(dt)
     let txt = result.candidates.enumerated().map { i, c in
-        String(format: "%ld: R%ld S%ld (%.0f %%)", i + 1, c.row + 1, c.col + 1, c.probability * 100)
+        String(format: "%ld: R%ld S%ld (%.0f %%)%@", i + 1, c.row + 1, c.col + 1, c.probability * 100,
+               c.keypointMatches > 0 ? " [SIFT \(c.keypointMatches)]" : "")
     }.joined(separator: "  ")
     var mark = ""
     if let tru = truth(name) {

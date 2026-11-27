@@ -115,6 +115,11 @@ struct ResultView: View {
                 }
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+                if revealed && c.keypointMatches > 0 {
+                    Label("\(c.keypointMatches) übereinstimmende Bildpunkte", systemImage: "checkmark.seal")
+                        .font(.footnote)
+                        .foregroundStyle(.green)
+                }
                 if !match.result.isConfident {
                     Label("Unsicher, schau dir auch die anderen Vorschläge an", systemImage: "questionmark.circle")
                         .font(.footnote)

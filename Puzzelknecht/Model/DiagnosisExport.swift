@@ -36,8 +36,9 @@ enum DiagnosisExport {
             "Vorschlaege (Reihe/Spalte ab 1, Lage = k x 90 Grad gegen den Uhrzeigersinn):",
         ]
         for (i, c) in match.result.candidates.enumerated() {
-            lines.append(String(format: "%d. Reihe %d, Spalte %d, Lage %d, Wahrscheinlichkeit %.3f, Wert %.4f",
-                                i + 1, c.row + 1, c.col + 1, c.orientation, c.probability, Double(c.score)))
+            lines.append(String(format: "%ld. Reihe %ld, Spalte %ld, Lage %ld, Wahrscheinlichkeit %.3f, Wert %.4f, Bildpunkte %ld",
+                                i + 1, c.row + 1, c.col + 1, c.orientation, c.probability, Double(c.score),
+                                c.keypointMatches))
         }
         return lines.joined(separator: "\n") + "\n"
     }

@@ -12,8 +12,14 @@ let package = Package(
         .library(name: "PuzzelknechtCore", targets: ["PuzzelknechtCore"]),
         .executable(name: "pk-eval", targets: ["pk-eval"]),
     ],
+    dependencies: [
+        // SIFT (markante Bildpunkte) und schnelle Suche; ohne das große Deep-Learning-Modul
+        .package(url: "https://github.com/yeatse/opencv-spm.git", exact: "5.1.0"),
+    ],
     targets: [
-        .target(name: "PuzzelknechtCore", swiftSettings: optimize),
+        .target(name: "PuzzelknechtCore",
+                dependencies: [.product(name: "OpenCV-NoDNN", package: "opencv-spm")],
+                swiftSettings: optimize),
         .executableTarget(name: "pk-eval", dependencies: ["PuzzelknechtCore"], swiftSettings: optimize),
         .testTarget(name: "PuzzelknechtCoreTests", dependencies: ["PuzzelknechtCore"]),
     ]

@@ -10,6 +10,8 @@ public struct Candidate: Equatable {
     public let orientation: Int
     /// Vergleichswert (normierte Kreuzkorrelation, -1…1, mit Randabzug)
     public let score: Float
+    /// Übereinstimmende markante Bildpunkte, wenn der Platz über SIFT gefunden wurde (sonst 0)
+    public var keypointMatches: Int = 0
 }
 
 public struct MatchResult {
@@ -38,6 +40,8 @@ public struct MatcherSettings {
     public var shortlist = 40
     /// Temperatur der Softmax
     public var temperature = 0.03
+    /// Zusätzlich über markante Bildpunkte (SIFT) suchen
+    public var useKeypoints = true
     public init() {}
 }
 
@@ -60,6 +64,8 @@ public final class PreparedPoster {
     public let settings: MatcherSettings
     let coarse: Level
     let fine: Level
+    /// Markante Bildpunkte des Motivs in voller Auflösung (nil, wenn abgeschaltet oder zu wenige)
+    public let keypoints: PosterKeypoints?
 
     /// - Parameter poster: entzerrtes Motiv, genau der Bereich des Puzzles
     public init(poster: RGBImage, grid: PuzzleGrid, settings: MatcherSettings = MatcherSettings()) {
@@ -80,6 +86,7 @@ public final class PreparedPoster {
         }
         coarse = level(cell: settings.coarseCell, blur: settings.coarseBlur)
         fine = level(cell: settings.fineCell, blur: settings.fineBlur)
+        keypoints = settings.useKeypoints ? PosterKeypoints(image: poster) : nil
     }
 
     /// Passt die Randform (gerade Kanten) des Teils zur Zelle?
@@ -205,7 +212,19 @@ public enum Matcher {
         // Stufe 2: fein, nur die besten Zellen
         let fineT = templates(piece, level: poster.fine, scales: st.scales)
         let fineScores = evaluate(fineT, poster: poster, level: poster.fine, cells: shortlist)
-        guard !fineScores.isEmpty else { return MatchResult(candidates: []) }
+        // Markante Bildpunkte: findet das Verfahren eine stimmige Lage, ist sie fast immer richtig
+        var hit: PosterKeypoints.Hit?
+        if let kp = poster.keypoints, let h = kp.locate(piece.orientations[0], grid: grid),
+           !excluded.contains(grid.index(row: h.row, col: h.col)) {
+            hit = h
+        }
+        guard !fineScores.isEmpty || hit != nil else { return MatchResult(candidates: []) }
+        guard !fineScores.isEmpty else {
+            let h = hit!
+            return MatchResult(candidates: [Candidate(row: h.row, col: h.col, probability: keypointProbability(h),
+                                                      orientation: h.orientation, score: 0,
+                                                      keypointMatches: h.inliers)])
+        }
 
         // Softmax
         let maxS = fineScores.values.map { $0.score }.max()!
@@ -226,7 +245,25 @@ public enum Matcher {
                 if picks.count == 3 { break }
             }
         }
+        if let h = hit {
+            // Platz 1 aus den Bildpunkten, danach die übrigen Vorschläge mit entsprechend kleinerer Wahrscheinlichkeit
+            let p = keypointProbability(h)
+            let cell = grid.index(row: h.row, col: h.col)
+            var merged = [Candidate(row: h.row, col: h.col, probability: p, orientation: h.orientation,
+                                    score: fineScores[cell]?.score ?? 0, keypointMatches: h.inliers)]
+            for c in picks where max(abs(c.row - h.row), abs(c.col - h.col)) >= 2 {
+                merged.append(Candidate(row: c.row, col: c.col, probability: c.probability * (1 - p),
+                                        orientation: c.orientation, score: c.score))
+                if merged.count == 3 { break }
+            }
+            return MatchResult(candidates: merged)
+        }
         return MatchResult(candidates: picks)
+    }
+
+    /// Noch nicht geeicht: 4 stimmige Bildpunkte → 75 %, 6 → 94 %, 8 → 98 %.
+    static func keypointProbability(_ h: PosterKeypoints.Hit) -> Double {
+        min(0.99, 1 - pow(0.5, Double(h.inliers - 2)))
     }
 
     static func templates(_ piece: PreparedPiece, level: PreparedPoster.Level, scales: [Double]) -> [Template] {
