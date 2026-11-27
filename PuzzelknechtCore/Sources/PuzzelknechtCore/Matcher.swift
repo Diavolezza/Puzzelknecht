@@ -36,8 +36,9 @@ public struct MatcherSettings {
     public var padding = 0.6
     /// Abzug, wenn die Randform nicht zur Position passt
     public var edgePenalty: Float = 0.15
-    /// Wie viele Zellen aus der groben Stufe fein verglichen werden
-    public var shortlist = 40
+    /// Wie viele Zellen aus der groben Stufe fein verglichen werden. 40 reichte für die Teile oben links;
+    /// das Burgturm-Teil lag grob auf Rang 65, ein Felsteil auf Rang 50.
+    public var shortlist = 100
     /// Temperatur der Softmax
     public var temperature = 0.03
     /// Zusätzlich über markante Bildpunkte (SIFT) suchen
@@ -268,6 +269,23 @@ public enum Matcher {
             return MatchResult(candidates: merged)
         }
         return MatchResult(candidates: picks)
+    }
+
+    /// Zur Fehlersuche: Rang der Zelle im groben Vergleich und Werte im feinen Vergleich.
+    public static func diagnose(_ piece: PreparedPiece, in poster: PreparedPoster, row: Int, col: Int)
+        -> (coarseRank: Int, fineScore: Float, bestFineScore: Float, keypoints: PosterKeypoints.Hit?) {
+        let grid = poster.grid, st = poster.settings
+        let cell = grid.index(row: row, col: col)
+        let coarseT = templates(piece, level: poster.coarse, scales: st.scales)
+        let coarse = evaluate(coarseT, poster: poster, level: poster.coarse, cells: Array(0..<grid.count))
+        let mine = coarse[cell]?.score ?? -1
+        let rank = coarse.values.filter { $0.score > mine }.count + 1
+        let ranked = coarse.sorted { $0.value.score > $1.value.score }.prefix(st.shortlist).map { $0.key }
+        let fineT = templates(piece, level: poster.fine, scales: st.scales)
+        let fine = evaluate(fineT, poster: poster, level: poster.fine, cells: Array(Set(ranked + [cell])))
+        let best = fine.values.map { $0.score }.max() ?? -1
+        let hit = poster.keypoints?.locate(piece.orientations[0], grid: grid)
+        return (rank, fine[cell]?.score ?? -1, best, hit)
     }
 
     /// Noch nicht geeicht: 4 stimmige Bildpunkte → 75 %, 6 → 94 %, 8 → 98 %.

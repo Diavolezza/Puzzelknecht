@@ -91,6 +91,18 @@ for f in files {
         print("\(name): Teil nicht freigestellt"); continue
     }
     let result = Matcher.locate(piece, in: poster)
+    // optional: freigestelltes, ausgerichtetes Teil zur Kontrolle ablegen
+    if let outDir = option("--save-pieces") {
+        let d = URL(fileURLWithPath: outDir)
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        let o = piece.orientations[0]
+        if let cg = Imaging.cgImage(from: o.image, mask: o.mask),
+           let dest = CGImageDestinationCreateWithURL(d.appendingPathComponent(name + "-teil.png") as CFURL,
+                                                      "public.png" as CFString, 1, nil) {
+            CGImageDestinationAddImage(dest, cg, nil)
+            CGImageDestinationFinalize(dest)
+        }
+    }
     let dt = Date().timeIntervalSince(t)
     times.append(dt)
     let txt = result.candidates.enumerated().map { i, c in
@@ -106,6 +118,12 @@ for f in files {
         if h1 { top1 += 1 }
         if h3 { top3 += 1 }
         mark = h1 ? "  ✓" : (h3 ? "  (Top 3)" : "  ✗")
+        if !h1 {
+            let d = Matcher.diagnose(piece, in: poster, row: tr, col: tc)
+            mark += String(format: "  [richtige Zelle: grob Rang %ld, fein %.3f, bester %.3f%@]",
+                           d.coarseRank, Double(d.fineScore), Double(d.bestFineScore),
+                           d.keypoints.map { " SIFT R\($0.row + 1) S\($0.col + 1) (\($0.inliers))" } ?? "")
+        }
     }
     print(name.padding(toLength: 16, withPad: " ", startingAt: 0) + txt + mark + String(format: "   [%.1f s]", dt))
 }
