@@ -10,6 +10,9 @@ struct PuzzleDetailView: View {
     @State private var errorText: String?
     @State private var confirmReset = false
     @State private var showPosterSettings = false
+    @State private var confirmDelete = false
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ScrollView {
@@ -54,6 +57,9 @@ struct PuzzleDetailView: View {
                 Menu {
                     Button { showPosterSettings = true } label: { Label("Motiv und Raster …", systemImage: "rectangle.split.3x3") }
                     Button("Gelegte Teile zurücksetzen", role: .destructive) { confirmReset = true }
+                    Button(role: .destructive) { confirmDelete = true } label: {
+                        Label("Puzzle löschen", systemImage: "trash")
+                    }
                 } label: {
                     Label("Mehr", systemImage: "ellipsis.circle")
                 }
@@ -62,6 +68,15 @@ struct PuzzleDetailView: View {
         .confirmationDialog("Alle Teile wieder als nicht gelegt markieren?", isPresented: $confirmReset,
                             titleVisibility: .visible) {
             Button("Zurücksetzen", role: .destructive) { puzzle.placedCells = [] }
+        }
+        .confirmationDialog("Puzzle löschen?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Löschen", role: .destructive) {
+                let p = puzzle
+                dismiss()
+                context.delete(p)
+            }
+        } message: {
+            Text("„\(puzzle.name)“ mit Motiv und gelegten Teilen wird gelöscht.")
         }
         .sheet(isPresented: $showPosterSettings) { PosterSettingsView(puzzle: puzzle) }
         .onChange(of: puzzle.posterData) { _, data in posterImage = UIImage(data: data) }

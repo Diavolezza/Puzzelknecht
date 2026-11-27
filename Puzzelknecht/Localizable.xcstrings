@@ -342,6 +342,16 @@
         }
       }
     },
+    "Löschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
     "Mehr": {
       "localizations": {
         "en": {
@@ -478,6 +488,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Puzzle"
+          }
+        }
+      }
+    },
+    "Puzzle löschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete puzzle"
+          }
+        }
+      }
+    },
+    "Puzzle löschen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete puzzle?"
           }
         }
       }
@@ -778,6 +808,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Changing this resets the placed pieces."
+          }
+        }
+      }
+    },
+    "„%@“ mit Motiv und gelegten Teilen wird gelöscht.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” will be deleted, with its picture and placed pieces."
           }
         }
       }

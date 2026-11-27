@@ -8,6 +8,7 @@ struct PuzzleListView: View {
     @Environment(\.modelContext) private var context
     @State private var showNew = false
     @State private var showSettings = false
+    @State private var toDelete: Puzzle?
 
     var body: some View {
         NavigationStack {
@@ -25,6 +26,11 @@ struct PuzzleListView: View {
                     List {
                         ForEach(puzzles) { puzzle in
                             NavigationLink(value: puzzle) { PuzzleRow(puzzle: puzzle) }
+                                .contextMenu {
+                                    Button(role: .destructive) { toDelete = puzzle } label: {
+                                        Label("Puzzle löschen", systemImage: "trash")
+                                    }
+                                }
                         }
                         .onDelete { offsets in
                             for i in offsets { context.delete(puzzles[i]) }
@@ -41,6 +47,12 @@ struct PuzzleListView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showNew = true } label: { Label("Neues Puzzle", systemImage: "plus") }
                 }
+            }
+            .confirmationDialog("Puzzle löschen?", isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),
+                                titleVisibility: .visible, presenting: toDelete) { p in
+                Button("Löschen", role: .destructive) { context.delete(p); toDelete = nil }
+            } message: { p in
+                Text("„\(p.name)“ mit Motiv und gelegten Teilen wird gelöscht.")
             }
             .sheet(isPresented: $showNew) { NewPuzzleView() }
             .sheet(isPresented: $showSettings) { SettingsView() }
