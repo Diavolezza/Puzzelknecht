@@ -3,8 +3,10 @@ import opencv2
 
 /// Markante Bildpunkte (SIFT) im Motiv. Ein Teil wird über übereinstimmende Bildpunkte gefunden:
 /// unabhängig von der Drehung und robust gegen kleine Verschiebungen und Farbunterschiede
-/// zwischen Poster und Puzzle. Findet das Verfahren keine stimmige Lage, gibt es keine Antwort,
-/// statt zu raten (im Test: 17 von 26 Teilen gefunden, keines falsch).
+/// zwischen Poster und Puzzle. Findet das Verfahren keine stimmige Lage, gibt es keine Antwort.
+/// In sich wiederholenden Mustern (dunkles Laub) kann es sich irren; Matcher.locate prüft deshalb
+/// gegen den Bildvergleich gegen. Richtige Treffer lagen beim Maßstab zwischen 0,85 und 1,04
+/// des erwarteten, ein falscher bei 1,33.
 public final class PosterKeypoints: @unchecked Sendable {
     public struct Hit: Equatable {
         public let row: Int
@@ -90,7 +92,7 @@ public final class PosterKeypoints: @unchecked Sendable {
         let cw = Double(width) / Double(grid.cols), ch = Double(height) / Double(grid.rows)
         let expected = (cw * ch).squareRoot() / o.body.size
         guard let fit = Similarity.ransac(src: src, dst: dst, threshold: max(4, 0.08 * cw),
-                                          scales: (0.7 * expected)...(1.4 * expected)),
+                                          scales: (0.8 * expected)...(1.25 * expected)),
               fit.inliers >= Self.minInliers else { return nil }
         let center = fit.model.apply(Point2(x: o.body.centerX, y: o.body.centerY))
         let row = Int((center.y / ch).rounded(.down)), col = Int((center.x / cw).rounded(.down))

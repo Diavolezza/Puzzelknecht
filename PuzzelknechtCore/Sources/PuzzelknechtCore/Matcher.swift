@@ -212,11 +212,20 @@ public enum Matcher {
         // Stufe 2: fein, nur die besten Zellen
         let fineT = templates(piece, level: poster.fine, scales: st.scales)
         let fineScores = evaluate(fineT, poster: poster, level: poster.fine, cells: shortlist)
-        // Markante Bildpunkte: findet das Verfahren eine stimmige Lage, ist sie fast immer richtig
+        // Markante Bildpunkte. Gegenprobe: die Zelle oder ein Nachbar muss beim groben Bildvergleich
+        // unter den besten liegen. Richtige Treffer lagen dort auf Rang 1 bis 14, ein falscher
+        // (dunkles Laub, sich wiederholendes Muster) auf Rang 977.
         var hit: PosterKeypoints.Hit?
         if let kp = poster.keypoints, let h = kp.locate(piece.orientations[0], grid: grid),
            !excluded.contains(grid.index(row: h.row, col: h.col)) {
-            hit = h
+            let near = Set(shortlist)
+            let confirmed = (-1...1).contains { dr in
+                (-1...1).contains { dc in
+                    let r = h.row + dr, c = h.col + dc
+                    return r >= 0 && r < grid.rows && c >= 0 && c < grid.cols && near.contains(grid.index(row: r, col: c))
+                }
+            }
+            if confirmed { hit = h }
         }
         guard !fineScores.isEmpty || hit != nil else { return MatchResult(candidates: []) }
         guard !fineScores.isEmpty else {
