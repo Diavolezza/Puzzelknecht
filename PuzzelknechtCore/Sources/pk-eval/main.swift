@@ -7,6 +7,7 @@
 // Dateinamen wie r12c30.HEIC tragen die Wahrheit (Reihe 12, Spalte 30, ab 1 gezählt).
 
 import CoreGraphics
+import ImageIO
 import Foundation
 import PuzzelknechtCore
 
@@ -44,6 +45,9 @@ if let g = option("--grid") {
     guard parts.count == 2 else { fail("--grid erwartet SPALTENxREIHEN, z. B. 38x27") }
     grid = PuzzleGrid(rows: parts[1], cols: parts[0])
 } else if let c = option("--count"), let n = Int(c) {
+    let options = PuzzleGrid.candidates(pieceCount: n, aspect: Double(posterImg.width) / Double(posterImg.height))
+    print("Rastervorschläge: " + options.map { "\($0.cols)x\($0.rows)" }.joined(separator: ", ")
+          + "  (verwendet wird der erste; besser --grid angeben)")
     grid = PuzzleGrid.guess(pieceCount: n, aspect: Double(posterImg.width) / Double(posterImg.height))
 } else {
     fail("--grid oder --count angeben")

@@ -43,7 +43,11 @@ public struct MatcherSettings {
 /// Das vorbereitete Motiv (Poster oder Schachtel), einmal pro Puzzle berechnet.
 public final class PreparedPoster {
     struct Level {
+        /// Kantenlänge einer flächengleichen quadratischen Zelle
         let cell: Int
+        /// Zellbreite und -höhe; Teile sind oft nicht quadratisch (40 × 25 auf 68 × 48,5 cm: 1,70 × 1,94 cm)
+        let cellW: Int
+        let cellH: Int
         let pad: Int
         let blur: Double
         let width: Int      // inklusive Rand
@@ -60,13 +64,17 @@ public final class PreparedPoster {
     public init(poster: RGBImage, grid: PuzzleGrid, settings: MatcherSettings = MatcherSettings()) {
         self.grid = grid
         self.settings = settings
+        // Seitenverhältnis einer Zelle (Breite / Höhe) aus Motiv und Raster
+        let ratio = (Double(poster.width) / Double(grid.cols)) / (Double(poster.height) / Double(grid.rows))
         func level(cell: Int, blur: Double) -> Level {
-            let img = poster.resized(width: grid.cols * cell, height: grid.rows * cell)
+            let cw = max(4, Int((Double(cell) * ratio.squareRoot()).rounded()))
+            let ch = max(4, Int((Double(cell) / ratio.squareRoot()).rounded()))
+            let img = poster.resized(width: grid.cols * cw, height: grid.rows * ch)
                 .gaussianBlurred(sigma: blur)
                 .logarithmic()
             let pad = Int(settings.padding * Double(cell))
             let p = img.paddedReplicate(pad)
-            return Level(cell: cell, pad: pad, blur: blur, width: p.width, height: p.height,
+            return Level(cell: cell, cellW: cw, cellH: ch, pad: pad, blur: blur, width: p.width, height: p.height,
                          channels: [p.r.data, p.g.data, p.b.data])
         }
         coarse = level(cell: settings.coarseCell, blur: settings.coarseBlur)
@@ -160,15 +168,16 @@ struct Template {
 
     /// Bester Wert im Suchfenster um die erwartete Lage der Zelle.
     func bestScore(level: PreparedPoster.Level, row: Int, col: Int, window: Double) -> Float {
-        let cx = (Double(col) + 0.5) * Double(level.cell) + Double(level.pad)
-        let cy = (Double(row) + 0.5) * Double(level.cell) + Double(level.pad)
+        let cx = (Double(col) + 0.5) * Double(level.cellW) + Double(level.pad)
+        let cy = (Double(row) + 0.5) * Double(level.cellH) + Double(level.pad)
         let maxX = level.width - width, maxY = level.height - height
         let tx = min(maxX, max(0, Int((cx - bodyX).rounded())))
         let ty = min(maxY, max(0, Int((cy - bodyY).rounded())))
-        let half = max(3, Int(window * Double(level.cell)) | 1) / 2
+        let halfX = max(3, Int(window * Double(level.cellW)) | 1) / 2
+        let halfY = max(3, Int(window * Double(level.cellH)) | 1) / 2
         var best: Float = -2
-        for y in max(0, ty - half)...min(maxY, ty + half) {
-            for x in max(0, tx - half)...min(maxX, tx + half) {
+        for y in max(0, ty - halfY)...min(maxY, ty + halfY) {
+            for x in max(0, tx - halfX)...min(maxX, tx + halfX) {
                 let s = score(level: level, base: y * level.width + x)
                 if s > best { best = s }
             }

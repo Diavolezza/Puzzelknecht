@@ -52,16 +52,6 @@
         }
       }
     },
-    "Aus Teilezahl und Seitenverhältnis geschätzt. Bitte prüfen: Die Linien sollten ungefähr auf den Teilen liegen. Ein Puzzle mit 1000 Teilen hat meist 38 × 27.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estimated from the number of pieces and the aspect ratio. Please check: the lines should roughly follow the pieces. A 1000-piece puzzle is usually 38 × 27."
-          }
-        }
-      }
-    },
     "Damit beim Puzzeln noch etwas zu tun bleibt, zeigt die App zuerst nur den ungefähren Bereich.": {
       "localizations": {
         "en": {
@@ -108,6 +98,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Take a photo of the whole picture, straight from above and without reflections. A poster works better than the box because it is printed larger."
+          }
+        }
+      }
+    },
+    "Die Teilezahl allein legt das Raster nicht fest: 1000 Teile gibt es zum Beispiel als 40 × 25 und als 38 × 27. Am sichersten ist es, die Randteile einer langen und einer kurzen Seite zu zählen, Ecken mitgezählt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The number of pieces alone does not fix the grid: 1000 pieces can be 40 × 25 or 38 × 27, for example. The safest way is to count the edge pieces of one long and one short side, corners included."
           }
         }
       }
@@ -498,6 +498,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pieces"
+          }
+        }
+      }
+    },
+    "Teile im Raster": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pieces in grid"
           }
         }
       }

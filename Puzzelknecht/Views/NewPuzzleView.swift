@@ -18,6 +18,10 @@ struct NewPuzzleView: View {
     @State private var errorText: String?
 
     private var grid: PuzzleGrid { PuzzleGrid(rows: rows, cols: cols) }
+    private var gridOptions: [PuzzleGrid] {
+        guard let poster else { return [] }
+        return PuzzleGrid.candidates(pieceCount: pieceCount, aspect: poster.aspect)
+    }
 
     var body: some View {
         NavigationStack {
@@ -58,12 +62,29 @@ struct NewPuzzleView: View {
                 }
 
                 Section {
+                    if !gridOptions.isEmpty {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack {
+                                ForEach(gridOptions, id: \.self) { g in
+                                    Button {
+                                        cols = g.cols
+                                        rows = g.rows
+                                    } label: {
+                                        Text(verbatim: "\(g.cols) × \(g.rows)")
+                                    }
+                                    .buttonStyle(.bordered)
+                                    .tint(g == grid ? Color.accentColor : Color.secondary)
+                                }
+                            }
+                        }
+                    }
                     Stepper(value: $cols, in: 2...200) { LabeledContent("Spalten", value: "\(cols)") }
                     Stepper(value: $rows, in: 2...200) { LabeledContent("Reihen", value: "\(rows)") }
+                    LabeledContent("Teile im Raster", value: "\(rows * cols)")
                 } header: {
                     Text("Raster")
                 } footer: {
-                    Text("Aus Teilezahl und Seitenverhältnis geschätzt. Bitte prüfen: Die Linien sollten ungefähr auf den Teilen liegen. Ein Puzzle mit 1000 Teilen hat meist 38 × 27.")
+                    Text("Die Teilezahl allein legt das Raster nicht fest: 1000 Teile gibt es zum Beispiel als 40 × 25 und als 38 × 27. Am sichersten ist es, die Randteile einer langen und einer kurzen Seite zu zählen, Ecken mitgezählt.")
                 }
 
                 if let errorText {

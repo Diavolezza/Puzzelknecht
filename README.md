@@ -12,7 +12,7 @@ iOS-App für das iPhone: Nach einem Foto des fertigen Motivs (Schachtel oder Pos
 
 ## Verfahren
 
-1. **Motiv**: Rand mit der Rechteckerkennung von Vision finden und perspektivisch entzerren; Raster aus Teilezahl und Seitenverhältnis schätzen (1000 Teile → 38 × 27), von Hand korrigierbar.
+1. **Motiv**: Rand mit der Rechteckerkennung von Vision finden und perspektivisch entzerren. Das Raster wählt man aus Vorschlägen zur Teilezahl; die Teilezahl allein legt es nicht fest (1000 Teile: 40 × 25 oder 38 × 27). Zellen dürfen rechteckig sein.
 2. **Teil freistellen**: Vordergrundmaske von Vision (gelerntes Verfahren, unabhängig von der Untergrundfarbe).
 3. **Ausrichten**: Winkel, bei dem Spalten- und Zeilenprofil der Maske die schärfsten Kanten haben; Körper ohne Nasen aus den Profilen (liefert den Maßstab), gerade Außenkanten für die Randregel.
 4. **Suchen**: normierte Kreuzkorrelation mit Maske im logarithmierten Bild (ein Farbstich fällt heraus), 4 Lagen × 3 Maßstäbe, erst grob über alle Zellen (24 px pro Teil), dann fein für die 40 besten (56 px pro Teil).
@@ -28,7 +28,7 @@ cd PuzzelknechtCore && swift test
 
 # Verfahren gegen eigene Testfotos (Dateinamen r<Reihe>c<Spalte>.HEIC)
 swift run -c release pk-eval --box ../prototyp/testdaten/weiss/poster.HEIC \
-  --pieces ../prototyp/testdaten/weiss/teile --grid 38x27
+  --pieces ../prototyp/testdaten/weiss/teile --grid 40x25
 ```
 
 Die App: `Puzzelknecht.xcodeproj` in Xcode (ab Version 16) öffnen, iPhone wählen, starten.

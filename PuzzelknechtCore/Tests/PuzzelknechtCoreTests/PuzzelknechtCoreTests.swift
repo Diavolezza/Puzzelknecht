@@ -50,13 +50,20 @@ func pieceMask(cell: Int, margin m: Int) -> Plane {
 }
 
 final class GridTests: XCTestCase {
-    func testGuessMatchesCommonFormats() {
-        XCTAssertEqual(PuzzleGrid.guess(pieceCount: 1000, aspect: 68.0 / 48.5), PuzzleGrid(rows: 27, cols: 38))
+    func testCandidatesOfferCommonFormats() {
+        // 1000 Teile auf 68 × 48,5 cm: als 40 × 25 und als 38 × 27 im Handel
+        let c = PuzzleGrid.candidates(pieceCount: 1000, aspect: 68.0 / 48.5)
+        XCTAssertTrue(c.contains(PuzzleGrid(rows: 25, cols: 40)), "\(c)")
+        XCTAssertTrue(c.contains(PuzzleGrid(rows: 27, cols: 38)), "\(c)")
+        XCTAssertLessThanOrEqual(c.count, 6)
         // Seitenverhältnis aus einem leicht verzerrten Foto
-        XCTAssertEqual(PuzzleGrid.guess(pieceCount: 1000, aspect: 1.419), PuzzleGrid(rows: 27, cols: 38))
-        XCTAssertEqual(PuzzleGrid.guess(pieceCount: 500, aspect: 1.5), PuzzleGrid(rows: 18, cols: 27))
+        XCTAssertTrue(PuzzleGrid.candidates(pieceCount: 1000, aspect: 1.419).contains(PuzzleGrid(rows: 25, cols: 40)))
         // Hochformat
-        XCTAssertEqual(PuzzleGrid.guess(pieceCount: 1000, aspect: 48.5 / 68.0), PuzzleGrid(rows: 38, cols: 27))
+        XCTAssertTrue(PuzzleGrid.candidates(pieceCount: 1000, aspect: 48.5 / 68.0).contains(PuzzleGrid(rows: 40, cols: 25)))
+        // alle Vorschläge innerhalb von 4 % der Teilezahl
+        for g in c { XCTAssertLessThanOrEqual(abs(g.count - 1000), 40) }
+        // guess = erster Vorschlag
+        XCTAssertEqual(PuzzleGrid.guess(pieceCount: 1000, aspect: 68.0 / 48.5), c.first)
     }
 
     func testIndexAndRegion() {
@@ -146,10 +153,19 @@ final class PieceTests: XCTestCase {
 final class MatcherTests: XCTestCase {
     /// Künstliches Poster, ein Teil daraus ausgeschnitten, gedreht, vergrößert, mit Farbstich.
     func testFindsCutOutPiece() {
+        findCutOutPieces(cellW: 40, cellH: 40)
+    }
+
+    /// Teile wie bei 40 × 25 auf 68 × 48,5 cm: höher als breit.
+    func testFindsCutOutPieceWithRectangularCells() {
+        findCutOutPieces(cellW: 36, cellH: 42)
+    }
+
+    func findCutOutPieces(cellW: Int, cellH: Int) {
         var rng = LCG(state: 42)
         let grid = PuzzleGrid(rows: 8, cols: 10)
-        let cell = 40
-        let W = grid.cols * cell, H = grid.rows * cell
+        let cell = cellW
+        let W = grid.cols * cellW, H = grid.rows * cellH
         let poster = RGBImage(r: noisePlane(width: W, height: H, rng: &rng),
                               g: noisePlane(width: W, height: H, rng: &rng),
                               b: noisePlane(width: W, height: H, rng: &rng))
@@ -157,8 +173,12 @@ final class MatcherTests: XCTestCase {
 
         for (row, col) in [(3, 6), (1, 2), (6, 8)] {
             let m = cell * 3 / 10
-            let crop = poster.paddedReplicate(m).cropped(x: col * cell, y: row * cell, width: cell + 2 * m, height: cell + 2 * m)
-            let mask = pieceMask(cell: cell, margin: m)
+            // quadratisch ausschneiden, dann auf die Zellform strecken (Teil = eine Zelle plus Nasen)
+            let sq = poster.paddedReplicate(m).cropped(x: col * cellW, y: row * cellH,
+                                                       width: cellW + 2 * m, height: cellH + 2 * m)
+            let crop = sq
+            var mask = pieceMask(cell: cell, margin: m)
+            mask = mask.resizedNearest(width: cellW + 2 * m, height: cellH + 2 * m)
             // wie ein Foto: größer, gedreht, anderer Farbstich, auf grauem Grund
             var img = crop.resized(width: crop.width * 3, height: crop.height * 3)
             var msk = mask.resized(width: crop.width * 3, height: crop.height * 3)

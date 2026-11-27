@@ -13,7 +13,8 @@ public struct BodyRect: Equatable {
     public var height: Int { y1 - y0 }
     public var centerX: Double { Double(x0 + x1) / 2 }
     public var centerY: Double { Double(y0 + y1) / 2 }
-    public var size: Double { Double(width + height) / 2 }
+    /// Kantenlänge eines flächengleichen Quadrats (passt zu rechteckigen Zellen)
+    public var size: Double { (Double(width) * Double(height)).squareRoot() }
 }
 
 public enum PieceShape {
