@@ -40,10 +40,11 @@ def load_image(path):
     img = cv2.imread(str(path), cv2.IMREAD_COLOR)
     if img is None and path.suffix.lower() == ".heic":
         try:
-            from PIL import Image
+            from PIL import Image, ImageOps
             from pillow_heif import register_heif_opener
             register_heif_opener()
-            img = cv2.cvtColor(np.array(Image.open(path).convert("RGB")), cv2.COLOR_RGB2BGR)
+            pil = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+            img = cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
         except ImportError:
             sys.exit(f"HEIC-Datei {path.name}: bitte 'pip install pillow pillow-heif' "
                      "oder die Fotos als JPG exportieren.")
@@ -145,9 +146,16 @@ def segment_piece(img):
     border = np.concatenate([lab[:b].reshape(-1, 3), lab[-b:].reshape(-1, 3),
                              lab[:, :b].reshape(-1, 3), lab[:, -b:].reshape(-1, 3)])
     bg = np.median(border, axis=0)
+    # Untergrund örtlich schätzen (Vignettierung, Lichtverlauf): Median mit großem Fenster -
+    # das Teil ist kleiner als das halbe Fenster und fällt dabei heraus
+    lab8 = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)
+    small, f = resize_max(lab8, 160)
+    k = int(0.6 * min(small.shape[:2])) | 1
+    bg_local = cv2.merge([cv2.medianBlur(small[..., i].copy(), k) for i in range(3)])
+    bg_local = cv2.resize(bg_local, (w, h), interpolation=cv2.INTER_LINEAR).astype(np.float32)
     # Helligkeit schwach gewichten: Schatten und Maserung ändern vor allem L, kaum den Farbton
     wl = np.array([0.35, 1.0, 1.0], np.float32)
-    dist = np.linalg.norm((lab - bg) * wl, axis=2)
+    dist = np.linalg.norm((lab - bg_local) * wl, axis=2)
     dist8 = np.clip(dist * 255 / max(np.percentile(dist, 99.5), 1), 0, 255).astype(np.uint8)
     dist8 = cv2.GaussianBlur(dist8, (5, 5), 0)
     _, m = cv2.threshold(dist8, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
@@ -166,8 +174,8 @@ def segment_piece(img):
         pass
 
     # Schatten entfernen: Farbton wie der Untergrund, aber dunkler (sehr dunkle Teile bleiben)
-    dab = np.linalg.norm(lab[..., 1:] - bg[1:], axis=2)
-    shadow = (dab < 9) & (lab[..., 0] < bg[0] - 4) & (lab[..., 0] > 0.4 * bg[0])
+    dab = np.linalg.norm(lab[..., 1:] - bg_local[..., 1:], axis=2)
+    shadow = (dab < 9) & (lab[..., 0] < bg_local[..., 0] - 4) & (lab[..., 0] > 0.4 * bg_local[..., 0])
     # nur in einem Saum am Außenrand der Maske - beige Teile haben innen Tischfarbe
     filled = np.zeros_like(m)
     cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
@@ -274,10 +282,22 @@ class Piece:
     def __init__(self, path, max_side=1400):
         self.path = Path(path)
         self.name = self.path.stem
-        img, _ = resize_max(load_image(path), max_side)
+        full = load_image(path)
+        img, f = resize_max(full, max_side)
         mask, contour = segment_piece(img)
         if mask is None:
             raise ValueError("Teil nicht freigestellt (Untergrund zu unruhig oder zu ähnlich?)")
+        # Teil klein im Bild: Ausschnitt um das Teil in voller Auflösung neu freistellen
+        x, y, bw, bh = cv2.boundingRect(contour)
+        if max(bw, bh) < 0.45 * max_side and f < 1:
+            mgn = 0.6 * max(bw, bh)
+            X0, Y0 = int(max(0, (x - mgn) / f)), int(max(0, (y - mgn) / f))
+            X1 = int(min(full.shape[1], (x + bw + mgn) / f))
+            Y1 = int(min(full.shape[0], (y + bh + mgn) / f))
+            crop, _ = resize_max(full[Y0:Y1, X0:X1], max_side)
+            m2, c2 = segment_piece(crop)
+            if m2 is not None:
+                img, mask, contour = crop, m2, c2
         self.raw, self.raw_mask, self.contour = img, mask, contour
         angle = grid_angle(contour)
         if angle > 45:
