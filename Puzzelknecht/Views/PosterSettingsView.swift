@@ -42,7 +42,7 @@ struct PosterSettingsView: View {
                 }
 
                 Section {
-                    GridChooser(options: options, rows: $rows, cols: $cols)
+                    GridChooser(options: options, pieceCount: puzzle.pieceCount, rows: $rows, cols: $cols)
                 } header: {
                     Text("Raster")
                 } footer: {

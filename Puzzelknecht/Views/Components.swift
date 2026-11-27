@@ -123,6 +123,8 @@ struct ZoomedCellView: View {
 /// Rasterwahl: Vorschläge zur Teilezahl als Knöpfe, dazu Spalten und Reihen zum Einstellen.
 struct GridChooser: View {
     let options: [PuzzleGrid]
+    /// Teilezahl laut Schachtel; weicht das Raster davon ab, erscheint eine Warnung
+    var pieceCount: Int?
     @Binding var rows: Int
     @Binding var cols: Int
 
@@ -130,6 +132,8 @@ struct GridChooser: View {
         if !options.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack {
+                    Text("Vorschlag:")
+                        .foregroundStyle(.secondary)
                     ForEach(options, id: \.self) { g in
                         Button {
                             cols = g.cols
@@ -146,5 +150,11 @@ struct GridChooser: View {
         Stepper(value: $cols, in: 2...200) { LabeledContent("Spalten", value: "\(cols)") }
         Stepper(value: $rows, in: 2...200) { LabeledContent("Reihen", value: "\(rows)") }
         LabeledContent("Teile im Raster", value: "\(rows * cols)")
+        if let n = pieceCount, n > 0, rows * cols != n {
+            Label("Das Raster ergibt \(rows * cols) Teile, das Puzzle hat \(n). Bitte einen Vorschlag antippen oder Spalten und Reihen anpassen.",
+                  systemImage: "exclamationmark.triangle")
+                .font(.footnote)
+                .foregroundStyle(.orange)
+        }
     }
 }

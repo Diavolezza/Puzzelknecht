@@ -75,7 +75,7 @@ struct NewPuzzleView: View {
                 }
 
                 Section {
-                    GridChooser(options: gridOptions, rows: $rows, cols: $cols)
+                    GridChooser(options: gridOptions, pieceCount: pieceCount, rows: $rows, cols: $cols)
                 } header: {
                     Text("Raster")
                 } footer: {

@@ -122,6 +122,16 @@
         }
       }
     },
+    "Das Raster ergibt %lld Teile, das Puzzle hat %lld. Bitte einen Vorschlag antippen oder Spalten und Reihen anpassen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The grid gives %lld pieces, the puzzle has %lld. Please tap a suggestion or adjust columns and rows."
+          }
+        }
+      }
+    },
     "Das Teil soll etwa ein Drittel des Bilds füllen": {
       "localizations": {
         "en": {
@@ -748,6 +758,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suggestion"
+          }
+        }
+      }
+    },
+    "Vorschlag:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggestion:"
           }
         }
       }
