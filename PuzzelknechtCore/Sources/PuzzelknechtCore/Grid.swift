@@ -19,10 +19,11 @@ public struct PuzzleGrid: Equatable, Codable, Hashable {
 
     /// Plausible Raster für Teilezahl und Seitenverhältnis (Breite / Höhe) des Motivs, das wahrscheinlichste zuerst.
     ///
-    /// Das Raster lässt sich nicht sicher erraten: 1000 Teile gibt es als 40 × 25 (Teile 1,7 × 1,9 cm)
-    /// und als 38 × 27 (fast quadratisch, 1026 Teile). Die Liste enthält Raster, deren Teilezahl höchstens
-    /// 4 % abweicht und deren Teile höchstens ein Drittel von quadratisch abweichen; sortiert nach
-    /// Abweichung der Teilezahl, schwach auch nach Abweichung von quadratischen Teilen.
+    /// Das Raster lässt sich nicht sicher erraten: Zu 1000 Teilen auf 68 × 48,5 cm passen z. B. 40 × 25
+    /// (Teile 1,7 × 1,9 cm) und 37 × 27 (999 Teile, fast quadratisch). Die Liste enthält Raster, deren
+    /// Teilezahl höchstens 4 % abweicht (falls die Angabe auf der Schachtel gerundet ist) und deren Teile
+    /// höchstens ein Drittel von quadratisch abweichen. Raster mit genau der angegebenen Teilezahl
+    /// kommen zuerst, sonst nach Abweichung der Teilezahl und schwach nach Abweichung von quadratisch.
     public static func candidates(pieceCount: Int, aspect: Double, limit: Int = 6) -> [PuzzleGrid] {
         guard pieceCount >= 4, aspect > 0 else { return [] }
         var found: [(score: Double, grid: PuzzleGrid)] = []
@@ -36,7 +37,8 @@ public struct PuzzleGrid: Equatable, Codable, Hashable {
                 guard d <= 0.04 else { continue }
                 let cellAspect = aspect / Double(cols) * Double(rows)   // Teilbreite / Teilhöhe
                 guard cellAspect >= 0.75, cellAspect <= 1.33 else { continue }
-                found.append((score: d + 0.1 * abs(log(cellAspect)), grid: PuzzleGrid(rows: rows, cols: cols)))
+                let exact = rows * cols == pieceCount ? 0.0 : 1.0
+                found.append((score: exact + d + 0.1 * abs(log(cellAspect)), grid: PuzzleGrid(rows: rows, cols: cols)))
             }
         }
         return found.sorted { $0.score < $1.score }.prefix(limit).map { $0.grid }

@@ -1,7 +1,7 @@
 // pk-eval: läuft die Erkennung der App (Vision-Freistellen, Entzerren, Template Matching)
 // über einen Testsatz und gibt dieselbe Tabelle aus wie prototyp/puzzle_probe.py.
 //
-//   swift run -c release pk-eval --box poster.HEIC --pieces teile/ --grid 38x27
+//   swift run -c release pk-eval --box poster.HEIC --pieces teile/ --grid 40x25
 //   swift run -c release pk-eval --box poster.HEIC --pieces teile/ --count 1000
 //
 // Dateinamen wie r12c30.HEIC tragen die Wahrheit (Reihe 12, Spalte 30, ab 1 gezählt).
@@ -42,7 +42,7 @@ let posterImg = Imaging.rgbImage(from: rectCG)
 let grid: PuzzleGrid
 if let g = option("--grid") {
     let parts = g.lowercased().split(separator: "x").compactMap { Int($0) }
-    guard parts.count == 2 else { fail("--grid erwartet SPALTENxREIHEN, z. B. 38x27") }
+    guard parts.count == 2 else { fail("--grid erwartet SPALTENxREIHEN, z. B. 40x25") }
     grid = PuzzleGrid(rows: parts[1], cols: parts[0])
 } else if let c = option("--count"), let n = Int(c) {
     let options = PuzzleGrid.candidates(pieceCount: n, aspect: Double(posterImg.width) / Double(posterImg.height))

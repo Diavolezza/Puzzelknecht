@@ -51,10 +51,10 @@ func pieceMask(cell: Int, margin m: Int) -> Plane {
 
 final class GridTests: XCTestCase {
     func testCandidatesOfferCommonFormats() {
-        // 1000 Teile auf 68 × 48,5 cm: als 40 × 25 und als 38 × 27 im Handel
+        // 1000 Teile auf 68 × 48,5 cm (das Testpuzzle hat 40 × 25): genaue Teilezahl zuerst
         let c = PuzzleGrid.candidates(pieceCount: 1000, aspect: 68.0 / 48.5)
-        XCTAssertTrue(c.contains(PuzzleGrid(rows: 25, cols: 40)), "\(c)")
-        XCTAssertTrue(c.contains(PuzzleGrid(rows: 27, cols: 38)), "\(c)")
+        XCTAssertEqual(c.first, PuzzleGrid(rows: 25, cols: 40), "\(c)")
+        XCTAssertTrue(c.contains(PuzzleGrid(rows: 27, cols: 37)), "\(c)")
         XCTAssertLessThanOrEqual(c.count, 6)
         // Seitenverhältnis aus einem leicht verzerrten Foto
         XCTAssertTrue(PuzzleGrid.candidates(pieceCount: 1000, aspect: 1.419).contains(PuzzleGrid(rows: 25, cols: 40)))

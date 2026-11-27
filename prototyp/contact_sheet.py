@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Kontaktbogen: je Teil eine Zeile mit dem Teil (beste Drehung) und den Posterausschnitten
-für Platz 1-3. Aufruf: python3 contact_sheet.py --box poster.jpg --pieces teile/ --grid 38x27 [--method tm]"""
+für Platz 1-3. Aufruf: python3 contact_sheet.py --box poster.jpg --pieces teile/ --grid 40x25 [--method tm]"""
 import argparse, sys
 from pathlib import Path
 import cv2, numpy as np

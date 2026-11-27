@@ -84,7 +84,7 @@ struct NewPuzzleView: View {
                 } header: {
                     Text("Raster")
                 } footer: {
-                    Text("Die Teilezahl allein legt das Raster nicht fest: 1000 Teile gibt es zum Beispiel als 40 × 25 und als 38 × 27. Am sichersten ist es, die Randteile einer langen und einer kurzen Seite zu zählen, Ecken mitgezählt.")
+                    Text("Die Teilezahl allein legt das Raster nicht fest, und manchmal ist sie gar nicht bekannt. Am sichersten: die Randteile einer langen und einer kurzen Seite zählen, Ecken mitgezählt, und als Spalten und Reihen einstellen.")
                 }
 
                 if let errorText {

@@ -15,16 +15,16 @@ pip install torch transformers          # nur für --method dino (lädt beim ers
 
 ```bash
 # Template Matching (nur OpenCV)
-python3 puzzle_probe.py --box poster.jpg --pieces teile/ --grid 38x27
+python3 puzzle_probe.py --box poster.jpg --pieces teile/ --grid 40x25
 
 # beide Verfahren im Vergleich
-python3 puzzle_probe.py --box poster.jpg --pieces teile/ --grid 38x27 --method beide
+python3 puzzle_probe.py --box poster.jpg --pieces teile/ --grid 40x25 --method beide
 
 # Kontaktbogen: Teil neben den Posterausschnitten für Platz 1–3, zum Prüfen per Auge
-python3 contact_sheet.py --box poster.jpg --pieces teile/ --grid 38x27 --out kontaktbogen.jpg
+python3 contact_sheet.py --box poster.jpg --pieces teile/ --grid 40x25 --out kontaktbogen.jpg
 ```
 
-`--grid` gibt Spalten × Reihen an. Ist das Raster unbekannt, schätzt `--count 1000` es aus der Teilezahl und dem Seitenverhältnis. 1000 Teile bei 68 × 48,5 cm ergeben 38 × 27.
+`--grid` gibt Spalten × Reihen an. Ist das Raster unbekannt, schätzt `--count 1000` es aus der Teilezahl und dem Seitenverhältnis, unter der Annahme quadratischer Teile. Das stimmt oft nicht: Das Testpuzzle (1000 Teile, 68 × 48,5 cm) hat 40 × 25 Teile von 1,7 × 1,9 cm. Besser das Raster mit `--grid` angeben.
 
 Ausgabe im Ordner `ergebnis/`:
 - `_referenz.jpg` – das entzerrte Poster. **Zuerst prüfen**, ob es vollständig und gerade ist.

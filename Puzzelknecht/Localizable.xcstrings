@@ -102,12 +102,12 @@
         }
       }
     },
-    "Die Teilezahl allein legt das Raster nicht fest: 1000 Teile gibt es zum Beispiel als 40 × 25 und als 38 × 27. Am sichersten ist es, die Randteile einer langen und einer kurzen Seite zu zählen, Ecken mitgezählt.": {
+    "Die Teilezahl allein legt das Raster nicht fest, und manchmal ist sie gar nicht bekannt. Am sichersten: die Randteile einer langen und einer kurzen Seite zählen, Ecken mitgezählt, und als Spalten und Reihen einstellen.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The number of pieces alone does not fix the grid: 1000 pieces can be 40 × 25 or 38 × 27, for example. The safest way is to count the edge pieces of one long and one short side, corners included."
+            "value": "The number of pieces alone does not fix the grid, and sometimes it is not known at all. The safest way: count the edge pieces of one long and one short side, corners included, and set them as columns and rows."
           }
         }
       }
