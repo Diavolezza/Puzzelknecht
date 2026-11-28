@@ -272,6 +272,16 @@
         }
       }
     },
+    "Gefunden, aber die App kennt noch nicht genau, wie Motiv und Puzzle zueinander liegen. Das Teil gehört hierher oder direkt daneben (Vorschlag 2). Nach ein, zwei weiteren Teilen weiß sie es.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Found, but the app does not yet know exactly how the picture and the puzzle line up. The piece belongs here or right next to it (suggestion 2). After one or two more pieces it will know."
+          }
+        }
+      }
+    },
     "Gelegte Teile zurücksetzen": {
       "localizations": {
         "en": {

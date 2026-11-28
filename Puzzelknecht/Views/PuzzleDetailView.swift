@@ -105,6 +105,7 @@ struct PuzzleDetailView: View {
                 match = try await MatchingEngine.shared.locate(pieceData: pieceData, puzzleID: id,
                                                                 posterData: data, grid: grid, placed: placed,
                                                                 calibration: calibration)
+                if let m = match { puzzle.record(m.result) }
             } catch {
                 errorText = error.localizedDescription
             }

@@ -83,7 +83,8 @@ func truth(_ name: String) -> (Int, Int)? {
 var n = 0, top1 = 0, top3 = 0
 var times: [Double] = []
 /// Für den zweiten Durchgang: vorbereitete Teile mit Wahrheit und die gefundene Lage von Platz 1
-var labelled: [(name: String, piece: PreparedPiece, row: Int, col: Int, foundRow: Double, foundCol: Double)] = []
+var labelled: [(name: String, piece: PreparedPiece, row: Int, col: Int, foundRow: Double, foundCol: Double,
+                confidence: Double)] = []
 for f in files {
     let name = f.lastPathComponent
     let t = Date()
@@ -122,7 +123,7 @@ for f in files {
         mark = h1 ? "  ✓" : (h3 ? "  (Top 3)" : "  ✗")
         if let c = result.candidates.first {
             mark += String(format: "  [Lage R%.2f S%.2f]", c.foundRow + 1, c.foundCol + 1)
-            labelled.append((name, piece, tr, tc, c.foundRow, c.foundCol))
+            labelled.append((name, piece, tr, tc, c.foundRow, c.foundCol, result.positionConfidence))
         }
     }
     print(name.padding(toLength: 16, withPad: " ", startingAt: 0) + txt + mark + String(format: "   [%.1f s]", dt))
@@ -136,15 +137,15 @@ if !times.isEmpty {
                  times.reduce(0, +) / Double(times.count), times.max()!))
 }
 
-// Zweiter Durchgang: Versatz zwischen Motiv und Puzzle aus den jeweils anderen Teilen gelernt,
-// so wie die App ihn aus bestätigten Teilen lernt.
+// Zweiter Durchgang: Versatz aus den sicher gefundenen Lagen (ab 50 %) der jeweils anderen Teile,
+// ohne deren Wahrheit, so wie die App ihn nach ein paar Teilen selbst bestimmt.
 if labelled.count >= 3 && !args.contains("--no-calibration") {
-    print("\nMit gelerntem Versatz (aus den jeweils anderen Teilen):")
+    print("\nMit Versatz aus den sicheren Treffern der jeweils anderen Teile (ohne Wahrheit):")
     var c1 = 0, c3 = 0
     for (i, l) in labelled.enumerated() {
-        let obs = labelled.enumerated().filter { $0.offset != i }.map {
+        let obs = labelled.enumerated().filter { $0.offset != i && $0.element.confidence >= 0.5 }.map {
             GridCalibration.Observation(foundRow: $0.element.foundRow, foundCol: $0.element.foundCol,
-                                        row: $0.element.row, col: $0.element.col)
+                                        row: 0, col: 0, weight: $0.element.confidence)
         }
         let cal = GridCalibration(observations: obs)
         let r = Matcher.locate(l.piece, in: poster, calibration: cal)

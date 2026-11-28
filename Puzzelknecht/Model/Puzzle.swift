@@ -16,8 +16,8 @@ final class Puzzle {
     @Attribute(.externalStorage) var posterData: Data = Data()
     /// Gelegte Zellen (PuzzleGrid.index)
     var placedCells: [Int] = []
-    /// Bestätigte Teile mit gefundener Lage (JSON von [GridCalibration.Observation]); daraus wird
-    /// der Versatz zwischen Motiv und Puzzle gelernt.
+    /// Sicher gefundene und bestätigte Teile mit gefundener Lage (JSON von [GridCalibration.Observation]);
+    /// daraus bestimmt die App den Versatz zwischen Motiv und Puzzle.
     var calibrationData: Data = Data()
 
     init(name: String, pieceCount: Int, grid: PuzzleGrid, posterData: Data) {
@@ -51,12 +51,22 @@ final class Puzzle {
 
     var calibration: GridCalibration { GridCalibration(observations: observations) }
 
-    /// Teil als gelegt markieren und seine gefundene Lage zum Lernen des Versatzes merken.
+    /// Teil als gelegt markieren; seine gefundene Lage zählt doppelt für den Versatz.
     func confirm(_ c: Candidate) {
         markPlaced(row: c.row, col: c.col)
         var o = observations.filter { !($0.row == c.row && $0.col == c.col) }
-        o.append(GridCalibration.Observation(foundRow: c.foundRow, foundCol: c.foundCol, row: c.row, col: c.col))
-        observations = o
+        o.append(GridCalibration.Observation(foundRow: c.foundRow, foundCol: c.foundCol, row: c.row, col: c.col,
+                                             weight: 2))
+        observations = Array(o.suffix(60))
+    }
+
+    /// Nach jeder Suche: eine sicher gefundene Lage (ab 50 %) fließt in den Versatz ein.
+    func record(_ result: MatchResult) {
+        guard result.positionConfidence >= 0.5, let c = result.candidates.first else { return }
+        var o = observations
+        o.append(GridCalibration.Observation(foundRow: c.foundRow, foundCol: c.foundCol, row: c.row, col: c.col,
+                                             weight: result.positionConfidence))
+        observations = Array(o.suffix(60))
     }
 
     /// Gelegte Teile und gelernten Versatz zurücksetzen (z. B. nach neuem Motiv oder Raster).

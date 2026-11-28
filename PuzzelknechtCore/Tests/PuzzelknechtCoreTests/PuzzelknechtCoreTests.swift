@@ -284,27 +284,37 @@ final class SimilarityTests: XCTestCase {
 }
 
 final class CalibrationTests: XCTestCase {
-    /// Motiv um knapp eine halbe Zelle versetzt (wie beim King-Arthur-Poster): ohne Versatz wird
-    /// zur falschen Zelle gerundet, mit dem aus bestätigten Teilen gelernten Versatz zur richtigen.
-    func testLearnsOffsetFromConfirmedPieces() {
+    /// Motiv um knapp eine halbe Zelle versetzt (wie beim King-Arthur-Poster): Der Versatz ergibt sich
+    /// allein aus den gefundenen Lagen sicherer Teile, ohne zu wissen, wohin sie gehören.
+    func testOffsetFromFoundPositionsAlone() {
         let obs = [
-            GridCalibration.Observation(foundRow: 1.56, foundCol: 30.61, row: 2, col: 31),
-            GridCalibration.Observation(foundRow: 9.67, foundCol: 37.64, row: 10, col: 38),
-            GridCalibration.Observation(foundRow: 20.87, foundCol: 19.79, row: 21, col: 20),
-            // Ausreißer (falsch bestätigt) zählt nicht
-            GridCalibration.Observation(foundRow: 5.0, foundCol: 5.0, row: 12, col: 30),
+            GridCalibration.Observation(foundRow: 1.56, foundCol: 30.61, row: 0, col: 0),
+            GridCalibration.Observation(foundRow: 9.67, foundCol: 37.64, row: 0, col: 0),
+            GridCalibration.Observation(foundRow: 20.87, foundCol: 19.79, row: 0, col: 0),
         ]
         let cal = GridCalibration(observations: obs)
-        XCTAssertEqual(cal.rowOffset, -0.33, accuracy: 0.01)
-        XCTAssertEqual(cal.colOffset, -0.36, accuracy: 0.01)
-        // Teil in Reihe 2, Spalte 35, gefunden bei 1,60 / 34,45
-        XCTAssertEqual(GridCalibration().cell(row: 1.60, col: 34.45).col, 34)
-        XCTAssertEqual(cal.cell(row: 1.60, col: 34.45).row, 2)
-        XCTAssertEqual(cal.cell(row: 1.60, col: 34.45).col, 35)
+        XCTAssertTrue(cal.isKnown)
+        XCTAssertEqual(cal.rowOffset, -0.306, accuracy: 0.01)
+        XCTAssertEqual(cal.colOffset, -0.322, accuracy: 0.01)
+        // Teil in Reihe 2, Spalte 35 (ab 0: 1, 34), gefunden bei 1,60 / 34,45 (ab 1) = 0,60 / 33,45 (ab 0)
+        XCTAssertEqual(GridCalibration().cell(row: 0.60, col: 33.45).col, 33)
+        XCTAssertEqual(cal.cell(row: 0.60, col: 33.45).row, 1)
+        XCTAssertEqual(cal.cell(row: 0.60, col: 33.45).col, 34)
     }
 
-    func testEmptyCalibrationRoundsToNearestCell() {
-        let cal = GridCalibration(observations: [])
+    /// Nachkommaanteile um 0,6 ergeben −0,4, auch über die Zellgrenze hinweg gemittelt.
+    func testCircularMean() {
+        let cal = GridCalibration(observations: [
+            GridCalibration.Observation(foundRow: 0.58, foundCol: 3.45, row: 0, col: 0),
+            GridCalibration.Observation(foundRow: 1.62, foundCol: 7.55, row: 0, col: 0),
+        ])
+        XCTAssertEqual(cal.rowOffset, -0.4, accuracy: 0.001)
+        XCTAssertEqual(abs(cal.colOffset), 0.5, accuracy: 0.001)
+    }
+
+    func testUnknownWithFewerThanTwo() {
+        let cal = GridCalibration(observations: [GridCalibration.Observation(foundRow: 2.6, foundCol: 7.6, row: 0, col: 0)])
+        XCTAssertFalse(cal.isKnown)
         XCTAssertEqual(cal.cell(row: 2.4, col: 7.6).row, 2)
         XCTAssertEqual(cal.cell(row: 2.4, col: 7.6).col, 8)
     }

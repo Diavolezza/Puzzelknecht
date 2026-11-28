@@ -120,7 +120,12 @@ struct ResultView: View {
                         .font(.footnote)
                         .foregroundStyle(.green)
                 }
-                if !match.result.isConfident {
+                if match.result.offsetUnknown && match.result.positionConfidence >= 0.5 {
+                    Label("Gefunden, aber die App kennt noch nicht genau, wie Motiv und Puzzle zueinander liegen. Das Teil gehört hierher oder direkt daneben (Vorschlag 2). Nach ein, zwei weiteren Teilen weiß sie es.",
+                          systemImage: "info.circle")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } else if !match.result.isConfident {
                     Label("Unsicher, schau dir auch die anderen Vorschläge an", systemImage: "questionmark.circle")
                         .font(.footnote)
                         .foregroundStyle(.orange)

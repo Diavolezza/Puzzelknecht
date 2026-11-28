@@ -20,6 +20,12 @@ public struct Candidate: Equatable {
 public struct MatchResult {
     /// Bis zu drei Kandidaten, der wahrscheinlichste zuerst; je mindestens 2 Zellen voneinander entfernt.
     public let candidates: [Candidate]
+    /// Der Versatz zwischen Motiv und Puzzle war noch nicht bekannt; Vorschlag 2 kann dann die
+    /// Nachbarzelle von Vorschlag 1 sein.
+    public var offsetUnknown = false
+    /// Wahrscheinlichkeit der besten gefundenen Lage (vor dem Aufteilen auf die Nachbarzelle);
+    /// ab 0,5 dient die Lage zum Bestimmen des Versatzes.
+    public var positionConfidence = 0.0
     /// Ab dieser Wahrscheinlichkeit gilt Platz 1 als sicher (im Test: Treffer ≥ 52 %, Fehlschläge ≤ 28 %).
     public static let confidenceThreshold = 0.5
     public var isConfident: Bool { (candidates.first?.probability ?? 0) >= MatchResult.confidenceThreshold }
@@ -261,6 +267,36 @@ public enum Matcher {
                 if picks.count == 3 { break }
             }
         }
+        // Versatz noch unbekannt: liegt Platz 1 nahe einer Zellgrenze, ist die Nachbarzelle
+        // ebenso möglich. Sie kommt als Vorschlag 2 dazu, die Wahrscheinlichkeit wird geteilt.
+        func withNeighbour(_ list: [Candidate]) -> MatchResult {
+            guard let top = list.first else { return MatchResult(candidates: list) }
+            guard !calibration.isKnown else {
+                var r = MatchResult(candidates: list); r.positionConfidence = top.probability; return r
+            }
+            let fr = top.foundRow - Double(top.row), fc = top.foundCol - Double(top.col)
+            let dr = abs(fr) > 0.2 ? (fr > 0 ? 1 : -1) : 0
+            let dc = abs(fc) > 0.2 ? (fc > 0 ? 1 : -1) : 0
+            let nr = top.row + dr, nc = top.col + dc
+            guard dr != 0 || dc != 0, nr >= 0, nr < grid.rows, nc >= 0, nc < grid.cols,
+                  !excluded.contains(grid.index(row: nr, col: nc)) else {
+                var r = MatchResult(candidates: list)
+                r.offsetUnknown = true; r.positionConfidence = top.probability
+                return r
+            }
+            let half = top.probability / 2
+            var out = [Candidate(row: top.row, col: top.col, probability: half, orientation: top.orientation,
+                                 score: top.score, keypointMatches: top.keypointMatches,
+                                 foundRow: top.foundRow, foundCol: top.foundCol),
+                       Candidate(row: nr, col: nc, probability: half, orientation: top.orientation,
+                                 score: top.score, keypointMatches: top.keypointMatches,
+                                 foundRow: top.foundRow, foundCol: top.foundCol)]
+            out.append(contentsOf: list.dropFirst().filter { !($0.row == nr && $0.col == nc) }.prefix(1))
+            var r = MatchResult(candidates: out)
+            r.offsetUnknown = true; r.positionConfidence = top.probability
+            return r
+        }
+
         if let h = hit {
             // Platz 1 aus den Bildpunkten, danach die übrigen Vorschläge mit entsprechend kleinerer Wahrscheinlichkeit
             let p = keypointProbability(h)
@@ -274,9 +310,9 @@ public enum Matcher {
                                         foundRow: c.foundRow, foundCol: c.foundCol))
                 if merged.count == 3 { break }
             }
-            return MatchResult(candidates: merged)
+            return withNeighbour(merged)
         }
-        return MatchResult(candidates: picks)
+        return withNeighbour(picks)
     }
 
     /// Zur Fehlersuche: Rang der Zelle im groben Vergleich und Werte im feinen Vergleich.

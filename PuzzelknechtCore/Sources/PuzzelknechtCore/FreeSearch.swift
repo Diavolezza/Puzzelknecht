@@ -168,38 +168,55 @@ final class FreeSearchIndex: @unchecked Sendable {
 }
 
 /// Wie die gefundene Lage im Motiv auf die Zellen des Puzzles abgebildet wird.
-/// Poster und Puzzle sind gegeneinander versetzt; der Versatz wird aus bestätigten Teilen gelernt.
+///
+/// Poster und Puzzle sind gegeneinander versetzt (beim King-Arthur-Puzzle um knapp 0,4 Zellen).
+/// Jedes Teil sitzt im Puzzle genau in einer Zellmitte; wird ein Teil sicher gefunden, verrät der
+/// Nachkommaanteil seiner gefundenen Lage den Versatz. Der Versatz ist deshalb der (gewichtete)
+/// Kreismittelwert dieser Nachkommaanteile über alle sicher gefundenen Teile, ohne dass jemand
+/// bestätigen oder zählen muss. Annahme: der Versatz ist kleiner als eine halbe Zelle.
 public struct GridCalibration: Codable, Equatable, Sendable {
-    /// Ein bestätigtes Teil: gefundene Lage (in Zellen) und die Zelle, in die es gehört.
+    /// Ein sicher gefundenes oder bestätigtes Teil.
     public struct Observation: Codable, Equatable, Sendable {
+        /// Gefundene Lage der Teilmitte in Zellen (0 = Mitte der ersten Zelle)
         public var foundRow: Double
         public var foundCol: Double
+        /// Zelle, der das Teil zugeordnet wurde (bei bestätigten Teilen die richtige)
         public var row: Int
         public var col: Int
-        public init(foundRow: Double, foundCol: Double, row: Int, col: Int) {
-            self.foundRow = foundRow; self.foundCol = foundCol; self.row = row; self.col = col
+        /// Gewicht: Wahrscheinlichkeit des Treffers, bestätigte Teile 2
+        public var weight: Double?
+        public init(foundRow: Double, foundCol: Double, row: Int, col: Int, weight: Double? = nil) {
+            self.foundRow = foundRow; self.foundCol = foundCol; self.row = row; self.col = col; self.weight = weight
         }
     }
 
-    /// Gefundene Lage minus Zelle, in Zellen
+    /// Gefundene Lage minus Zelle, in Zellen (zwischen −0,5 und 0,5)
     public var rowOffset: Double
     public var colOffset: Double
+    /// Ob der Versatz schon aus mindestens zwei Teilen bestimmt ist
+    public var isKnown: Bool
 
-    public init(rowOffset: Double = 0, colOffset: Double = 0) {
+    public init(rowOffset: Double = 0, colOffset: Double = 0, isKnown: Bool = false) {
         self.rowOffset = rowOffset
         self.colOffset = colOffset
+        self.isKnown = isKnown
     }
 
-    /// Median der Abweichungen; Ausreißer (mehr als eine Zelle) zählen nicht.
+    /// Kreismittelwert der Nachkommaanteile; ab zwei Teilen gilt der Versatz als bekannt.
     public init(observations: [Observation]) {
-        func median(_ a: [Double]) -> Double {
-            guard !a.isEmpty else { return 0 }
-            let s = a.sorted()
-            return s.count % 2 == 1 ? s[s.count / 2] : (s[s.count / 2 - 1] + s[s.count / 2]) / 2
+        guard observations.count >= 2 else { self.init(); return }
+        func phase(_ v: [(Double, Double)]) -> Double {
+            var s = 0.0, c = 0.0
+            for (x, w) in v {
+                s += w * sin(2 * .pi * x)
+                c += w * cos(2 * .pi * x)
+            }
+            return atan2(s, c) / (2 * .pi)
         }
-        let usable = observations.filter { abs($0.foundRow - Double($0.row)) < 1 && abs($0.foundCol - Double($0.col)) < 1 }
-        self.init(rowOffset: median(usable.map { $0.foundRow - Double($0.row) }),
-                  colOffset: median(usable.map { $0.foundCol - Double($0.col) }))
+        let w = observations.map { $0.weight ?? 1 }
+        self.init(rowOffset: phase(Array(zip(observations.map(\.foundRow), w))),
+                  colOffset: phase(Array(zip(observations.map(\.foundCol), w))),
+                  isKnown: true)
     }
 
     /// Zelle zu einer gefundenen Lage (nächste Zellmitte nach Abzug des Versatzes).
