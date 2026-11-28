@@ -222,8 +222,21 @@ def magnifier(img, center=None, zoom=1.45):
     FG.append(allm)
     img = shadow(img, allm, (int(0.014 * U), int(0.024 * U)), 0.022 * U, 0.6)
     # Griff: dunkel, mit Lichtkante
-    handle = gradient(N, (232, 214, 186), (176, 150, 112))   # helles Holz, hebt sich vom Grau ab
+    # Eiche dunkel: warmes Braun mit Maserung längs des Griffs
+    handle = gradient(N, (128, 86, 50), (84, 54, 28))
     img = Image.composite(handle, img, gm)
+    grain = Image.new('L', (N, N), 0)
+    gdr = ImageDraw.Draw(grain)
+    nx, ny = -math.sin(a), math.cos(a)            # quer zum Griff
+    rng = np.random.default_rng(3)
+    for i in range(9):
+        o = (i - 4) * 0.0062 * U + rng.normal(0, 0.0012 * U)
+        t0, t1 = rng.uniform(0.0, 0.25), rng.uniform(0.6, 1.0)
+        p0 = (hx0 + (hx1 - hx0) * t0 + nx * o, hy0 + (hy1 - hy0) * t0 + ny * o)
+        p1 = (hx0 + (hx1 - hx0) * t1 + nx * o, hy0 + (hy1 - hy0) * t1 + ny * o)
+        gdr.line((*p0, *p1), fill=int(rng.uniform(70, 140)), width=max(1, int(0.0025 * U)))
+    grain = ImageChops.multiply(blur(grain, SS * 0.8), gm)
+    img = Image.composite(Image.new('RGB', (N, N), (52, 32, 16)), img, grain)
     hl = Image.new('L', (N, N), 0)
     off = 0.014 * U
     ImageDraw.Draw(hl).line((hx0 - off, hy0 + off * 0.2, hx1 - off, hy1 + off * 0.2), fill=110, width=int(0.012 * U))
