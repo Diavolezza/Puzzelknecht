@@ -6,7 +6,8 @@ struct PuzzleDetailView: View {
     @Bindable var puzzle: Puzzle
     @State private var posterImage: UIImage?
     @State private var busy = false
-    @State private var step: MatchingEngine.Progress?
+    /// Bisherige Schritte der laufenden Suche, der letzte läuft gerade
+    @State private var steps: [MatchingEngine.Progress] = []
     @State private var match: PieceMatch?
     @State private var errorText: String?
     @State private var confirmReset = false
@@ -17,42 +18,53 @@ struct PuzzleDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
-                if let posterImage {
-                    PosterGridView(image: posterImage, grid: puzzle.grid, placed: puzzle.placed, showGrid: false)
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                } else {
-                    ProgressView().frame(height: 200)
-                }
-
-                Text("\(puzzle.placedCells.count) von \(puzzle.grid.count) Teilen gelegt")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-
-                PhotoSourceButtons(cameraTitle: "Teil fotografieren") { data in
-                    find(data)
-                }
-                .disabled(busy)
-
-                if busy {
-                    ProgressView {
-                        if let step { Text(step.text) } else { Text("Suche den Platz …") }
+            VStack(alignment: .leading, spacing: 20) {
+                // Das Motiv auf dunklem Grund, bis an den Rand
+                ZStack {
+                    Theme.stage
+                    if let posterImage {
+                        PosterGridView(image: posterImage, grid: puzzle.grid, placed: puzzle.placed, showGrid: false)
+                    } else {
+                        ProgressView().tint(.white)
                     }
                 }
-                if let errorText {
-                    Text(errorText)
-                        .font(.callout)
-                        .foregroundStyle(.red)
-                        .multilineTextAlignment(.center)
-                }
+                .frame(minHeight: 200)
 
-                Text("Tipp: Das Teil einzeln auf einen einfarbigen Untergrund legen und senkrecht von oben fotografieren, so dass es etwa ein Drittel des Bilds füllt. Das iPhone so halten, dass oben im Foto dieselbe Richtung ist wie oben im Puzzle, dann stimmt der Drehhinweis.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+                VStack(alignment: .leading, spacing: 20) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Gelegt").pkLabel()
+                        Spacer()
+                        Text("\(puzzle.placedCells.count) von \(puzzle.grid.count)")
+                            .font(.headline)
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.ink)
+                    }
+                    .padding(.bottom, -8)
+                    Rule(strong: true)
+
+                    PhotoSourceButtons(cameraTitle: "Teil fotografieren") { data in
+                        find(data)
+                    }
+                    .disabled(busy)
+
+                    if busy {
+                        StepList(steps: steps.isEmpty ? [.segment] : steps)
+                    }
+                    if let errorText {
+                        Label(errorText, systemImage: "exclamationmark.triangle")
+                            .font(.callout)
+                            .foregroundStyle(Theme.ink)
+                    }
+
+                    Text("Tipp: Das Teil einzeln auf einen einfarbigen Untergrund legen und senkrecht von oben fotografieren, so dass es etwa ein Drittel des Bilds füllt. Das iPhone so halten, dass oben im Foto dieselbe Richtung ist wie oben im Puzzle, dann stimmt der Drehhinweis.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.secondary)
+                }
+                .padding(.horizontal)
             }
-            .padding()
+            .padding(.bottom)
         }
+        .background(Theme.paper)
         .navigationTitle(puzzle.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -103,13 +115,15 @@ struct PuzzleDetailView: View {
         errorText = nil
         let id = puzzle.id, data = puzzle.posterData, grid = puzzle.grid, placed = puzzle.placed
         let calibration = puzzle.calibration
-        step = nil
+        steps = []
         Task {
             do {
                 match = try await MatchingEngine.shared.locate(pieceData: pieceData, puzzleID: id,
                                                                 posterData: data, grid: grid, placed: placed,
                                                                 calibration: calibration) { s in
-                    Task { @MainActor in step = s }
+                    Task { @MainActor in
+                        if steps.last != s { steps.append(s) }
+                    }
                 }
                 if let m = match { puzzle.record(m.result) }
             } catch {

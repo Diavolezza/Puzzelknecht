@@ -20,7 +20,8 @@ struct PuzzleListView: View {
                         Text("Fotografiere das Motiv von der Schachtel oder vom Poster. Danach zeigt dir die App für jedes fotografierte Teil, wo es hingehört.")
                     } actions: {
                         Button("Neues Puzzle") { showNew = true }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.pkPrimary)
+                            .frame(maxWidth: 260)
                     }
                 } else {
                     List {
@@ -35,9 +36,14 @@ struct PuzzleListView: View {
                         .onDelete { offsets in
                             for i in offsets { context.delete(puzzles[i]) }
                         }
+                        .listRowSeparatorTint(Theme.hairline)
+                        .listRowBackground(Theme.paper)
                     }
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
                 }
             }
+            .background(Theme.paper)
             .navigationTitle("Puzzleknecht")
             .navigationDestination(for: Puzzle.self) { PuzzleDetailView(puzzle: $0) }
             .toolbar {
@@ -64,26 +70,38 @@ struct PuzzleRow: View {
     let puzzle: Puzzle
     @State private var thumbnail: UIImage?
 
+    private var progress: Double {
+        Double(puzzle.placedCells.count) / Double(max(1, puzzle.grid.count))
+    }
+
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 14) {
             Group {
                 if let thumbnail {
                     Image(uiImage: thumbnail).resizable().scaledToFill()
                 } else {
-                    Color.secondary.opacity(0.2)
+                    Theme.stage
                 }
             }
-            .frame(width: 64, height: 46)
-            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .frame(width: 72, height: 52)
+            .clipped()
+            .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text(puzzle.name).font(.headline)
-                Text("\(puzzle.placedCells.count) von \(puzzle.grid.count) Teilen gelegt")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                ProgressView(value: Double(puzzle.placedCells.count), total: Double(max(1, puzzle.grid.count)))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(puzzle.name)
+                    .font(.headline)
+                    .foregroundStyle(Theme.ink)
+                Text("\(puzzle.pieceCount) Teile · \(puzzle.cols) × \(puzzle.rows)")
+                    .pkLabel()
             }
+            Spacer(minLength: 8)
+            Text(progress, format: .percent.precision(.fractionLength(0)))
+                .font(.title2.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(Theme.ink)
+                .accessibilityLabel(Text("\(puzzle.placedCells.count) von \(puzzle.grid.count) Teilen gelegt"))
         }
+        .padding(.vertical, 6)
         .task(id: puzzle.id) {
             let data = puzzle.posterData
             let cg = await Task.detached { Imaging.loadCGImage(data: data, maxPixelSize: 200) }.value

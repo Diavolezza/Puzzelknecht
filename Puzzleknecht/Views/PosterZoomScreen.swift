@@ -84,7 +84,7 @@ enum PosterRenderer {
             }
             for (cell, w) in region {
                 let (r, c) = grid.cell(at: cell)
-                cg.setFillColor(UIColor.systemOrange.withAlphaComponent(0.2 + 0.5 * w).cgColor)
+                cg.setFillColor(Theme.accentUI.withAlphaComponent(0.2 + 0.5 * w).cgColor)
                 cg.fill(CGRect(x: CGFloat(c) * cw, y: CGFloat(r) * ch, width: cw, height: ch))
             }
             if showGrid {
@@ -109,7 +109,7 @@ enum PosterRenderer {
                     cg.addRect(rect)
                     cg.fillPath(using: .evenOdd)
                 }
-                cg.setStrokeColor(UIColor.systemYellow.cgColor)
+                cg.setStrokeColor(Theme.accentUI.cgColor)
                 cg.setLineWidth(unit * 4)
                 cg.stroke(rect.insetBy(dx: -unit * 2, dy: -unit * 2))
             }

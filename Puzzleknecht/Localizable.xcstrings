@@ -2,6 +2,26 @@
   "sourceLanguage": "de",
   "version": "1.0",
   "strings": {
+    "%lld Teile · %lld × %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld pieces · %lld × %lld"
+          }
+        }
+      }
+    },
+    "%lld von %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld"
+          }
+        }
+      }
+    },
     "%lld von %lld Teilen gelegt": {
       "localizations": {
         "en": {
@@ -18,6 +38,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld matching image points"
+          }
+        }
+      }
+    },
+    "90° gegen den Uhrzeigersinn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "90° anticlockwise"
+          }
+        }
+      }
+    },
+    "90° im Uhrzeigersinn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "90° clockwise"
           }
         }
       }
@@ -98,6 +138,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Take photo"
+          }
+        }
+      }
+    },
+    "Bereich": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Area"
           }
         }
       }
@@ -322,6 +372,16 @@
         }
       }
     },
+    "Gelegt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placed"
+          }
+        }
+      }
+    },
     "Gelegte Teile zurücksetzen": {
       "localizations": {
         "en": {
@@ -418,6 +478,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Searching the whole picture"
+          }
+        }
+      }
+    },
+    "Irgendwo im markierten Bereich": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Somewhere in the marked area"
           }
         }
       }
@@ -742,6 +812,16 @@
         }
       }
     },
+    "Reihe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Row"
+          }
+        }
+      }
+    },
     "Reihe %lld, Spalte %lld": {
       "localizations": {
         "en": {
@@ -808,6 +888,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Exact spot right away"
+          }
+        }
+      }
+    },
+    "Spalte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Column"
           }
         }
       }
@@ -972,6 +1062,16 @@
         }
       }
     },
+    "Vorschlag %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggestion %lld"
+          }
+        }
+      }
+    },
     "Vorschlag:": {
       "localizations": {
         "en": {
@@ -988,6 +1088,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Probability"
+          }
+        }
+      }
+    },
+    "Wahrscheinlichkeit %lld Prozent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probability %lld percent"
           }
         }
       }
@@ -1032,6 +1142,16 @@
         }
       }
     },
+    "auf den Kopf (180°)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "upside down (180°)"
+          }
+        }
+      }
+    },
     "iPhone waagerecht halten, bis der Punkt im Kreis ist": {
       "localizations": {
         "en": {
@@ -1048,6 +1168,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hold the iPhone level above the centre"
+          }
+        }
+      }
+    },
+    "liegt schon richtig": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "already the right way up"
           }
         }
       }

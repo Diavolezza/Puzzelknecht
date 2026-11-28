@@ -17,16 +17,15 @@ struct PhotoSourceButtons: View {
                 showCamera = true
             } label: {
                 Label(cameraTitle, systemImage: "camera")
-                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.pkPrimary)
 
             PhotosPicker(selection: $item, matching: .images) {
                 Label("Fotos", systemImage: "photo.on.rectangle")
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.pkOutline)
+            .frame(width: 120)
         }
-        .controlSize(.large)
         .fullScreenCover(isPresented: $showCamera) {
             CameraScreen(mode: cameraMode, onImage: onImage)
         }
@@ -73,7 +72,7 @@ struct PosterGridView: View {
                     for (cell, w) in region {
                         let (r, c) = grid.cell(at: cell)
                         ctx.fill(Path(CGRect(x: CGFloat(c) * cw, y: CGFloat(r) * ch, width: cw, height: ch)),
-                                 with: .color(.orange.opacity(0.2 + 0.5 * w)))
+                                 with: .color(Theme.accent.opacity(0.2 + 0.5 * w)))
                     }
                     if showGrid && cw >= 4 {
                         var lines = Path()
@@ -89,7 +88,7 @@ struct PosterGridView: View {
                             outside.addRect(rect)
                             ctx.fill(outside, with: .color(.black.opacity(0.5)), style: FillStyle(eoFill: true))
                         }
-                        ctx.stroke(Path(rect.insetBy(dx: -1, dy: -1)), with: .color(.yellow), lineWidth: 3)
+                        ctx.stroke(Path(rect.insetBy(dx: -1, dy: -1)), with: .color(Theme.accent), lineWidth: 3)
                     }
                 }
                 .allowsHitTesting(false)

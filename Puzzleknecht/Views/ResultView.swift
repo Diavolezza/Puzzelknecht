@@ -26,32 +26,46 @@ struct ResultView: View {
         NavigationStack {
             ScrollView {
                 if let c = current {
-                    VStack(spacing: 16) {
+                    VStack(alignment: .leading, spacing: 16) {
                         header(c)
-                        PosterGridView(image: poster, grid: puzzle.grid, placed: puzzle.placed,
-                                       highlight: highlight(c), showGrid: revealed, region: region)
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                            .overlay(alignment: .bottomTrailing) { zoomBadge }
-                            .contentShape(Rectangle())
-                            .onTapGesture { zoomed = true }
-                            .accessibilityAddTraits(.isButton)
-                            .accessibilityHint(Text("Zum Vergrößern antippen"))
+                        Rule(strong: true)
+                        ZStack {
+                            Theme.stage
+                            PosterGridView(image: poster, grid: puzzle.grid, placed: puzzle.placed,
+                                           highlight: highlight(c), showGrid: revealed, region: region)
+                        }
+                        .overlay(alignment: .bottomTrailing) { zoomBadge }
+                        .contentShape(Rectangle())
+                        .onTapGesture { zoomed = true }
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityHint(Text("Zum Vergrößern antippen"))
                         if revealed {
                             ZoomedCellView(image: poster, grid: puzzle.grid, row: c.row, col: c.col)
-                                .frame(maxHeight: 260)
+                                .frame(maxWidth: .infinity, maxHeight: 260)
+                                .background(Theme.stage)
                                 .contentShape(Rectangle())
                                 .onTapGesture { zoomed = true }
                         }
-                        Text("Zum Vergrößern aufs Bild tippen")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                        if candidates.count > 1 {
-                            Picker("Vorschlag", selection: $index) {
-                                ForEach(candidates.indices, id: \.self) { i in
-                                    Text(verbatim: "\(i + 1)").tag(i)
+                        status
+                        if revealed {
+                            VStack(spacing: 0) {
+                                Rule()
+                                HStack {
+                                    Text("Drehen").pkLabel()
+                                    Spacer()
+                                    turnHint(match.turn(for: c))
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(Theme.ink)
                                 }
+                                .padding(.vertical, 12)
+                                Rule()
                             }
-                            .pickerStyle(.segmented)
+                        }
+                        if candidates.count > 1 {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("Vorschlag").pkLabel()
+                                BoxPicker(count: candidates.count, selection: $index)
+                            }
                         }
                         actions(c)
                     }
@@ -61,6 +75,7 @@ struct ResultView: View {
                                            description: Text("Sind vielleicht schon alle passenden Stellen als gelegt markiert?"))
                 }
             }
+            .background(Theme.paper)
             .navigationTitle("Vorschlag")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -91,70 +106,81 @@ struct ResultView: View {
             .font(.body.weight(.semibold))
             .foregroundStyle(.white)
             .padding(8)
-            .background(.black.opacity(0.55), in: Circle())
+            .background(.black.opacity(0.55), in: Rectangle())
             .padding(8)
             .accessibilityHidden(true)
     }
 
+    /// Kopf: Reihe und Spalte als große Zahlen (oder der Bereich), daneben das Teil und die Wahrscheinlichkeit
     @ViewBuilder
     private func header(_ c: Candidate) -> some View {
-        HStack(alignment: .center, spacing: 16) {
-            if match.orientationImages.indices.contains(c.orientation) {
-                Image(decorative: match.orientationImages[c.orientation], scale: 1)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 90, height: 90)
-                    .accessibilityLabel(Text("Das Teil, so gedreht, wie es ins Bild gehört"))
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                if revealed {
-                    Text("Reihe \(c.row + 1), Spalte \(c.col + 1)").font(.title3.bold())
-                } else {
-                    Text("Irgendwo in diesem Bereich").font(.title3.bold())
-                }
-                HStack(spacing: 4) {
-                    Text("Wahrscheinlichkeit")
-                    Text(c.probability, format: .percent.precision(.fractionLength(0)))
-                }
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                if revealed && c.keypointMatches > 0 {
-                    Label("\(c.keypointMatches) übereinstimmende Bildpunkte", systemImage: "checkmark.seal")
-                        .font(.footnote)
-                        .foregroundStyle(.green)
-                }
-                if match.result.offsetUnknown && match.result.positionConfidence >= 0.5 {
-                    Label("Gefunden, aber die App kennt noch nicht genau, wie Motiv und Puzzle zueinander liegen. Das Teil gehört hierher oder direkt daneben (die anderen Vorschläge). Nach ein, zwei weiteren Teilen weiß sie es.",
-                          systemImage: "info.circle")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                } else if showRegion {
-                    Label("Unsicher. Das Teil liegt wahrscheinlich im orange markierten Bereich, je kräftiger, desto eher. Die Vorschläge sind die besten Stellen darin.",
-                          systemImage: "questionmark.circle")
-                        .font(.footnote)
-                        .foregroundStyle(.orange)
-                } else if !match.result.isConfident {
-                    Label("Unsicher, schau dir auch die anderen Vorschläge an", systemImage: "questionmark.circle")
-                        .font(.footnote)
-                        .foregroundStyle(.orange)
-                }
-                if revealed {
-                    turnHint(match.turn(for: c))
-                        .font(.subheadline.weight(.semibold))
+        HStack(alignment: .bottom, spacing: 24) {
+            if revealed {
+                BigNumber(label: "Reihe", value: c.row + 1)
+                BigNumber(label: "Spalte", value: c.col + 1)
+            } else {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Bereich").pkLabel()
+                    Text("Irgendwo im markierten Bereich")
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(Theme.ink)
                 }
             }
             Spacer(minLength: 0)
+            VStack(alignment: .trailing, spacing: 6) {
+                if match.orientationImages.indices.contains(c.orientation) {
+                    Image(decorative: match.orientationImages[c.orientation], scale: 1)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 56, height: 56)
+                        .accessibilityLabel(Text("Das Teil, so gedreht, wie es ins Bild gehört"))
+                }
+                Text(c.probability, format: .percent.precision(.fractionLength(0)))
+                    .font(.headline)
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.ink)
+                    .accessibilityLabel(Text("Wahrscheinlichkeit \(Int((c.probability * 100).rounded())) Prozent"))
+            }
         }
+    }
+
+    /// Hinweise zur Sicherheit des Ergebnisses
+    @ViewBuilder
+    private var status: some View {
+        let c = current
+        if revealed, let c, c.keypointMatches > 0 {
+            Label("\(c.keypointMatches) übereinstimmende Bildpunkte", systemImage: "checkmark.seal")
+                .font(.footnote)
+                .foregroundStyle(Theme.secondary)
+        }
+        if match.result.offsetUnknown && match.result.positionConfidence >= 0.5 {
+            Label("Gefunden, aber die App kennt noch nicht genau, wie Motiv und Puzzle zueinander liegen. Das Teil gehört hierher oder direkt daneben (die anderen Vorschläge). Nach ein, zwei weiteren Teilen weiß sie es.",
+                  systemImage: "info.circle")
+                .font(.footnote)
+                .foregroundStyle(Theme.secondary)
+        } else if showRegion {
+            Label("Unsicher. Das Teil liegt wahrscheinlich im orange markierten Bereich, je kräftiger, desto eher. Die Vorschläge sind die besten Stellen darin.",
+                  systemImage: "questionmark.circle")
+                .font(.footnote)
+                .foregroundStyle(Theme.ink)
+        } else if !match.result.isConfident {
+            Label("Unsicher, schau dir auch die anderen Vorschläge an", systemImage: "questionmark.circle")
+                .font(.footnote)
+                .foregroundStyle(Theme.ink)
+        }
+        Text("Zum Vergrößern aufs Bild tippen")
+            .font(.footnote)
+            .foregroundStyle(Theme.secondary)
     }
 
     /// Drehung gegenüber der Lage beim Fotografieren (oben im Foto = oben im Puzzle).
     @ViewBuilder
     private func turnHint(_ degrees: Int) -> some View {
         switch degrees {
-        case 90: Label("Teil um 90° gegen den Uhrzeigersinn drehen", systemImage: "arrow.counterclockwise")
-        case -90: Label("Teil um 90° im Uhrzeigersinn drehen", systemImage: "arrow.clockwise")
-        case 180: Label("Teil auf den Kopf drehen (180°)", systemImage: "arrow.2.circlepath")
-        default: Label("Teil liegt schon richtig herum", systemImage: "checkmark")
+        case 90: Label("90° gegen den Uhrzeigersinn", systemImage: "arrow.counterclockwise")
+        case -90: Label("90° im Uhrzeigersinn", systemImage: "arrow.clockwise")
+        case 180: Label("auf den Kopf (180°)", systemImage: "arrow.2.circlepath")
+        default: Label("liegt schon richtig", systemImage: "checkmark")
         }
     }
 
@@ -168,8 +194,7 @@ struct ResultView: View {
                 Label("Passt, als gelegt markieren", systemImage: "checkmark.circle")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+            .buttonStyle(.pkPrimary)
         } else {
             Button {
                 withAnimation { revealed = true }
@@ -177,8 +202,7 @@ struct ResultView: View {
                 Label("Genau zeigen", systemImage: "scope")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+            .buttonStyle(.pkPrimary)
         }
     }
 
