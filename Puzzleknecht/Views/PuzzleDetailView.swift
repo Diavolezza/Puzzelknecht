@@ -6,6 +6,7 @@ struct PuzzleDetailView: View {
     @Bindable var puzzle: Puzzle
     @State private var posterImage: UIImage?
     @State private var busy = false
+    @State private var step: MatchingEngine.Progress?
     @State private var match: PieceMatch?
     @State private var errorText: String?
     @State private var confirmReset = false
@@ -34,7 +35,9 @@ struct PuzzleDetailView: View {
                 .disabled(busy)
 
                 if busy {
-                    ProgressView("Suche den Platz …")
+                    ProgressView {
+                        if let step { Text(step.text) } else { Text("Suche den Platz …") }
+                    }
                 }
                 if let errorText {
                     Text(errorText)
@@ -100,11 +103,14 @@ struct PuzzleDetailView: View {
         errorText = nil
         let id = puzzle.id, data = puzzle.posterData, grid = puzzle.grid, placed = puzzle.placed
         let calibration = puzzle.calibration
+        step = nil
         Task {
             do {
                 match = try await MatchingEngine.shared.locate(pieceData: pieceData, puzzleID: id,
                                                                 posterData: data, grid: grid, placed: placed,
-                                                                calibration: calibration)
+                                                                calibration: calibration) { s in
+                    Task { @MainActor in step = s }
+                }
                 if let m = match { puzzle.record(m.result) }
             } catch {
                 errorText = error.localizedDescription

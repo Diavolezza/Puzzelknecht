@@ -302,6 +302,16 @@
         }
       }
     },
+    "Gerade Kante: am Rand suchen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Straight edge: searching along the border"
+          }
+        }
+      }
+    },
     "Gleichmäßiges Licht, kein Blitz, kein eigener Schatten": {
       "localizations": {
         "en": {
@@ -348,6 +358,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hints"
+          }
+        }
+      }
+    },
+    "Im ganzen Motiv suchen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Searching the whole picture"
           }
         }
       }
@@ -412,6 +432,16 @@
         }
       }
     },
+    "Markante Bildpunkte vergleichen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparing distinctive points"
+          }
+        }
+      }
+    },
     "Mehr": {
       "localizations": {
         "en": {
@@ -462,6 +492,16 @@
         }
       }
     },
+    "Motiv vorbereiten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing the picture"
+          }
+        }
+      }
+    },
     "Name": {
       "localizations": {
         "en": {
@@ -498,6 +538,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No puzzle yet"
+          }
+        }
+      }
+    },
+    "Noch unsicher: gründlicher suchen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still unsure: searching more thoroughly"
           }
         }
       }
@@ -542,16 +592,6 @@
         }
       }
     },
-    "Puzzleknecht": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Puzzleknecht"
-          }
-        }
-      }
-    },
     "Puzzle": {
       "localizations": {
         "en": {
@@ -588,6 +628,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Puzzle from %@"
+          }
+        }
+      }
+    },
+    "Puzzleknecht": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puzzleknecht"
           }
         }
       }
@@ -728,6 +778,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Photograph piece"
+          }
+        }
+      }
+    },
+    "Teil freistellen und ausrichten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cutting out and aligning the piece"
           }
         }
       }

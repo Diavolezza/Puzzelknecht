@@ -93,7 +93,9 @@ final class FreeSearchIndex: @unchecked Sendable {
     ///   - refine: so viele Stellen werden fein nachgerechnet
     func search(_ piece: PreparedPiece, cellW: Double, cellH: Double,
                 scales: [Double] = [0.85, 0.92, 1.0, 1.08, 1.16],
-                perTemplate: Int = 15, refine: Int = 80) -> [Hit] {
+                perTemplate: Int = 15, refine: Int = 80, coarseScale: Double = 0.5) -> [Hit] {
+        // grobe Stufe: halbe Auflösung (schnell) oder volle (gründlich)
+        let coarseImage = coarseScale < 1 ? half : full
         struct Coarse { let score: Float; let k: Int; let factor: Double; let x: Int; let y: Int }
         var coarse: [Coarse] = []
         var templates: [String: (t: Mat, m: Mat)] = [:]
@@ -110,13 +112,14 @@ final class FreeSearchIndex: @unchecked Sendable {
             let bw = Double(max(1, o.body.width)), bh = Double(max(1, o.body.height))
             for s in scales {
                 let factor = s * ((cellW / bw) * (cellH / bh)).squareRoot()
-                let (t, m) = Self.template(o, factor: factor / 2)
-                guard t.rows() >= 4, t.cols() >= 4, t.rows() < half.rows(), t.cols() < half.cols() else { continue }
+                let (t, m) = coarseScale < 1 ? Self.template(o, factor: factor * coarseScale) : template(k, factor)
+                guard t.rows() >= 4, t.cols() >= 4, t.rows() < coarseImage.rows(), t.cols() < coarseImage.cols() else { continue }
                 let r = Mat()
-                Imgproc.matchTemplate(image: half, templ: t, result: r,
+                Imgproc.matchTemplate(image: coarseImage, templ: t, result: r,
                                       method: TemplateMatchModes(rawValue: 5)!, mask: m)
                 for p in Self.localMaxima(r, count: perTemplate) {
-                    coarse.append(Coarse(score: p.v, k: k, factor: factor, x: p.x * 2, y: p.y * 2))
+                    coarse.append(Coarse(score: p.v, k: k, factor: factor,
+                                         x: Int(Double(p.x) / coarseScale), y: Int(Double(p.y) / coarseScale)))
                 }
             }
         }

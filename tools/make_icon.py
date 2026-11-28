@@ -47,7 +47,7 @@ def edge(a, b, sign):
 
 # Teil: Mitte, Kantenlänge, Drehung (Grad); die Lupe liegt genau über der oberen Nase,
 # so dass sie größer erscheint als die rechte Nase daneben.
-PIECE = (0.44 * N, 0.56 * N, 0.38 * N, -10)
+PIECE = (0.43 * N, 0.58 * N, 0.47 * N, -10)
 
 
 def knob_center():
@@ -123,7 +123,7 @@ def scene():
 
 def magnifier(img):
     cx, cy = knob_center()
-    r = 0.15 * N
+    r = 0.18 * N
     ring = 0.034 * N
     zoom = 1.7
     # Linse: vergrößerter Ausschnitt
@@ -135,7 +135,7 @@ def magnifier(img):
     # Griff mit Schatten
     a = math.radians(45)
     hx0, hy0 = cx + (r + ring * 0.6) * math.cos(a), cy + (r + ring * 0.6) * math.sin(a)
-    hx1, hy1 = cx + (r + 0.27 * N) * math.cos(a), cy + (r + 0.27 * N) * math.sin(a)
+    hx1, hy1 = cx + (r + 0.24 * N) * math.cos(a), cy + (r + 0.24 * N) * math.sin(a)
     gm = Image.new('L', (N, N), 0)
     gd = ImageDraw.Draw(gm)
     gd.line((hx0, hy0, hx1, hy1), fill=255, width=int(0.062 * N))

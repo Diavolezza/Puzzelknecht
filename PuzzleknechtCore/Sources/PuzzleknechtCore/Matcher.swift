@@ -26,6 +26,8 @@ public struct MatchResult {
     /// Wahrscheinlichkeit der besten gefundenen Lage (vor dem Aufteilen auf die Nachbarzelle);
     /// ab 0,5 dient die Lage zum Bestimmen des Versatzes.
     public var positionConfidence = 0.0
+    /// Die gründlichere Runde lief (Platz 1 war zunächst unsicher)
+    public var thoroughDone = false
     /// Ab dieser Wahrscheinlichkeit gilt Platz 1 als sicher (im Test: Treffer ≥ 52 %, Fehlschläge ≤ 28 %).
     public static let confidenceThreshold = 0.5
     public var isConfident: Bool { (candidates.first?.probability ?? 0) >= MatchResult.confidenceThreshold }
@@ -212,21 +214,55 @@ struct Template {
 }
 
 public enum Matcher {
+    /// Schritte der Suche, für die Fortschrittsanzeige.
+    public enum Step: Sendable {
+        case search, edges, keypoints, thorough
+    }
+
+    /// Unter dieser Wahrscheinlichkeit für Platz 1 folgt eine gründlichere Runde.
+    public static let thoroughBelow = 0.5
+
     /// Sucht die wahrscheinlichsten Plätze eines Teils.
     /// - Parameters:
     ///   - excluded: Zellen (PuzzleGrid.index), die schon gelegt sind
-    ///   - calibration: Versatz zwischen Motiv und Puzzle, aus bestätigten Teilen gelernt
+    ///   - calibration: Versatz zwischen Motiv und Puzzle
+    ///   - thorough: bei unsicherem Ergebnis eine gründlichere Runde (volle Auflösung, mehr Maßstäbe
+    ///     und Stellen; etwa dreimal so lang). Im Test rückte 1 von 5 unsicheren Teilen unter die ersten drei.
+    ///   - progress: wird vor jedem Schritt aufgerufen
     public static func locate(_ piece: PreparedPiece, in poster: PreparedPoster,
                               excluded: Set<Int> = [],
-                              calibration: GridCalibration = GridCalibration()) -> MatchResult {
-        let grid = poster.grid, st = poster.settings
+                              calibration: GridCalibration = GridCalibration(),
+                              thorough: Bool = false,
+                              progress: ((Step) -> Void)? = nil) -> MatchResult {
+        progress?(.search)
+        var hits = poster.free.search(piece, cellW: poster.cellW, cellH: poster.cellH)
+        if piece.orientations.contains(where: { $0.flats.any }) {
+            progress?(.edges)
+            hits += poster.free.searchEdges(piece, cellW: poster.cellW, cellH: poster.cellH)
+        }
+        progress?(.keypoints)
+        let keypointHit = poster.keypoints?.locate(piece.orientations[0], grid: poster.grid)
+        var result = rank(piece, hits: hits, keypointHit: keypointHit, in: poster,
+                          excluded: excluded, calibration: calibration)
+        if thorough, (result.candidates.first?.probability ?? 0) < thoroughBelow {
+            progress?(.thorough)
+            hits += poster.free.search(piece, cellW: poster.cellW, cellH: poster.cellH,
+                                       scales: [0.84, 0.88, 0.92, 0.96, 1.0, 1.04, 1.08, 1.12, 1.16],
+                                       perTemplate: 40, refine: 400, coarseScale: 1.0)
+            result = rank(piece, hits: hits, keypointHit: keypointHit, in: poster,
+                          excluded: excluded, calibration: calibration)
+            result.thoroughDone = true
+        }
+        return result
+    }
 
-        // Freie Suche über das ganze Motiv; je Zelle zählt der beste Treffer.
-        // Randregel: Passt die gerade Kante des Teils (in der gefundenen Lage) nicht zur Zelle
-        // (Randteil mitten im Bild oder Innenteil am Rand), gibt es einen Abzug. Kein Ausschluss,
-        // weil die gerade Kante bei echten Teilen nicht immer sicher erkannt wird.
-        let hits = poster.free.search(piece, cellW: poster.cellW, cellH: poster.cellH)
-            + poster.free.searchEdges(piece, cellW: poster.cellW, cellH: poster.cellH)
+    /// Ordnet die gefundenen Lagen den Zellen zu und bildet die Vorschläge.
+    /// Randregel: Passt die gerade Kante des Teils (in der gefundenen Lage) nicht zur Zelle
+    /// (Randteil mitten im Bild oder Innenteil am Rand), gibt es einen Abzug. Kein Ausschluss,
+    /// weil die gerade Kante bei echten Teilen nicht immer sicher erkannt wird.
+    static func rank(_ piece: PreparedPiece, hits: [FreeSearchIndex.Hit], keypointHit: PosterKeypoints.Hit?,
+                     in poster: PreparedPoster, excluded: Set<Int>, calibration: GridCalibration) -> MatchResult {
+        let grid = poster.grid, st = poster.settings
         var scored: [(hit: FreeSearchIndex.Hit, cell: Int, score: Float)] = []
         for h in hits {
             let (r, c) = calibration.cell(row: h.row, col: h.col)
@@ -249,7 +285,7 @@ public enum Matcher {
         // Markante Bildpunkte. Gegenprobe: die Zelle oder ein Nachbar muss unter den 10 besten
         // Zellen der freien Suche liegen (sich wiederholende Muster wie dunkles Laub täuschen SIFT).
         var hit: PosterKeypoints.Hit?
-        if let kp = poster.keypoints, let h = kp.locate(piece.orientations[0], grid: grid) {
+        if let h = keypointHit {
             let (r, c) = calibration.cell(row: h.foundRow, col: h.foundCol)
             if r >= 0, r < grid.rows, c >= 0, c < grid.cols, !excluded.contains(grid.index(row: r, col: c)) {
                 let near = order.prefix(10).map { grid.cell(at: $0) }

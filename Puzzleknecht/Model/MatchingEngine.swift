@@ -77,9 +77,30 @@ actor MatchingEngine {
         return p
     }
 
+    /// Was die Suche gerade tut, für die Anzeige.
+    enum Progress: Sendable {
+        case poster, segment, search, edges, keypoints, thorough
+
+        var text: LocalizedStringResource {
+            switch self {
+            case .poster: "Motiv vorbereiten"
+            case .segment: "Teil freistellen und ausrichten"
+            case .search: "Im ganzen Motiv suchen"
+            case .edges: "Gerade Kante: am Rand suchen"
+            case .keypoints: "Markante Bildpunkte vergleichen"
+            case .thorough: "Noch unsicher: gründlicher suchen"
+            }
+        }
+    }
+
     func locate(pieceData: Data, puzzleID: UUID, posterData: Data, grid: PuzzleGrid,
-                placed: Set<Int>, calibration: GridCalibration) throws -> PieceMatch {
+                placed: Set<Int>, calibration: GridCalibration, thorough: Bool = true,
+                progress: @escaping @Sendable (Progress) -> Void = { _ in }) throws -> PieceMatch {
+        if !(cached.map { $0.id == puzzleID && $0.grid == grid && $0.bytes == posterData.count } ?? false) {
+            progress(.poster)
+        }
         let poster = try preparedPoster(id: puzzleID, posterData: posterData, grid: grid)
+        progress(.segment)
         guard let cg = Imaging.loadCGImage(data: pieceData, maxPixelSize: Self.piecePixels) else {
             throw EngineError.unreadable
         }
@@ -87,7 +108,15 @@ actor MatchingEngine {
               let piece = PreparedPiece(image: seg.image, mask: seg.mask) else {
             throw EngineError.noPiece
         }
-        let result = Matcher.locate(piece, in: poster, excluded: placed, calibration: calibration)
+        let result = Matcher.locate(piece, in: poster, excluded: placed, calibration: calibration,
+                                    thorough: thorough) { step in
+            switch step {
+            case .search: progress(.search)
+            case .edges: progress(.edges)
+            case .keypoints: progress(.keypoints)
+            case .thorough: progress(.thorough)
+            }
+        }
         let images = piece.orientations.compactMap { Imaging.cgImage(from: $0.image, mask: $0.mask) }
         return PieceMatch(result: result, orientationImages: images, alignmentAngle: piece.alignmentAngle,
                           pieceData: pieceData)

@@ -93,7 +93,7 @@ for f in files {
           let piece = PreparedPiece(image: seg.image, mask: seg.mask) else {
         print("\(name): Teil nicht freigestellt"); continue
     }
-    let result = Matcher.locate(piece, in: poster)
+    let result = Matcher.locate(piece, in: poster, thorough: args.contains("--thorough"))
     // optional: freigestelltes, ausgerichtetes Teil zur Kontrolle ablegen
     if let outDir = option("--save-pieces") {
         let d = URL(fileURLWithPath: outDir)
@@ -148,7 +148,7 @@ if labelled.count >= 3 && !args.contains("--no-calibration") {
                                         row: 0, col: 0, weight: $0.element.confidence)
         }
         let cal = GridCalibration(observations: obs)
-        let r = Matcher.locate(l.piece, in: poster, calibration: cal)
+        let r = Matcher.locate(l.piece, in: poster, calibration: cal, thorough: args.contains("--thorough"))
         let h1 = r.candidates.first.map { $0.row == l.row && $0.col == l.col } ?? false
         let h3 = r.candidates.contains { $0.row == l.row && $0.col == l.col }
         if h1 { c1 += 1 }
