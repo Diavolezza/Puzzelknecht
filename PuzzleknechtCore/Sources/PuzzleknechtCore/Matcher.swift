@@ -285,7 +285,7 @@ public enum Matcher {
                                                 scaleRatio: 1, foundRow: h.row, foundCol: h.col)
                 let thoroughDone = result.thoroughDone
                 result = rank(piece, hits: hits, keypointHit: local, in: poster,
-                              excluded: excluded, calibration: calibration)
+                              excluded: excluded, calibration: calibration, keypointCrossChecked: true)
                 result.thoroughDone = thoroughDone
             }
             result.localDone = true
@@ -330,8 +330,11 @@ public enum Matcher {
     /// Randregel: Passt die gerade Kante des Teils (in der gefundenen Lage) nicht zur Zelle
     /// (Randteil mitten im Bild oder Innenteil am Rand), gibt es einen Abzug. Kein Ausschluss,
     /// weil die gerade Kante bei echten Teilen nicht immer sicher erkannt wird.
+    /// - Parameter keypointCrossChecked: der Treffer stammt aus dem Vergleich in Ausschnitten und liegt
+    ///   damit schon unter den besten Zellen der freien Suche (den 30 besten, nicht nur den 10 besten)
     static func rank(_ piece: PreparedPiece, hits: [FreeSearchIndex.Hit], keypointHit: PosterKeypoints.Hit?,
-                     in poster: PreparedPoster, excluded: Set<Int>, calibration: GridCalibration) -> MatchResult {
+                     in poster: PreparedPoster, excluded: Set<Int>, calibration: GridCalibration,
+                     keypointCrossChecked: Bool = false) -> MatchResult {
         let grid = poster.grid, st = poster.settings
         let (order, perCell) = bestPerCell(piece, hits: hits, in: poster, excluded: excluded,
                                            calibration: calibration)
@@ -343,7 +346,7 @@ public enum Matcher {
             let (r, c) = calibration.cell(row: h.foundRow, col: h.foundCol)
             if r >= 0, r < grid.rows, c >= 0, c < grid.cols, !excluded.contains(grid.index(row: r, col: c)) {
                 let near = order.prefix(10).map { grid.cell(at: $0) }
-                if near.contains(where: { max(abs($0.row - r), abs($0.col - c)) <= 1 }) {
+                if keypointCrossChecked || near.contains(where: { max(abs($0.row - r), abs($0.col - c)) <= 1 }) {
                     hit = PosterKeypoints.Hit(row: r, col: c, orientation: h.orientation, inliers: h.inliers,
                                               scaleRatio: h.scaleRatio, foundRow: h.foundRow, foundCol: h.foundCol)
                 }

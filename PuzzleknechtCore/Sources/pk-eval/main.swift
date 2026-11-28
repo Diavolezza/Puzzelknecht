@@ -178,8 +178,11 @@ if labelled.count >= 3 && !args.contains("--no-calibration") {
         let txt = r.candidates.enumerated().map { j, c in
             String(format: "%ld: R%ld S%ld (%.0f %%)", j + 1, c.row + 1, c.col + 1, c.probability * 100)
         }.joined(separator: "  ")
+        let localTop = r.localScores.prefix(4).map { "R\($0.row + 1)S\($0.col + 1):\($0.inliers)" }
+            .joined(separator: " ")
         print(l.name.padding(toLength: 16, withPad: " ", startingAt: 0) + txt
               + (h1 ? "  ✓" : (h3 ? "  (Top 3)" : "  ✗"))
+              + (r.localDone ? "  +Ausschnitte (\(localTop))" : "")
               + String(format: "   [Versatz %+.2f/%+.2f]", cal.rowOffset, cal.colOffset))
     }
     print(String(format: "Mit Versatz: Platz 1 richtig %ld/%ld, unter den ersten 3: %ld/%ld",
