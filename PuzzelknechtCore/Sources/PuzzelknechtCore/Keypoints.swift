@@ -17,6 +17,9 @@ public final class PosterKeypoints: @unchecked Sendable {
         public let inliers: Int
         /// Gefundener Maßstab geteilt durch den erwarteten
         public let scaleRatio: Double
+        /// Lage der Körpermitte in Zellen (0 = Mitte der ersten Zelle), vor der Kalibrierung
+        public var foundRow: Double = 0
+        public var foundCol: Double = 0
     }
 
     /// Mindestzahl stimmiger Bildpunkte für eine Antwort
@@ -100,7 +103,8 @@ public final class PosterKeypoints: @unchecked Sendable {
         // Winkel im Bild (y nach unten): positiv = im Uhrzeigersinn; Lage k dreht gegen den Uhrzeigersinn
         let k = ((Int((-fit.model.angleDegrees / 90).rounded()) % 4) + 4) % 4
         return Hit(row: row, col: col, orientation: k, inliers: fit.inliers,
-                   scaleRatio: fit.model.scale / expected)
+                   scaleRatio: fit.model.scale / expected,
+                   foundRow: center.y / ch - 0.5, foundCol: center.x / cw - 0.5)
     }
 
     static func grayMat(_ img: RGBImage) -> Mat {

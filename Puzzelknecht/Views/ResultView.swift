@@ -149,7 +149,7 @@ struct ResultView: View {
     private func actions(_ c: Candidate) -> some View {
         if revealed {
             Button {
-                puzzle.markPlaced(row: c.row, col: c.col)
+                puzzle.confirm(c)
                 dismiss()
             } label: {
                 Label("Passt, als gelegt markieren", systemImage: "checkmark.circle")

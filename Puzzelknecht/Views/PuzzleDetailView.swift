@@ -67,7 +67,7 @@ struct PuzzleDetailView: View {
         }
         .confirmationDialog("Alle Teile wieder als nicht gelegt markieren?", isPresented: $confirmReset,
                             titleVisibility: .visible) {
-            Button("Zurücksetzen", role: .destructive) { puzzle.placedCells = [] }
+            Button("Zurücksetzen", role: .destructive) { puzzle.resetPlaced() }
         }
         .confirmationDialog("Puzzle löschen?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Löschen", role: .destructive) {
@@ -99,10 +99,12 @@ struct PuzzleDetailView: View {
         busy = true
         errorText = nil
         let id = puzzle.id, data = puzzle.posterData, grid = puzzle.grid, placed = puzzle.placed
+        let calibration = puzzle.calibration
         Task {
             do {
                 match = try await MatchingEngine.shared.locate(pieceData: pieceData, puzzleID: id,
-                                                                posterData: data, grid: grid, placed: placed)
+                                                                posterData: data, grid: grid, placed: placed,
+                                                                calibration: calibration)
             } catch {
                 errorText = error.localizedDescription
             }

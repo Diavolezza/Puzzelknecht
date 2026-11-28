@@ -88,7 +88,7 @@ struct PosterSettingsView: View {
             puzzle.posterData = data
             puzzle.rows = rows
             puzzle.cols = cols
-            puzzle.placedCells = []
+            puzzle.resetPlaced()
             Task { await MatchingEngine.shared.invalidate() }
         }
         dismiss()

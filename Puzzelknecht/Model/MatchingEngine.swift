@@ -78,7 +78,7 @@ actor MatchingEngine {
     }
 
     func locate(pieceData: Data, puzzleID: UUID, posterData: Data, grid: PuzzleGrid,
-                placed: Set<Int>) throws -> PieceMatch {
+                placed: Set<Int>, calibration: GridCalibration) throws -> PieceMatch {
         let poster = try preparedPoster(id: puzzleID, posterData: posterData, grid: grid)
         guard let cg = Imaging.loadCGImage(data: pieceData, maxPixelSize: Self.piecePixels) else {
             throw EngineError.unreadable
@@ -87,7 +87,7 @@ actor MatchingEngine {
               let piece = PreparedPiece(image: seg.image, mask: seg.mask) else {
             throw EngineError.noPiece
         }
-        let result = Matcher.locate(piece, in: poster, excluded: placed)
+        let result = Matcher.locate(piece, in: poster, excluded: placed, calibration: calibration)
         let images = piece.orientations.compactMap { Imaging.cgImage(from: $0.image, mask: $0.mask) }
         return PieceMatch(result: result, orientationImages: images, alignmentAngle: piece.alignmentAngle,
                           pieceData: pieceData)

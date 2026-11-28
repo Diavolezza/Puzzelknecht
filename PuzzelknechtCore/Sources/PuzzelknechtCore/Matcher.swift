@@ -12,6 +12,9 @@ public struct Candidate: Equatable {
     public let score: Float
     /// Übereinstimmende markante Bildpunkte, wenn der Platz über SIFT gefunden wurde (sonst 0)
     public var keypointMatches: Int = 0
+    /// Gefundene Lage im Motiv in Zellen, vor der Kalibrierung (zum Lernen des Versatzes)
+    public var foundRow: Double = 0
+    public var foundCol: Double = 0
 }
 
 public struct MatchResult {
@@ -67,6 +70,10 @@ public final class PreparedPoster {
     let fine: Level
     /// Markante Bildpunkte des Motivs in voller Auflösung (nil, wenn abgeschaltet oder zu wenige)
     public let keypoints: PosterKeypoints?
+    /// Für die freie Suche ohne Raster
+    let free: FreeSearchIndex
+    let cellW: Double
+    let cellH: Double
 
     /// - Parameter poster: entzerrtes Motiv, genau der Bereich des Puzzles
     public init(poster: RGBImage, grid: PuzzleGrid, settings: MatcherSettings = MatcherSettings()) {
@@ -88,6 +95,9 @@ public final class PreparedPoster {
         coarse = level(cell: settings.coarseCell, blur: settings.coarseBlur)
         fine = level(cell: settings.fineCell, blur: settings.fineBlur)
         keypoints = settings.useKeypoints ? PosterKeypoints(image: poster) : nil
+        free = FreeSearchIndex(image: poster)
+        cellW = Double(poster.width) / Double(grid.cols)
+        cellH = Double(poster.height) / Double(grid.rows)
     }
 
     /// Passt die Randform (gerade Kanten) des Teils zur Zelle?
@@ -197,61 +207,57 @@ struct Template {
 
 public enum Matcher {
     /// Sucht die wahrscheinlichsten Plätze eines Teils.
-    /// - Parameter excluded: Zellen (PuzzleGrid.index), die schon gelegt sind
+    /// - Parameters:
+    ///   - excluded: Zellen (PuzzleGrid.index), die schon gelegt sind
+    ///   - calibration: Versatz zwischen Motiv und Puzzle, aus bestätigten Teilen gelernt
     public static func locate(_ piece: PreparedPiece, in poster: PreparedPoster,
-                              excluded: Set<Int> = []) -> MatchResult {
+                              excluded: Set<Int> = [],
+                              calibration: GridCalibration = GridCalibration()) -> MatchResult {
         let grid = poster.grid, st = poster.settings
-        let cells = grid.count
 
-        // Stufe 1: grob, alle Zellen
-        let coarseT = templates(piece, level: poster.coarse, scales: st.scales)
-        let coarseScores = evaluate(coarseT, poster: poster, level: poster.coarse,
-                                    cells: Array(0..<cells).filter { !excluded.contains($0) })
-        let ranked = coarseScores.sorted { $0.value.score > $1.value.score }
-        let shortlist = ranked.prefix(st.shortlist).map { $0.key }
+        // Freie Suche über das ganze Motiv; je Zelle zählt der beste Treffer
+        let hits = poster.free.search(piece, cellW: poster.cellW, cellH: poster.cellH)
+        var perCell: [Int: FreeSearchIndex.Hit] = [:]
+        var order: [Int] = []
+        for h in hits {
+            let (r, c) = calibration.cell(row: h.row, col: h.col)
+            guard r >= 0, r < grid.rows, c >= 0, c < grid.cols else { continue }
+            let i = grid.index(row: r, col: c)
+            guard !excluded.contains(i), perCell[i] == nil else { continue }
+            perCell[i] = h
+            order.append(i)
+        }
 
-        // Stufe 2: fein, nur die besten Zellen
-        let fineT = templates(piece, level: poster.fine, scales: st.scales)
-        let fineScores = evaluate(fineT, poster: poster, level: poster.fine, cells: shortlist)
-        // Markante Bildpunkte. Gegenprobe: die Zelle oder ein Nachbar muss beim groben Bildvergleich
-        // unter den besten liegen. Richtige Treffer lagen dort auf Rang 1 bis 14, ein falscher
-        // (dunkles Laub, sich wiederholendes Muster) auf Rang 977.
+        // Markante Bildpunkte. Gegenprobe: die Zelle oder ein Nachbar muss unter den 10 besten
+        // Zellen der freien Suche liegen (sich wiederholende Muster wie dunkles Laub täuschen SIFT).
         var hit: PosterKeypoints.Hit?
-        if let kp = poster.keypoints, let h = kp.locate(piece.orientations[0], grid: grid),
-           !excluded.contains(grid.index(row: h.row, col: h.col)) {
-            let near = Set(shortlist)
-            let confirmed = (-1...1).contains { dr in
-                (-1...1).contains { dc in
-                    let r = h.row + dr, c = h.col + dc
-                    return r >= 0 && r < grid.rows && c >= 0 && c < grid.cols && near.contains(grid.index(row: r, col: c))
+        if let kp = poster.keypoints, let h = kp.locate(piece.orientations[0], grid: grid) {
+            let (r, c) = calibration.cell(row: h.foundRow, col: h.foundCol)
+            if r >= 0, r < grid.rows, c >= 0, c < grid.cols, !excluded.contains(grid.index(row: r, col: c)) {
+                let near = order.prefix(10).map { grid.cell(at: $0) }
+                if near.contains(where: { max(abs($0.row - r), abs($0.col - c)) <= 1 }) {
+                    hit = PosterKeypoints.Hit(row: r, col: c, orientation: h.orientation, inliers: h.inliers,
+                                              scaleRatio: h.scaleRatio, foundRow: h.foundRow, foundCol: h.foundCol)
                 }
             }
-            if confirmed { hit = h }
         }
-        guard !fineScores.isEmpty || hit != nil else { return MatchResult(candidates: []) }
-        guard !fineScores.isEmpty else {
-            let h = hit!
-            return MatchResult(candidates: [Candidate(row: h.row, col: h.col, probability: keypointProbability(h),
-                                                      orientation: h.orientation, score: 0,
-                                                      keypointMatches: h.inliers)])
-        }
+        guard !order.isEmpty || hit != nil else { return MatchResult(candidates: []) }
 
-        // Softmax
-        let maxS = fineScores.values.map { $0.score }.max()!
+        // Softmax über die Zellen
+        let maxS = order.map { perCell[$0]!.score }.max() ?? 0
         var probs: [Int: Double] = [:]
         var sum = 0.0
-        for (cell, v) in fineScores {
-            let p = exp(Double(v.score - maxS) / st.temperature)
-            probs[cell] = p; sum += p
+        for i in order {
+            let p = exp(Double(perCell[i]!.score - maxS) / st.temperature)
+            probs[i] = p; sum += p
         }
-        let order = fineScores.keys.sorted { fineScores[$0]!.score > fineScores[$1]!.score }
         var picks: [Candidate] = []
-        for cell in order {
-            let (r, c) = grid.cell(at: cell)
+        for i in order {
+            let (r, c) = grid.cell(at: i)
             if picks.allSatisfy({ max(abs($0.row - r), abs($0.col - c)) >= 2 }) {
-                let v = fineScores[cell]!
-                picks.append(Candidate(row: r, col: c, probability: probs[cell]! / sum,
-                                       orientation: v.orientation, score: v.score))
+                let h = perCell[i]!
+                picks.append(Candidate(row: r, col: c, probability: probs[i]! / sum, orientation: h.orientation,
+                                       score: h.score, foundRow: h.row, foundCol: h.col))
                 if picks.count == 3 { break }
             }
         }
@@ -260,10 +266,12 @@ public enum Matcher {
             let p = keypointProbability(h)
             let cell = grid.index(row: h.row, col: h.col)
             var merged = [Candidate(row: h.row, col: h.col, probability: p, orientation: h.orientation,
-                                    score: fineScores[cell]?.score ?? 0, keypointMatches: h.inliers)]
+                                    score: perCell[cell]?.score ?? 0, keypointMatches: h.inliers,
+                                    foundRow: h.foundRow, foundCol: h.foundCol)]
             for c in picks where max(abs(c.row - h.row), abs(c.col - h.col)) >= 2 {
                 merged.append(Candidate(row: c.row, col: c.col, probability: c.probability * (1 - p),
-                                        orientation: c.orientation, score: c.score))
+                                        orientation: c.orientation, score: c.score,
+                                        foundRow: c.foundRow, foundCol: c.foundCol))
                 if merged.count == 3 { break }
             }
             return MatchResult(candidates: merged)

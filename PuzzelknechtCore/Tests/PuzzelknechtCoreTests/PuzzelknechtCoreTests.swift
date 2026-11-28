@@ -282,3 +282,30 @@ final class SimilarityTests: XCTestCase {
         XCTAssertNil(Similarity.ransac(src: src, dst: dst, threshold: 3, scales: 0.1...0.5))
     }
 }
+
+final class CalibrationTests: XCTestCase {
+    /// Motiv um knapp eine halbe Zelle versetzt (wie beim King-Arthur-Poster): ohne Versatz wird
+    /// zur falschen Zelle gerundet, mit dem aus bestätigten Teilen gelernten Versatz zur richtigen.
+    func testLearnsOffsetFromConfirmedPieces() {
+        let obs = [
+            GridCalibration.Observation(foundRow: 1.56, foundCol: 30.61, row: 2, col: 31),
+            GridCalibration.Observation(foundRow: 9.67, foundCol: 37.64, row: 10, col: 38),
+            GridCalibration.Observation(foundRow: 20.87, foundCol: 19.79, row: 21, col: 20),
+            // Ausreißer (falsch bestätigt) zählt nicht
+            GridCalibration.Observation(foundRow: 5.0, foundCol: 5.0, row: 12, col: 30),
+        ]
+        let cal = GridCalibration(observations: obs)
+        XCTAssertEqual(cal.rowOffset, -0.33, accuracy: 0.01)
+        XCTAssertEqual(cal.colOffset, -0.36, accuracy: 0.01)
+        // Teil in Reihe 2, Spalte 35, gefunden bei 1,60 / 34,45
+        XCTAssertEqual(GridCalibration().cell(row: 1.60, col: 34.45).col, 34)
+        XCTAssertEqual(cal.cell(row: 1.60, col: 34.45).row, 2)
+        XCTAssertEqual(cal.cell(row: 1.60, col: 34.45).col, 35)
+    }
+
+    func testEmptyCalibrationRoundsToNearestCell() {
+        let cal = GridCalibration(observations: [])
+        XCTAssertEqual(cal.cell(row: 2.4, col: 7.6).row, 2)
+        XCTAssertEqual(cal.cell(row: 2.4, col: 7.6).col, 8)
+    }
+}

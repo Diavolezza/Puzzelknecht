@@ -82,6 +82,8 @@ func truth(_ name: String) -> (Int, Int)? {
 
 var n = 0, top1 = 0, top3 = 0
 var times: [Double] = []
+/// Für den zweiten Durchgang: vorbereitete Teile mit Wahrheit und die gefundene Lage von Platz 1
+var labelled: [(name: String, piece: PreparedPiece, row: Int, col: Int, foundRow: Double, foundCol: Double)] = []
 for f in files {
     let name = f.lastPathComponent
     let t = Date()
@@ -118,11 +120,9 @@ for f in files {
         if h1 { top1 += 1 }
         if h3 { top3 += 1 }
         mark = h1 ? "  ✓" : (h3 ? "  (Top 3)" : "  ✗")
-        if !h1 {
-            let d = Matcher.diagnose(piece, in: poster, row: tr, col: tc)
-            mark += String(format: "  [richtige Zelle: grob Rang %ld, fein %.3f, bester %.3f%@]",
-                           d.coarseRank, Double(d.fineScore), Double(d.bestFineScore),
-                           d.keypoints.map { " SIFT R\($0.row + 1) S\($0.col + 1) (\($0.inliers))" } ?? "")
+        if let c = result.candidates.first {
+            mark += String(format: "  [Lage R%.2f S%.2f]", c.foundRow + 1, c.foundCol + 1)
+            labelled.append((name, piece, tr, tc, c.foundRow, c.foundCol))
         }
     }
     print(name.padding(toLength: 16, withPad: " ", startingAt: 0) + txt + mark + String(format: "   [%.1f s]", dt))
@@ -134,4 +134,31 @@ if n > 0 {
 if !times.isEmpty {
     print(String(format: "Rechenzeit pro Teil: im Mittel %.1f s, höchstens %.1f s",
                  times.reduce(0, +) / Double(times.count), times.max()!))
+}
+
+// Zweiter Durchgang: Versatz zwischen Motiv und Puzzle aus den jeweils anderen Teilen gelernt,
+// so wie die App ihn aus bestätigten Teilen lernt.
+if labelled.count >= 3 && !args.contains("--no-calibration") {
+    print("\nMit gelerntem Versatz (aus den jeweils anderen Teilen):")
+    var c1 = 0, c3 = 0
+    for (i, l) in labelled.enumerated() {
+        let obs = labelled.enumerated().filter { $0.offset != i }.map {
+            GridCalibration.Observation(foundRow: $0.element.foundRow, foundCol: $0.element.foundCol,
+                                        row: $0.element.row, col: $0.element.col)
+        }
+        let cal = GridCalibration(observations: obs)
+        let r = Matcher.locate(l.piece, in: poster, calibration: cal)
+        let h1 = r.candidates.first.map { $0.row == l.row && $0.col == l.col } ?? false
+        let h3 = r.candidates.contains { $0.row == l.row && $0.col == l.col }
+        if h1 { c1 += 1 }
+        if h3 { c3 += 1 }
+        let txt = r.candidates.enumerated().map { j, c in
+            String(format: "%ld: R%ld S%ld (%.0f %%)", j + 1, c.row + 1, c.col + 1, c.probability * 100)
+        }.joined(separator: "  ")
+        print(l.name.padding(toLength: 16, withPad: " ", startingAt: 0) + txt
+              + (h1 ? "  ✓" : (h3 ? "  (Top 3)" : "  ✗"))
+              + String(format: "   [Versatz %+.2f/%+.2f]", cal.rowOffset, cal.colOffset))
+    }
+    print(String(format: "Mit Versatz: Platz 1 richtig %ld/%ld, unter den ersten 3: %ld/%ld",
+                 c1, labelled.count, c3, labelled.count))
 }

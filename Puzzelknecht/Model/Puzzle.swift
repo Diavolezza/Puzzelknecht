@@ -16,6 +16,9 @@ final class Puzzle {
     @Attribute(.externalStorage) var posterData: Data = Data()
     /// Gelegte Zellen (PuzzleGrid.index)
     var placedCells: [Int] = []
+    /// Bestätigte Teile mit gefundener Lage (JSON von [GridCalibration.Observation]); daraus wird
+    /// der Versatz zwischen Motiv und Puzzle gelernt.
+    var calibrationData: Data = Data()
 
     init(name: String, pieceCount: Int, grid: PuzzleGrid, posterData: Data) {
         self.name = name
@@ -38,6 +41,28 @@ final class Puzzle {
 
     func unmarkPlaced(row: Int, col: Int) {
         placedCells.removeAll { $0 == grid.index(row: row, col: col) }
+        observations = observations.filter { !($0.row == row && $0.col == col) }
+    }
+
+    var observations: [GridCalibration.Observation] {
+        get { (try? JSONDecoder().decode([GridCalibration.Observation].self, from: calibrationData)) ?? [] }
+        set { calibrationData = (try? JSONEncoder().encode(newValue)) ?? Data() }
+    }
+
+    var calibration: GridCalibration { GridCalibration(observations: observations) }
+
+    /// Teil als gelegt markieren und seine gefundene Lage zum Lernen des Versatzes merken.
+    func confirm(_ c: Candidate) {
+        markPlaced(row: c.row, col: c.col)
+        var o = observations.filter { !($0.row == c.row && $0.col == c.col) }
+        o.append(GridCalibration.Observation(foundRow: c.foundRow, foundCol: c.foundCol, row: c.row, col: c.col))
+        observations = o
+    }
+
+    /// Gelegte Teile und gelernten Versatz zurücksetzen (z. B. nach neuem Motiv oder Raster).
+    func resetPlaced() {
+        placedCells = []
+        calibrationData = Data()
     }
 }
 
