@@ -92,7 +92,7 @@
 				};
 			};
 			buildConfigurationList = AA0000000000000000000901 /* Build configuration list for PBXProject "Puzzleknecht" */;
-			developmentRegion = de;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				de,

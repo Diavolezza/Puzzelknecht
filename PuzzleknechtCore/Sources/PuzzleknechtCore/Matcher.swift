@@ -234,13 +234,16 @@ public enum Matcher {
     /// - Parameters:
     ///   - excluded: Zellen (PuzzleGrid.index), die schon gelegt sind
     ///   - calibration: Versatz zwischen Motiv und Puzzle
-    ///   - thorough: bei unsicherem Ergebnis eine gründlichere Runde (volle Auflösung, mehr Maßstäbe
-    ///     und Stellen; etwa dreimal so lang). Im Test rückte 1 von 5 unsicheren Teilen unter die ersten drei.
+    ///   - thorough: bei unsicherem Ergebnis der Vergleich in Ausschnitten (etwa 0,3 s)
+    ///   - exhaustive: bei unsicherem Ergebnis zusätzlich die freie Suche in voller Auflösung mit mehr
+    ///     Maßstäben und Stellen. Kostete im Test 26 s je Teil und änderte bei 19 Teilen kein Ergebnis;
+    ///     deshalb in der App aus, in pk-eval mit --exhaustive.
     ///   - progress: wird vor jedem Schritt aufgerufen
     public static func locate(_ piece: PreparedPiece, in poster: PreparedPoster,
                               excluded: Set<Int> = [],
                               calibration: GridCalibration = GridCalibration(),
                               thorough: Bool = false,
+                              exhaustive: Bool = false,
                               progress: ((Step) -> Void)? = nil) -> MatchResult {
         progress?(.search)
         var hits = poster.free.search(piece, cellW: poster.cellW, cellH: poster.cellH)
@@ -252,7 +255,7 @@ public enum Matcher {
         let keypointHit = poster.keypoints?.locate(piece.orientations[0], grid: poster.grid)
         var result = rank(piece, hits: hits, keypointHit: keypointHit, in: poster,
                           excluded: excluded, calibration: calibration)
-        if thorough, (result.candidates.first?.probability ?? 0) < thoroughBelow {
+        if exhaustive, (result.candidates.first?.probability ?? 0) < thoroughBelow {
             progress?(.thorough)
             hits += poster.free.search(piece, cellW: poster.cellW, cellH: poster.cellH,
                                        scales: [0.84, 0.88, 0.92, 0.96, 1.0, 1.04, 1.08, 1.12, 1.16],
@@ -288,8 +291,9 @@ public enum Matcher {
         return result
     }
 
-    /// So viele Zellen prüft der Vergleich in Ausschnitten.
-    static let localCells = 10
+    /// So viele Zellen prüft der Vergleich in Ausschnitten (je etwa 30 ms). Mehr Zellen machen die
+    /// Regel strenger, weil der zweitbeste Ausschnitt eher mehr Punkte hat.
+    static let localCells = 30
 
     /// Beste Lage je Zelle (mit Randabzug), Zellen nach Wert geordnet.
     static func bestPerCell(_ piece: PreparedPiece, hits: [FreeSearchIndex.Hit], in poster: PreparedPoster,

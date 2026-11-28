@@ -95,7 +95,8 @@ for f in files {
     }
     // Zeit je Schritt, um teure Runden zu erkennen
     var marks: [(step: Matcher.Step, at: Date)] = []
-    let result = Matcher.locate(piece, in: poster, thorough: args.contains("--thorough")) { step in
+    let result = Matcher.locate(piece, in: poster, thorough: args.contains("--thorough"),
+                                exhaustive: args.contains("--exhaustive")) { step in
         marks.append((step, Date()))
     }
     let end = Date()
@@ -165,7 +166,8 @@ if labelled.count >= 3 && !args.contains("--no-calibration") {
                                         row: 0, col: 0, weight: $0.element.confidence)
         }
         let cal = GridCalibration(observations: obs)
-        let r = Matcher.locate(l.piece, in: poster, calibration: cal, thorough: args.contains("--thorough"))
+        let r = Matcher.locate(l.piece, in: poster, calibration: cal, thorough: args.contains("--thorough"),
+                               exhaustive: args.contains("--exhaustive"))
         let h1 = r.candidates.first.map { $0.row == l.row && $0.col == l.col } ?? false
         let h3 = r.candidates.contains { $0.row == l.row && $0.col == l.col }
         if h1 { c1 += 1 }
