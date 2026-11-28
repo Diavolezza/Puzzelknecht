@@ -91,7 +91,9 @@ struct PuzzleRow: View {
                 Text(puzzle.name)
                     .font(.headline)
                     .foregroundStyle(Theme.ink)
-                Text("\(puzzle.pieceCount) Teile · \(puzzle.cols) × \(puzzle.rows)")
+                Text("\(puzzle.pieceCount) Teile")
+                    .pkLabel()
+                Text(verbatim: "\(puzzle.cols) × \(puzzle.rows)")
                     .pkLabel()
             }
             Spacer(minLength: 8)

@@ -161,11 +161,14 @@ struct StepList: View {
             ForEach(Array(steps.enumerated()), id: \.offset) { i, step in
                 let current = i == steps.count - 1
                 Rule(strong: current)
-                HStack(alignment: .firstTextBaseline, spacing: 16) {
-                    Text(verbatim: "\(i + 1)")
-                        .monospacedDigit()
-                        .frame(width: 20, alignment: .leading)
-                    Text(step.text)
+                // Nummer und Text an der Grundlinie, der Kringel mittig zur ganzen Meldung
+                HStack(alignment: .center, spacing: 12) {
+                    HStack(alignment: .firstTextBaseline, spacing: 16) {
+                        Text(verbatim: "\(i + 1)")
+                            .monospacedDigit()
+                            .frame(width: 20, alignment: .leading)
+                        Text(step.text)
+                    }
                     Spacer(minLength: 0)
                     if current {
                         ProgressView().controlSize(.small).tint(Theme.ink)

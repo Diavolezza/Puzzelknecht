@@ -2,12 +2,12 @@
   "sourceLanguage": "de",
   "version": "1.0",
   "strings": {
-    "%lld Teile · %lld × %lld": {
+    "%lld Teile": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld pieces · %lld × %lld"
+            "value": "%lld pieces"
           }
         }
       }
