@@ -45,6 +45,20 @@ def edge(a, b, sign):
     return [a + l * d + sign * w * n for l, w in lw]
 
 
+# Teil: Mitte, Kantenlänge, Drehung (Grad); die Lupe liegt genau über der oberen Nase,
+# so dass sie größer erscheint als die rechte Nase daneben.
+PIECE = (0.42 * N, 0.60 * N, 0.38 * N, -10)
+
+
+def knob_center():
+    cx, cy, s, ang = PIECE
+    # Kopfmitte der oberen Nase: halbe Kante plus Kopfhöhe (0,20 der Kante) über der Mitte
+    d = 0.5 * s + 0.20 * s
+    a = math.radians(ang)
+    x, y = 0.0, -d
+    return cx + x * math.cos(a) - y * math.sin(a), cy + x * math.sin(a) + y * math.cos(a)
+
+
 def piece_polygon(cx, cy, s, angle_deg):
     h = s / 2
     tl, tr, br, bl = (cx - h, cy - h), (cx + h, cy - h), (cx + h, cy + h), (cx - h, cy + h)
@@ -93,7 +107,7 @@ def shadow(base, m, offset, radius, opacity):
 
 def scene():
     bg = gradient(N, (24, 92, 112), (14, 52, 72), radial=(0.38, 0.32, 0.75, (52, 140, 150), 0.55))
-    poly = piece_polygon(0.42 * N, 0.45 * N, 0.40 * N, -10)
+    poly = piece_polygon(*PIECE)
     m = mask_from(poly)
     bg = shadow(bg, m, (int(0.012 * N), int(0.022 * N)), 0.02 * N, 0.55)
     # Pappe: warmes Gelb mit Licht von links oben, dunklerer Rand als Schnittkante
@@ -108,9 +122,10 @@ def scene():
 
 
 def magnifier(img):
-    cx, cy, r = 0.56 * N, 0.55 * N, 0.19 * N
+    cx, cy = knob_center()
+    r = 0.15 * N
     ring = 0.034 * N
-    zoom = 1.45
+    zoom = 1.7
     # Linse: vergrößerter Ausschnitt
     box = (int(cx - r / zoom), int(cy - r / zoom), int(cx + r / zoom), int(cy + r / zoom))
     lens = img.crop(box).resize((int(2 * r), int(2 * r)), Image.LANCZOS)
@@ -118,7 +133,7 @@ def magnifier(img):
     lm = Image.new('L', lens.size, 0)
     ImageDraw.Draw(lm).ellipse((0, 0, lens.size[0] - 1, lens.size[1] - 1), fill=255)
     # Griff mit Schatten
-    a = math.radians(45)
+    a = math.radians(-35)
     hx0, hy0 = cx + (r + ring * 0.6) * math.cos(a), cy + (r + ring * 0.6) * math.sin(a)
     hx1, hy1 = cx + (r + 0.27 * N) * math.cos(a), cy + (r + 0.27 * N) * math.sin(a)
     gm = Image.new('L', (N, N), 0)
