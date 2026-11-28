@@ -41,6 +41,37 @@ struct SettingsView: View {
                     Text("Motiv fotografieren")
                 }
 
+                if !OtherApp.available.isEmpty {
+                    Section {
+                        ForEach(OtherApp.available) { app in
+                            if let url = app.url {
+                                Link(destination: url) {
+                                    HStack(spacing: 14) {
+                                        Image(app.icon)
+                                            .resizable()
+                                            .frame(width: 44, height: 44)
+                                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                            .accessibilityHidden(true)
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(verbatim: app.name).font(.headline)
+                                            Text(app.subtitle).font(.footnote).foregroundStyle(Theme.secondary)
+                                        }
+                                        Spacer(minLength: 0)
+                                        Image(systemName: "arrow.up.right")
+                                            .font(.footnote)
+                                            .foregroundStyle(Theme.secondary)
+                                            .accessibilityHidden(true)
+                                    }
+                                    .foregroundStyle(Theme.ink)
+                                }
+                                .accessibilityHint(Text("Öffnet den App Store"))
+                            }
+                        }
+                    } header: {
+                        Text("Weitere Apps vom selben Entwickler")
+                    }
+                }
+
                 Section {
                     Text("Alle Fotos werden nur auf diesem iPhone verarbeitet und gespeichert.")
                         .font(.footnote)

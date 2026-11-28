@@ -282,6 +282,16 @@
         }
       }
     },
+    "Die Uhrzeit in Worten, für iPhone, iPad und Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The time in words, for iPhone, iPad and Mac"
+          }
+        }
+      }
+    },
     "Drehen": {
       "localizations": {
         "en": {
@@ -1032,6 +1042,16 @@
         }
       }
     },
+    "Tower Defense für 2 bis 4 Spieler": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tower defense for 2 to 4 players"
+          }
+        }
+      }
+    },
     "Unsicher, schau dir auch die anderen Vorschläge an": {
       "localizations": {
         "en": {
@@ -1108,6 +1128,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Move further away – the whole piece must be in the picture"
+          }
+        }
+      }
+    },
+    "Weitere Apps vom selben Entwickler": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More apps by the same developer"
           }
         }
       }
@@ -1198,6 +1228,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Changing this resets the placed pieces."
+          }
+        }
+      }
+    },
+    "Öffnet den App Store": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the App Store"
           }
         }
       }
