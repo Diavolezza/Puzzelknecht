@@ -52,12 +52,13 @@ extension View {
 struct BigNumber: View {
     let label: LocalizedStringKey
     let value: Int
+    var size: CGFloat = 56
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(label).pkLabel()
             Text(verbatim: "\(value)")
-                .font(.system(size: 56, weight: .bold))
+                .font(.system(size: size, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(Theme.ink)
         }
@@ -81,14 +82,27 @@ struct Rule: View {
 
 // MARK: - Knöpfe
 
+/// Symbol und Text in einer Zeile, senkrecht mittig; zu langer Text wird etwas kleiner statt umzubrechen
+struct PKLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .center, spacing: 8) {
+            configuration.icon
+            configuration.title
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+    }
+}
+
 /// Hauptknopf: volle Breite, Schriftfarbe als Fläche, eckig
 struct PrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .labelStyle(PKLabelStyle())
             .font(.body.weight(.semibold))
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 52)
             .foregroundStyle(Theme.paper)
             .background(Theme.ink.opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.35))
@@ -102,8 +116,9 @@ struct OutlineButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .labelStyle(PKLabelStyle())
             .font(.body.weight(.semibold))
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: 52)
             .foregroundStyle(Theme.ink.opacity(isEnabled ? 1 : 0.35))
             .background(configuration.isPressed ? Theme.hairline : Color.clear)

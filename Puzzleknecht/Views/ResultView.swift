@@ -29,23 +29,18 @@ struct ResultView: View {
                     VStack(alignment: .leading, spacing: 16) {
                         header(c)
                         Rule(strong: true)
+                        // Höhe begrenzt, damit auch Hochformat-Motive ohne Scrollen hineinpassen
                         ZStack {
                             Theme.stage
                             PosterGridView(image: poster, grid: puzzle.grid, placed: puzzle.placed,
                                            highlight: highlight(c), showGrid: revealed, region: region)
                         }
+                        .frame(maxWidth: .infinity, maxHeight: 360)
                         .overlay(alignment: .bottomTrailing) { zoomBadge }
                         .contentShape(Rectangle())
                         .onTapGesture { zoomed = true }
                         .accessibilityAddTraits(.isButton)
                         .accessibilityHint(Text("Zum Vergrößern antippen"))
-                        if revealed {
-                            ZoomedCellView(image: poster, grid: puzzle.grid, row: c.row, col: c.col)
-                                .frame(maxWidth: .infinity, maxHeight: 260)
-                                .background(Theme.stage)
-                                .contentShape(Rectangle())
-                                .onTapGesture { zoomed = true }
-                        }
                         status
                         if revealed {
                             VStack(spacing: 0) {
@@ -111,31 +106,41 @@ struct ResultView: View {
     /// Kopf: Reihe und Spalte als große Zahlen (oder der Bereich), daneben das Teil und die Wahrscheinlichkeit
     @ViewBuilder
     private func header(_ c: Candidate) -> some View {
-        HStack(alignment: .bottom, spacing: 24) {
+        HStack(alignment: .center, spacing: 12) {
+            // Das Teil und daneben die Stelle im Motiv, gleich groß zum Vergleichen
+            if match.orientationImages.indices.contains(c.orientation) {
+                Image(decorative: match.orientationImages[c.orientation], scale: 1)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 84, height: 84)
+                    .accessibilityLabel(Text("Das Teil, so gedreht, wie es ins Bild gehört"))
+            }
             if revealed {
-                BigNumber(label: "Reihe", value: c.row + 1)
-                BigNumber(label: "Spalte", value: c.col + 1)
-            } else {
-                VStack(alignment: .leading, spacing: 4) {
+                ZoomedCellView(image: poster, grid: puzzle.grid, row: c.row, col: c.col, radius: 1)
+                    .frame(width: 84, height: 84)
+                    .background(Theme.stage)
+                    .contentShape(Rectangle())
+                    .onTapGesture { zoomed = true }
+                    .accessibilityLabel(Text("Die Stelle im Motiv"))
+            }
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 4) {
+                if revealed {
+                    HStack(alignment: .bottom, spacing: 14) {
+                        BigNumber(label: "Reihe", value: c.row + 1, size: 40)
+                        BigNumber(label: "Spalte", value: c.col + 1, size: 40)
+                    }
+                } else {
                     Text("Bereich").pkLabel()
                     Text("Irgendwo im markierten Bereich")
-                        .font(.title3.weight(.semibold))
+                        .font(.headline)
+                        .multilineTextAlignment(.trailing)
                         .foregroundStyle(Theme.ink)
                 }
-            }
-            Spacer(minLength: 0)
-            VStack(alignment: .trailing, spacing: 6) {
-                if match.orientationImages.indices.contains(c.orientation) {
-                    Image(decorative: match.orientationImages[c.orientation], scale: 1)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 56, height: 56)
-                        .accessibilityLabel(Text("Das Teil, so gedreht, wie es ins Bild gehört"))
-                }
                 Text(c.probability, format: .percent.precision(.fractionLength(0)))
-                    .font(.headline)
+                    .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
-                    .foregroundStyle(Theme.ink)
+                    .foregroundStyle(Theme.secondary)
                     .accessibilityLabel(Text("Wahrscheinlichkeit \(Int((c.probability * 100).rounded())) Prozent"))
             }
         }

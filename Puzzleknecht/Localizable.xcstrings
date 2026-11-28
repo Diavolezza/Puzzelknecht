@@ -1904,6 +1904,38 @@
           }
         }
       }
+    },
+    "Die Stelle im Motiv" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Stelle im Motiv"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The spot in the picture"
+          }
+        }
+      }
+    },
+    "Foto aus der Mediathek" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto aus der Mediathek"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo from the library"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

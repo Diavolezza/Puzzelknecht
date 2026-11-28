@@ -20,11 +20,14 @@ struct PhotoSourceButtons: View {
             }
             .buttonStyle(.pkPrimary)
 
+            // Nur das Symbol: der Hauptknopf bekommt die Breite für seinen Text
             PhotosPicker(selection: $item, matching: .images) {
                 Label("Fotos", systemImage: "photo.on.rectangle")
+                    .labelStyle(.iconOnly)
             }
             .buttonStyle(.pkOutline)
-            .frame(width: 120)
+            .frame(width: 64)
+            .accessibilityLabel(Text("Foto aus der Mediathek"))
         }
         .fullScreenCover(isPresented: $showCamera) {
             CameraScreen(mode: cameraMode, onImage: onImage)
@@ -108,7 +111,7 @@ struct ZoomedCellView: View {
         if let z = cropped() {
             PosterGridView(image: z.image, grid: PuzzleGrid(rows: z.rows, cols: z.cols),
                            highlight: CellHighlight(rows: z.row...z.row, cols: z.col...z.col, dimOutside: false))
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .clipped()
         }
     }
 
