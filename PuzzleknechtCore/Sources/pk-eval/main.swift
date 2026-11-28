@@ -93,7 +93,18 @@ for f in files {
           let piece = PreparedPiece(image: seg.image, mask: seg.mask) else {
         print("\(name): Teil nicht freigestellt"); continue
     }
-    let result = Matcher.locate(piece, in: poster, thorough: args.contains("--thorough"))
+    // Zeit je Schritt, um teure Runden zu erkennen
+    var marks: [(step: Matcher.Step, at: Date)] = []
+    let result = Matcher.locate(piece, in: poster, thorough: args.contains("--thorough")) { step in
+        marks.append((step, Date()))
+    }
+    let end = Date()
+    let stepNames: [Matcher.Step: String] = [.search: "Suche", .edges: "Rand", .keypoints: "SIFT",
+                                             .thorough: "gründlich", .local: "Ausschnitte"]
+    let steps = marks.enumerated().map { i, m -> String in
+        let next = i + 1 < marks.count ? marks[i + 1].at : end
+        return String(format: "%@ %.1f", stepNames[m.step] ?? "?", next.timeIntervalSince(m.at))
+    }.joined(separator: ", ")
     // optional: freigestelltes, ausgerichtetes Teil zur Kontrolle ablegen
     if let outDir = option("--save-pieces") {
         let d = URL(fileURLWithPath: outDir)
@@ -132,7 +143,7 @@ for f in files {
     }
     let rounds = (result.thoroughDone ? " +gründlich" : "") + (result.localDone ? " +Ausschnitte" : "")
     print(name.padding(toLength: 16, withPad: " ", startingAt: 0) + txt + mark + rounds
-          + String(format: "   [%.1f s]", dt))
+          + String(format: "   [%.1f s: ", dt) + steps + "]")
 }
 if n > 0 {
     print(String(format: "\n%ld Teile mit Wahrheit: Platz 1 richtig %ld/%ld (%.0f %%), unter den ersten 3: %ld/%ld (%.0f %%)",
