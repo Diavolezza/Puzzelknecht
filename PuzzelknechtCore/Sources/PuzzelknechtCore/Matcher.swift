@@ -276,7 +276,8 @@ public enum Matcher {
             guard let top = list.first else { return MatchResult(candidates: list) }
             var r = MatchResult(candidates: list)
             r.positionConfidence = top.probability
-            guard !calibration.isKnown else { return r }
+            // Nur bei einem sicheren Treffer; bei unsicheren bleiben die übrigen Vorschläge wichtiger.
+            guard !calibration.isKnown, top.probability >= 0.3 else { return r }
             r.offsetUnknown = true
             let fr = top.foundRow - Double(top.row), fc = top.foundCol - Double(top.col)
             var cells: [(Int, Int)] = []
