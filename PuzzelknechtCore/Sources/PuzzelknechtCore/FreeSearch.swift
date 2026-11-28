@@ -21,6 +21,9 @@ final class FreeSearchIndex: @unchecked Sendable {
 
     let full: Mat      // logarithmiert, Gauß 1,5
     let half: Mat      // logarithmiert, Gauß 1,2, halbe Größe
+    /// `full` mit wiederholtem Rand, für die Suche entlang der Motivkanten
+    let padded: Mat
+    let pad: Int
     let width: Int
     let height: Int
 
@@ -36,6 +39,51 @@ final class FreeSearchIndex: @unchecked Sendable {
         half = h
         width = image.width
         height = image.height
+        let p = max(4, min(image.width, image.height) / 50)
+        let fp = Mat()
+        Core.copyMakeBorder(src: f, dst: fp, top: Int32(p), bottom: Int32(p), left: Int32(p), right: Int32(p),
+                            borderType: BorderTypes(rawValue: 1)!)
+        padded = fp
+        pad = p
+    }
+
+    /// Randteile: In jeder Lage, in der eine gerade Kante außen liegt, wird das Teil nur im
+    /// passenden Randstreifen des Motivs gesucht (1,7 Zellen breit; bei Ecken nur in der Ecke).
+    /// Das sind wenige Dutzend Stellen statt des ganzen Motivs.
+    func searchEdges(_ piece: PreparedPiece, cellW: Double, cellH: Double,
+                     scales: [Double] = [0.92, 1.0, 1.08], perTemplate: Int = 6) -> [Hit] {
+        var hits: [Hit] = []
+        let band = 1.7
+        for (k, o) in piece.orientations.enumerated() where o.flats.any {
+            // Suchbereich im Motiv (ohne Rand), dann um den Rand erweitert
+            var x0 = 0.0, x1 = Double(width), y0 = 0.0, y1 = Double(height)
+            if o.flats.top { y1 = min(y1, band * cellH) }
+            if o.flats.bottom { y0 = max(y0, Double(height) - band * cellH) }
+            if o.flats.left { x1 = min(x1, band * cellW) }
+            if o.flats.right { x0 = max(x0, Double(width) - band * cellW) }
+            guard x1 > x0, y1 > y0 else { continue }
+            let bw = Double(max(1, o.body.width)), bh = Double(max(1, o.body.height))
+            for s in scales {
+                let factor = s * ((cellW / bw) * (cellH / bh)).squareRoot()
+                let (t, m) = Self.template(o, factor: factor)
+                let tw = Int(t.cols()), th = Int(t.rows())
+                // Bereich in `padded`: die Schablone muss ganz hineinpassen
+                let rx0 = Int(x0), ry0 = Int(y0)
+                let rx1 = min(width + 2 * pad, Int(x1) + 2 * pad + tw)
+                let ry1 = min(height + 2 * pad, Int(y1) + 2 * pad + th)
+                guard rx1 - rx0 > tw, ry1 - ry0 > th else { continue }
+                let roi = padded.submat(rowStart: Int32(ry0), rowEnd: Int32(ry1),
+                                        colStart: Int32(rx0), colEnd: Int32(rx1))
+                let r = Mat()
+                Imgproc.matchTemplate(image: roi, templ: t, result: r, method: TemplateMatchModes(rawValue: 5)!, mask: m)
+                for p in Self.localMaxima(r, count: perTemplate) {
+                    let cx = Double(rx0 + p.x - pad) + o.body.centerX * factor
+                    let cy = Double(ry0 + p.y - pad) + o.body.centerY * factor
+                    hits.append(Hit(score: p.v, row: cy / cellH - 0.5, col: cx / cellW - 0.5, orientation: k))
+                }
+            }
+        }
+        return hits
     }
 
     /// - Parameters:

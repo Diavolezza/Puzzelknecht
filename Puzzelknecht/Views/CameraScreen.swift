@@ -267,6 +267,15 @@ struct CameraScreen: View {
                         Text("Das ganze Motiv mit etwas Rand")
                             .font(.headline)
                             .foregroundStyle(.white)
+                        // Das Motivfoto entscheidet über die Trefferquote mehr als alles andere
+                        // (King Arthur: 7 statt 11 von 14 Teilen mit einem welligen, schräg aufgenommenen Poster).
+                        VStack(alignment: .leading, spacing: 4) {
+                            Label("Poster glatt hinlegen, Ecken beschweren", systemImage: "rectangle.portrait")
+                            Label("Gleichmäßiges Licht, kein Blitz, kein eigener Schatten", systemImage: "sun.max")
+                            Label("iPhone waagerecht über die Mitte halten", systemImage: "level")
+                        }
+                        .font(.footnote)
+                        .foregroundStyle(.white.opacity(0.85))
                     }
                     CameraPreview(session: camera.session) { camera.focus(at: $0) }
                         .aspectRatio(3.0 / 4.0, contentMode: .fit)

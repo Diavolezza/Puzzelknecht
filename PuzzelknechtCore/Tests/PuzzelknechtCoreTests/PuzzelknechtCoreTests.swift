@@ -319,3 +319,26 @@ final class CalibrationTests: XCTestCase {
         XCTAssertEqual(cal.cell(row: 2.4, col: 7.6).col, 8)
     }
 }
+
+final class StraightEdgeTests: XCTestCase {
+    /// Randteil, leicht schräg fotografiert: gerade linke Kante um 4° geneigt, rechts eine Nase,
+    /// oben ein Loch. Die linke Kante muss als gerade erkannt werden, die anderen nicht.
+    func testSlightlyTiltedEdgeIsStraight() {
+        let W = 200, H = 200
+        var m = Plane(width: W, height: H)
+        let tilt = tan(4.0 * Double.pi / 180)
+        for y in 30..<170 {
+            let left = 40 + Int((Double(y - 30) * tilt).rounded())
+            for x in left..<160 { m[x, y] = 1 }
+        }
+        // Nase rechts
+        for y in 85..<115 { for x in 160..<185 { m[x, y] = 1 } }
+        // Loch oben
+        for y in 30..<55 { for x in 85..<115 { m[x, y] = 0 } }
+        let (_, f) = PieceShape.body(mask: m)
+        XCTAssertTrue(f.left, "linke Kante")
+        XCTAssertFalse(f.right, "Nase")
+        XCTAssertFalse(f.top, "Loch")
+        XCTAssertTrue(f.bottom, "untere Kante ist hier ebenfalls gerade")
+    }
+}

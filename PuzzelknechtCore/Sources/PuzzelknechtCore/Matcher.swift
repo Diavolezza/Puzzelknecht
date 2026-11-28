@@ -226,6 +226,7 @@ public enum Matcher {
         // (Randteil mitten im Bild oder Innenteil am Rand), gibt es einen Abzug. Kein Ausschluss,
         // weil die gerade Kante bei echten Teilen nicht immer sicher erkannt wird.
         let hits = poster.free.search(piece, cellW: poster.cellW, cellH: poster.cellH)
+            + poster.free.searchEdges(piece, cellW: poster.cellW, cellH: poster.cellH)
         var scored: [(hit: FreeSearchIndex.Hit, cell: Int, score: Float)] = []
         for h in hits {
             let (r, c) = calibration.cell(row: h.row, col: h.col)

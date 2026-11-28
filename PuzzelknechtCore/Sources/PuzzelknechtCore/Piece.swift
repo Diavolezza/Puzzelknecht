@@ -71,23 +71,51 @@ public enum PieceShape {
               let bb = mask.boundingBox else {
             return (BodyRect(x0: 0, y0: 0, x1: mask.width, y1: mask.height), Flats())
         }
+        _ = bb
         let x0 = cx0, x1 = cx1 + 1, y0 = ry0, y1 = ry1 + 1
-        let bw = Float(x1 - x0), bh = Float(y1 - y0)
-
-        func flat(_ edgeProfile: Float, _ extentOutside: Int, _ length: Float) -> Bool {
-            Float(extentOutside) <= 0.06 * length && edgeProfile >= 0.88 * length
-        }
-        func mean(_ a: [Float], _ r: Range<Int>) -> Float {
-            let rr = r.clamped(to: 0..<a.count)
-            return rr.isEmpty ? 0 : rr.reduce(0) { $0 + a[$1] } / Float(rr.count)
-        }
-        let strip = max(1, Int(0.04 * bw))
-        var f = Flats()
-        f.left = flat(mean(col, x0..<(x0 + strip)), x0 - bb.x0, bh)
-        f.right = flat(mean(col, (x1 - strip)..<x1), bb.x1 - x1, bh)
-        f.top = flat(mean(row, y0..<(y0 + strip)), y0 - bb.y0, bw)
-        f.bottom = flat(mean(row, (y1 - strip)..<y1), bb.y1 - y1, bw)
+        let f = Flats(top: straightEdge(mask, side: .top, x0: x0, y0: y0, x1: x1, y1: y1),
+                      bottom: straightEdge(mask, side: .bottom, x0: x0, y0: y0, x1: x1, y1: y1),
+                      left: straightEdge(mask, side: .left, x0: x0, y0: y0, x1: x1, y1: y1),
+                      right: straightEdge(mask, side: .right, x0: x0, y0: y0, x1: x1, y1: y1))
         return (BodyRect(x0: x0, y0: y0, x1: x1, y1: y1), f)
+    }
+
+    enum Side { case top, bottom, left, right }
+
+    /// Gerade Kante: Über die mittleren 70 % der Seite liegt der Umriss auf einer Geraden
+    /// (Neigung bis etwa 7°, 90 % der Punkte näher als 3 % der Seitenlänge). Eine Nase oder ein
+    /// Loch in der Mitte weicht davon weit ab. Die frühere Prüfung (Kante auf fast voller Länge
+    /// exakt gerade) übersah leicht schräg fotografierte Randteile.
+    static func straightEdge(_ m: Plane, side: Side, x0: Int, y0: Int, x1: Int, y1: Int) -> Bool {
+        let vertical = side == .left || side == .right
+        let lo = vertical ? y0 : x0, hi = vertical ? y1 : x1
+        let length = Double(hi - lo)
+        guard length > 10 else { return false }
+        let a = lo + Int(0.15 * length), b = hi - Int(0.15 * length)
+        guard b > a + 4 else { return false }
+        var ts: [Double] = [], vs: [Double] = []
+        for t in a..<b {
+            // erster gesetzter Pixel von der jeweiligen Außenseite her
+            var found: Int?
+            switch side {
+            case .left: for x in 0..<m.width where m[x, t] > 0.5 { found = x; break }
+            case .right: for x in stride(from: m.width - 1, through: 0, by: -1) where m[x, t] > 0.5 { found = -x; break }
+            case .top: for y in 0..<m.height where m[t, y] > 0.5 { found = y; break }
+            case .bottom: for y in stride(from: m.height - 1, through: 0, by: -1) where m[t, y] > 0.5 { found = -y; break }
+            }
+            if let v = found { ts.append(Double(t)); vs.append(Double(v)) }
+        }
+        guard Double(ts.count) >= 0.8 * Double(b - a) else { return false }
+        let n = Double(ts.count)
+        let mt = ts.reduce(0, +) / n, mv = vs.reduce(0, +) / n
+        var sxy = 0.0, sxx = 0.0
+        for i in ts.indices { sxy += (ts[i] - mt) * (vs[i] - mv); sxx += (ts[i] - mt) * (ts[i] - mt) }
+        guard sxx > 0 else { return false }
+        let slope = sxy / sxx, icept = mv - slope * mt
+        guard abs(slope) < 0.12 else { return false }
+        let tol = 0.03 * length
+        let close = ts.indices.filter { abs(vs[$0] - (slope * ts[$0] + icept)) < tol }.count
+        return Double(close) >= 0.9 * n
     }
 }
 

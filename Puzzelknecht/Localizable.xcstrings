@@ -302,6 +302,16 @@
         }
       }
     },
+    "Gleichmäßiges Licht, kein Blitz, kein eigener Schatten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Even light, no flash, no shadow of yourself"
+          }
+        }
+      }
+    },
     "Gleichmäßiges Licht, keine harten Schatten": {
       "localizations": {
         "en": {
@@ -518,6 +528,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fits, mark as placed"
+          }
+        }
+      }
+    },
+    "Poster glatt hinlegen, Ecken beschweren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lay the poster flat, weigh down the corners"
           }
         }
       }
@@ -868,6 +888,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hold the iPhone level until the dot is in the circle"
+          }
+        }
+      }
+    },
+    "iPhone waagerecht über die Mitte halten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the iPhone level above the centre"
           }
         }
       }
