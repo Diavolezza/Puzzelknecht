@@ -15,6 +15,9 @@ public struct Candidate: Equatable {
     /// Gefundene Lage im Motiv in Zellen, vor der Kalibrierung (zum Lernen des Versatzes)
     public var foundRow: Double = 0
     public var foundCol: Double = 0
+    /// Die Zelle ist schon als gelegt markiert. Kommt nur bei einem klaren Treffer über markante
+    /// Bildpunkte vor; vermutlich wurde dort früher ein anderes Teil falsch eingetragen.
+    public var isPlaced = false
 }
 
 public struct MatchResult {
@@ -296,6 +299,9 @@ public enum Matcher {
         return result
     }
 
+    /// Ab so vielen übereinstimmenden Bildpunkten darf eine schon gelegte Zelle vorgeschlagen werden
+    public static let placedOverrideInliers = 8
+
     /// So viele Zellen prüft der Vergleich in Ausschnitten (je etwa 30 ms). Mehr Zellen machen die
     /// Regel strenger, weil der zweitbeste Ausschnitt eher mehr Punkte hat.
     static let localCells = 30
@@ -341,11 +347,18 @@ public enum Matcher {
 
         // Markante Bildpunkte. Gegenprobe: die Zelle oder ein Nachbar muss unter den 10 besten
         // Zellen der freien Suche liegen (sich wiederholende Muster wie dunkles Laub täuschen SIFT).
+        // Gelegte Zellen sind nicht ganz gesperrt: Bei einem klaren Treffer (ab 8 Punkten) darf eine
+        // gelegte Zelle vorn stehen, damit ein früher falsch eingetragenes Teil auffällt.
         var hit: PosterKeypoints.Hit?
         if let h = keypointHit {
             let (r, c) = calibration.cell(row: h.foundRow, col: h.foundCol)
-            if r >= 0, r < grid.rows, c >= 0, c < grid.cols, !excluded.contains(grid.index(row: r, col: c)) {
-                let near = order.prefix(10).map { grid.cell(at: $0) }
+            let placed = r >= 0 && r < grid.rows && c >= 0 && c < grid.cols
+                && excluded.contains(grid.index(row: r, col: c))
+            if r >= 0, r < grid.rows, c >= 0, c < grid.cols, !placed || h.inliers >= placedOverrideInliers {
+                let crossOrder = placed
+                    ? bestPerCell(piece, hits: hits, in: poster, excluded: [], calibration: calibration).order
+                    : order
+                let near = crossOrder.prefix(10).map { grid.cell(at: $0) }
                 if keypointCrossChecked || near.contains(where: { max(abs($0.row - r), abs($0.col - c)) <= 1 }) {
                     hit = PosterKeypoints.Hit(row: r, col: c, orientation: h.orientation, inliers: h.inliers,
                                               scaleRatio: h.scaleRatio, foundRow: h.foundRow, foundCol: h.foundCol)
@@ -399,8 +412,11 @@ public enum Matcher {
             guard !cells.isEmpty else { return r }
             let share = top.probability / Double(cells.count + 1)
             func copy(_ row: Int, _ col: Int) -> Candidate {
-                Candidate(row: row, col: col, probability: share, orientation: top.orientation, score: top.score,
-                          keypointMatches: top.keypointMatches, foundRow: top.foundRow, foundCol: top.foundCol)
+                var c = Candidate(row: row, col: col, probability: share, orientation: top.orientation,
+                                  score: top.score, keypointMatches: top.keypointMatches,
+                                  foundRow: top.foundRow, foundCol: top.foundCol)
+                c.isPlaced = excluded.contains(grid.index(row: row, col: col))
+                return c
             }
             var out = [copy(top.row, top.col)] + cells.map { copy($0.0, $0.1) }
             if out.count < 3, let next = list.dropFirst().first(where: { c in !out.contains { $0.row == c.row && $0.col == c.col } }) {
@@ -416,9 +432,11 @@ public enum Matcher {
             // Platz 1 aus den Bildpunkten, danach die übrigen Vorschläge mit entsprechend kleinerer Wahrscheinlichkeit
             let p = keypointProbability(h)
             let cell = grid.index(row: h.row, col: h.col)
-            var merged = [Candidate(row: h.row, col: h.col, probability: p, orientation: h.orientation,
-                                    score: perCell[cell]?.score ?? 0, keypointMatches: h.inliers,
-                                    foundRow: h.foundRow, foundCol: h.foundCol)]
+            var first = Candidate(row: h.row, col: h.col, probability: p, orientation: h.orientation,
+                                  score: perCell[cell]?.score ?? 0, keypointMatches: h.inliers,
+                                  foundRow: h.foundRow, foundCol: h.foundCol)
+            first.isPlaced = excluded.contains(cell)
+            var merged = [first]
             for c in picks where max(abs(c.row - h.row), abs(c.col - h.col)) >= 2 {
                 merged.append(Candidate(row: c.row, col: c.col, probability: c.probability * (1 - p),
                                         orientation: c.orientation, score: c.score,

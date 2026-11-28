@@ -305,6 +305,22 @@
         }
       }
     },
+    "Das Feld wird wieder als frei geführt und kann vorgeschlagen werden." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Feld wird wieder als frei geführt und kann vorgeschlagen werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The spot counts as free again and can be suggested."
+          }
+        }
+      }
+    },
     "Das Foto des Motivs entscheidet mehr als alles andere darüber, wie gut die App die Teile findet." : {
       "localizations" : {
         "de" : {
@@ -529,6 +545,22 @@
         }
       }
     },
+    "Diese Stelle ist schon als gelegt eingetragen, die Bildpunkte passen aber klar. Vermutlich wurde dort früher ein anderes Teil falsch eingetragen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Stelle ist schon als gelegt eingetragen, die Bildpunkte passen aber klar. Vermutlich wurde dort früher ein anderes Teil falsch eingetragen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This spot is already marked as placed, but the image points match clearly. Probably another piece was marked here by mistake earlier."
+          }
+        }
+      }
+    },
     "Drehen" : {
       "localizations" : {
         "de" : {
@@ -589,6 +621,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "First the area, then the exact spot"
+          }
+        }
+      }
+    },
+    "Feld Reihe %lld, Spalte %lld wieder freigeben?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feld Reihe %lld, Spalte %lld wieder freigeben?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free the spot at row %lld, column %lld again?"
           }
         }
       }
@@ -689,6 +737,22 @@
         }
       }
     },
+    "Freigeben" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freigeben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free"
+          }
+        }
+      }
+    },
     "Gefunden, aber die App kennt noch nicht genau, wie Motiv und Puzzle zueinander liegen. Das Teil gehört hierher oder direkt daneben (die anderen Vorschläge). Nach ein, zwei weiteren Teilen weiß sie es." : {
       "localizations" : {
         "de" : {
@@ -717,6 +781,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Placed"
+          }
+        }
+      }
+    },
+    "Gelegte Felder sind im Motiv abgedunkelt. Ein falsch eingetragenes Feld antippen, um es wieder freizugeben." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelegte Felder sind im Motiv abgedunkelt. Ein falsch eingetragenes Feld antippen, um es wieder freizugeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placed spots are darkened in the picture. Tap a wrongly marked spot to free it again."
           }
         }
       }
@@ -1553,6 +1633,22 @@
         }
       }
     },
+    "Reihe %lld, Spalte %lld als gelegt eingetragen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reihe %lld, Spalte %lld als gelegt eingetragen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Row %lld, column %lld marked as placed"
+          }
+        }
+      }
+    },
     "Reihen" : {
       "localizations" : {
         "de" : {
@@ -1565,6 +1661,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rows"
+          }
+        }
+      }
+    },
+    "Rückgängig" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückgängig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
           }
         }
       }

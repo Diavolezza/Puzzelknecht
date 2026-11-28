@@ -13,6 +13,10 @@ struct PuzzleDetailView: View {
     @State private var confirmReset = false
     @State private var showPosterSettings = false
     @State private var confirmDelete = false
+    /// Zuletzt als gelegt markiertes Teil, für „Rückgängig“; war die Zelle schon vorher belegt?
+    @State private var lastConfirmed: (candidate: Candidate, wasPlaced: Bool)?
+    /// Angetippte gelegte Zelle, die wieder freigegeben werden soll
+    @State private var releaseCell: (row: Int, col: Int)?
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
 
@@ -23,7 +27,8 @@ struct PuzzleDetailView: View {
                 ZStack {
                     Theme.stage
                     if let posterImage {
-                        PosterGridView(image: posterImage, grid: puzzle.grid, placed: puzzle.placed, showGrid: false)
+                        PosterGridView(image: posterImage, grid: puzzle.grid, placed: puzzle.placed, showGrid: false,
+                                       onTapCell: { r, c in tapped(row: r, col: c) })
                     } else {
                         ProgressView().tint(.white)
                     }
@@ -56,6 +61,12 @@ struct PuzzleDetailView: View {
                             .foregroundStyle(Theme.ink)
                     }
 
+                    if !puzzle.placedCells.isEmpty {
+                        Text("Gelegte Felder sind im Motiv abgedunkelt. Ein falsch eingetragenes Feld antippen, um es wieder freizugeben.")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.secondary)
+                    }
+
                     Text("Tipp: Das Teil einzeln auf einen einfarbigen Untergrund legen und senkrecht von oben fotografieren, so dass es etwa ein Drittel des Bilds füllt. Das iPhone so halten, dass oben im Foto dieselbe Richtung ist wie oben im Puzzle, dann stimmt der Drehhinweis.")
                         .font(.footnote)
                         .foregroundStyle(Theme.secondary)
@@ -63,6 +74,11 @@ struct PuzzleDetailView: View {
                 .padding(.horizontal)
             }
             .padding(.bottom)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let last = lastConfirmed {
+                undoBar(last.candidate, wasPlaced: last.wasPlaced)
+            }
         }
         .background(Theme.paper)
         .navigationTitle(puzzle.name)
@@ -79,6 +95,16 @@ struct PuzzleDetailView: View {
                     Label("Mehr", systemImage: "ellipsis.circle")
                 }
             }
+        }
+        .confirmationDialog(releaseTitle, isPresented: Binding(get: { releaseCell != nil },
+                                                               set: { if !$0 { releaseCell = nil } }),
+                            titleVisibility: .visible) {
+            Button("Freigeben", role: .destructive) {
+                if let cell = releaseCell { puzzle.unmarkPlaced(row: cell.row, col: cell.col) }
+                releaseCell = nil
+            }
+        } message: {
+            Text("Das Feld wird wieder als frei geführt und kann vorgeschlagen werden.")
         }
         .confirmationDialog("Alle Teile wieder als nicht gelegt markieren?", isPresented: $confirmReset,
                             titleVisibility: .visible) {
@@ -97,7 +123,9 @@ struct PuzzleDetailView: View {
         .onChange(of: puzzle.posterData) { _, data in posterImage = UIImage(data: data) }
         .sheet(item: $match) { m in
             if let posterImage {
-                ResultView(puzzle: puzzle, match: m, poster: posterImage)
+                ResultView(puzzle: puzzle, match: m, poster: posterImage) { c, wasPlaced in
+                    withAnimation { lastConfirmed = (c, wasPlaced) }
+                }
             }
         }
         .task(id: puzzle.id) {
@@ -110,12 +138,63 @@ struct PuzzleDetailView: View {
         }
     }
 
+    private var releaseTitle: Text {
+        if let cell = releaseCell {
+            return Text("Feld Reihe \(cell.row + 1), Spalte \(cell.col + 1) wieder freigeben?")
+        }
+        return Text(verbatim: "")
+    }
+
+    /// Antippen im Motiv: die gelegte Zelle an dieser Stelle oder in direkter Nachbarschaft
+    /// (die Zellen sind klein) zum Freigeben anbieten.
+    private func tapped(row: Int, col: Int) {
+        let g = puzzle.grid
+        var best: (Int, Int)?
+        for dr in -1...1 {
+            for dc in -1...1 {
+                let r = row + dr, c = col + dc
+                guard r >= 0, r < g.rows, c >= 0, c < g.cols, puzzle.isPlaced(row: r, col: c) else { continue }
+                if best == nil || abs(dr) + abs(dc) < abs(best!.0 - row) + abs(best!.1 - col) { best = (r, c) }
+            }
+        }
+        if let best { releaseCell = (best.0, best.1) }
+    }
+
+    /// Leiste unten nach „Passt“: zeigt, was eingetragen wurde, mit „Rückgängig“
+    private func undoBar(_ c: Candidate, wasPlaced: Bool) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "checkmark.circle")
+            Text("Reihe \(c.row + 1), Spalte \(c.col + 1) als gelegt eingetragen")
+                .font(.subheadline)
+                .lineLimit(2)
+            Spacer(minLength: 8)
+            if !wasPlaced {
+                Button("Rückgängig") {
+                    puzzle.unmarkPlaced(row: c.row, col: c.col)
+                    withAnimation { lastConfirmed = nil }
+                }
+                .font(.subheadline.weight(.semibold))
+            }
+        }
+        .foregroundStyle(Theme.ink)
+        .padding(.horizontal)
+        .padding(.vertical, 12)
+        .background(Theme.paper)
+        .overlay(alignment: .top) { Rule() }
+        .task(id: c.row * 10_000 + c.col) {
+            // nach einer Weile von selbst ausblenden
+            try? await Task.sleep(for: .seconds(12))
+            withAnimation { lastConfirmed = nil }
+        }
+    }
+
     private func find(_ pieceData: Data) {
         busy = true
         errorText = nil
         let id = puzzle.id, data = puzzle.posterData, grid = puzzle.grid, placed = puzzle.placed
         let calibration = puzzle.calibration
         steps = []
+        lastConfirmed = nil
         Task {
             do {
                 match = try await MatchingEngine.shared.locate(pieceData: pieceData, puzzleID: id,

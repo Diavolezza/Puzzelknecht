@@ -61,6 +61,8 @@ struct PosterGridView: View {
     var region: [Int: Double] = [:]
     /// Rahmen ganz ausfüllen (Ränder werden abgeschnitten) statt einpassen
     var fill = false
+    /// Antippen einer Zelle (Reihe, Spalte)
+    var onTapCell: ((Int, Int) -> Void)?
 
     var body: some View {
         Image(uiImage: image)
@@ -97,6 +99,20 @@ struct PosterGridView: View {
                     }
                 }
                 .allowsHitTesting(false)
+            }
+            .overlay {
+                if let onTapCell {
+                    GeometryReader { geo in
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .onTapGesture { p in
+                                guard geo.size.width > 0, geo.size.height > 0 else { return }
+                                let c = Int(p.x / geo.size.width * CGFloat(grid.cols))
+                                let r = Int(p.y / geo.size.height * CGFloat(grid.rows))
+                                onTapCell(min(max(r, 0), grid.rows - 1), min(max(c, 0), grid.cols - 1))
+                            }
+                    }
+                }
             }
     }
 }

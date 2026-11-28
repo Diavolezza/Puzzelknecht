@@ -95,7 +95,13 @@ for f in files {
     }
     // Zeit je Schritt, um teure Runden zu erkennen
     var marks: [(step: Matcher.Step, at: Date)] = []
-    let result = Matcher.locate(piece, in: poster, thorough: args.contains("--thorough"),
+    // --exclude-truth: die richtige Zelle gilt als schon gelegt (prüft, ob ein falsch
+    // eingetragenes Feld trotzdem vorgeschlagen wird)
+    var excluded: Set<Int> = []
+    if args.contains("--exclude-truth"), let tru = truth(name) {
+        excluded.insert(poster.grid.index(row: tru.0, col: tru.1))
+    }
+    let result = Matcher.locate(piece, in: poster, excluded: excluded, thorough: args.contains("--thorough"),
                                 exhaustive: args.contains("--exhaustive")) { step in
         marks.append((step, Date()))
     }
@@ -121,8 +127,8 @@ for f in files {
     let dt = Date().timeIntervalSince(t)
     times.append(dt)
     let txt = result.candidates.enumerated().map { i, c in
-        String(format: "%ld: R%ld S%ld (%.0f %%)%@", i + 1, c.row + 1, c.col + 1, c.probability * 100,
-               c.keypointMatches > 0 ? " [SIFT \(c.keypointMatches)]" : "")
+        String(format: "%ld: R%ld S%ld (%.0f %%)%@%@", i + 1, c.row + 1, c.col + 1, c.probability * 100,
+               c.keypointMatches > 0 ? " [SIFT \(c.keypointMatches)]" : "", c.isPlaced ? " [gelegt]" : "")
     }.joined(separator: "  ")
     var mark = ""
     if let tru = truth(name) {

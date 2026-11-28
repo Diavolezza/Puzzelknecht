@@ -8,6 +8,8 @@ struct ResultView: View {
     @Bindable var puzzle: Puzzle
     let match: PieceMatch
     let poster: UIImage
+    /// Nach „Passt“: das eingetragene Teil und ob die Zelle schon vorher als gelegt galt
+    var onConfirm: (Candidate, Bool) -> Void = { _, _ in }
 
     @AppStorage("hintMode") private var hintMode: HintMode = .stepwise
     @Environment(\.dismiss) private var dismiss
@@ -174,6 +176,12 @@ struct ResultView: View {
                 .font(.footnote)
                 .foregroundStyle(Theme.secondary)
         }
+        if let c, c.isPlaced {
+            Label("Diese Stelle ist schon als gelegt eingetragen, die Bildpunkte passen aber klar. Vermutlich wurde dort früher ein anderes Teil falsch eingetragen.",
+                  systemImage: "exclamationmark.triangle")
+                .font(.footnote)
+                .foregroundStyle(Theme.ink)
+        }
         if match.result.offsetUnknown && match.result.positionConfidence >= 0.5 {
             Label("Gefunden, aber die App kennt noch nicht genau, wie Motiv und Puzzle zueinander liegen. Das Teil gehört hierher oder direkt daneben (die anderen Vorschläge). Nach ein, zwei weiteren Teilen weiß sie es.",
                   systemImage: "info.circle")
@@ -242,7 +250,9 @@ struct ResultView: View {
     private func actions(_ c: Candidate) -> some View {
         if revealed {
             Button {
+                let wasPlaced = puzzle.isPlaced(row: c.row, col: c.col)
                 puzzle.confirm(c)
+                onConfirm(c, wasPlaced)
                 dismiss()
             } label: {
                 Label("Passt, als gelegt markieren", systemImage: "checkmark.circle")
