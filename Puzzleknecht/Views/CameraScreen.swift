@@ -283,7 +283,7 @@ struct CameraScreen: View {
                         .clipped()
                     hint
                         .font(.callout.weight(.semibold))
-                        .foregroundStyle(levelOK && frameOK ? Color.green : Color.white)
+                        .foregroundStyle(levelOK && frameOK ? Theme.accent : Color.white)
                         .multilineTextAlignment(.center)
                         .frame(minHeight: 44)
                     HStack {
@@ -296,7 +296,7 @@ struct CameraScreen: View {
                         } label: {
                             Circle()
                                 .strokeBorder(.white, lineWidth: 4)
-                                .background(Circle().fill(levelOK && frameOK ? Color.green : Color.white).padding(8))
+                                .background(Circle().fill(levelOK && frameOK ? Theme.accent : Color.white).padding(8))
                                 .frame(width: 76, height: 76)
                         }
                         .accessibilityLabel(Text("Auslösen"))
@@ -325,12 +325,12 @@ struct CameraScreen: View {
             ZStack {
                 if mode == .piece {
                     let side = w * 0.45
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(frameOK ? Color.green : Color.white, style: StrokeStyle(lineWidth: 3, dash: frameOK ? [] : [10, 6]))
+                    Rectangle()
+                        .stroke(frameOK ? Theme.accent : Color.white, style: StrokeStyle(lineWidth: 3, dash: frameOK ? [] : [10, 6]))
                         .frame(width: side, height: side)
                         .position(x: w / 2, y: h / 2)
                 } else {
-                    RoundedRectangle(cornerRadius: 6)
+                    Rectangle()
                         .stroke(Color.white.opacity(0.8), style: StrokeStyle(lineWidth: 2, dash: [10, 6]))
                         .frame(width: w * 0.9, height: h * 0.9)
                         .position(x: w / 2, y: h / 2)
@@ -341,7 +341,7 @@ struct CameraScreen: View {
                     .frame(width: 34, height: 34)
                     .position(x: w / 2, y: h / 2)
                 Circle()
-                    .fill(levelOK ? Color.green : Color.yellow)
+                    .fill(levelOK ? Theme.accent : Color.white)
                     .frame(width: 14, height: 14)
                     .position(x: w / 2 + camera.gravity.width * 120, y: h / 2 - camera.gravity.height * 120)
             }

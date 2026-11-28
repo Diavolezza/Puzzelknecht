@@ -26,8 +26,12 @@ struct PosterSettingsView: View {
             Form {
                 Section {
                     if let image {
-                        PosterGridView(image: image, grid: PuzzleGrid(rows: rows, cols: cols))
-                            .listRowInsets(EdgeInsets())
+                        ZStack {
+                            Theme.stage
+                            PosterGridView(image: image, grid: PuzzleGrid(rows: rows, cols: cols))
+                        }
+                        .frame(maxHeight: 360)
+                        .listRowInsets(EdgeInsets())
                     }
                     Button {
                         rotate()
@@ -36,23 +40,29 @@ struct PosterSettingsView: View {
                     }
                     .disabled(busy)
                 } header: {
-                    Text("Motiv")
+                    Text("Motiv").pkLabel()
                 } footer: {
                     Text("Das Motiv so drehen, wie dein Puzzle liegt.")
                 }
+                .pkSection()
 
                 Section {
                     GridChooser(options: options, pieceCount: puzzle.pieceCount, rows: $rows, cols: $cols)
                 } header: {
-                    Text("Raster")
+                    Text("Raster").pkLabel()
                 } footer: {
                     Text("Ändern setzt die gelegten Teile zurück.")
                 }
+                .pkSection()
 
                 if let errorText {
-                    Section { Text(errorText).foregroundStyle(.red) }
+                    Section {
+                        Label(errorText, systemImage: "exclamationmark.triangle").foregroundStyle(Theme.ink)
+                    }
+                    .pkSection()
                 }
             }
+            .pkForm()
             .navigationTitle("Motiv und Raster")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -166,6 +166,72 @@ struct BoxPicker: View {
     }
 }
 
+/// Auswahl aus wenigen Möglichkeiten in Kästchen, mit Text (z. B. Querformat / Hochformat)
+struct BoxChoice<Value: Hashable>: View {
+    let options: [(value: Value, label: LocalizedStringKey)]
+    @Binding var selection: Value
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(options.enumerated()), id: \.offset) { i, option in
+                let selected = option.value == selection
+                Button {
+                    selection = option.value
+                } label: {
+                    Text(option.label)
+                        .font(.subheadline.weight(selected ? .semibold : .regular))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .foregroundStyle(selected ? Theme.paper : Theme.ink)
+                        .background(selected ? Theme.ink : Color.clear)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+                if i < options.count - 1 {
+                    Rectangle().fill(Theme.ink).frame(width: 1.5)
+                }
+            }
+        }
+        .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 1.5))
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Kleiner eckiger Knopf zum Auswählen, gewählt gefüllt (z. B. Rastervorschläge)
+struct ChipButtonStyle: ButtonStyle {
+    let selected: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(selected ? .semibold : .regular))
+            .monospacedDigit()
+            .padding(.horizontal, 12)
+            .frame(minHeight: 36)
+            .foregroundStyle(selected ? Theme.paper : Theme.ink)
+            .background(selected ? Theme.ink : (configuration.isPressed ? Theme.hairline : Color.clear))
+            .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 1.5))
+            .contentShape(Rectangle())
+    }
+}
+
+// MARK: - Formulare
+
+extension View {
+    /// Formular im Stil „Raster“: Grund wie die übrigen Seiten, keine Kartenflächen
+    func pkForm() -> some View {
+        scrollContentBackground(.hidden)
+            .background(Theme.paper)
+    }
+
+    /// Abschnitt eines Formulars: Zeilen ohne eigene Fläche, feine Trennlinien
+    func pkSection() -> some View {
+        listRowBackground(Theme.paper)
+            .listRowSeparatorTint(Theme.hairline)
+    }
+}
+
 // MARK: - Fortschritt
 
 /// Die Schritte der Suche als nummerierte Liste: erledigte grau, der laufende kräftig

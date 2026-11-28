@@ -31,14 +31,15 @@ struct NewPuzzleView: View {
             Form {
                 Section {
                     if let poster {
-                        PosterGridView(image: UIImage(cgImage: poster.preview), grid: grid)
-                            .listRowInsets(EdgeInsets())
-                        Picker("Format", selection: landscape) {
-                            Text("Querformat").tag(true)
-                            Text("Hochformat").tag(false)
+                        ZStack {
+                            Theme.stage
+                            PosterGridView(image: UIImage(cgImage: poster.preview), grid: grid)
                         }
-                        .pickerStyle(.segmented)
-                        .disabled(busy)
+                        .frame(maxHeight: 360)
+                        .listRowInsets(EdgeInsets())
+                        BoxChoice(options: [(true, "Querformat"), (false, "Hochformat")], selection: landscape)
+                            .disabled(busy)
+                            .accessibilityLabel(Text("Format"))
                         Button {
                             rotate(by: 2)
                         } label: {
@@ -48,26 +49,28 @@ struct NewPuzzleView: View {
                         Toggle("Rand automatisch erkennen", isOn: $automatic)
                         if automatic && !poster.found {
                             Text("Kein Rand erkannt, es wird das ganze Foto verwendet.")
-                                .font(.footnote).foregroundStyle(.secondary)
+                                .font(.footnote).foregroundStyle(Theme.secondary)
                         }
                     } else if busy {
                         HStack { Spacer(); ProgressView(); Spacer() }
                     } else {
                         Text("Das ganze Motiv möglichst gerade von oben fotografieren, ohne Spiegelungen. Ein Poster ist besser als die Schachtel, weil es größer gedruckt ist.")
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(Theme.secondary)
                     }
                     PhotoSourceButtons(cameraTitle: poster == nil ? "Motiv fotografieren" : "Neu fotografieren", cameraMode: .poster) { data in
                         photo = data
                         rectify()
                     }
                     .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 } header: {
-                    Text("Motiv")
+                    Text("Motiv").pkLabel()
                 } footer: {
                     if poster != nil {
                         Text("Format so wählen, wie dein Puzzle liegt. Ist Tisch mit im Bild, neu fotografieren, mit etwas Abstand zum Rand.")
                     }
                 }
+                .pkSection()
 
                 Section {
                     TextField("Name", text: $name)
@@ -77,26 +80,32 @@ struct NewPuzzleView: View {
                             .multilineTextAlignment(.trailing)
                     }
                 } header: {
-                    Text("Puzzle")
+                    Text("Puzzle").pkLabel()
                 }
+                .pkSection()
 
                 Section {
                     if poster != nil {
                         GridChooser(options: gridOptions, pieceCount: pieceCount, rows: $rows, cols: $cols)
                     } else {
                         Text("Nach dem Foto schlägt die App Spalten und Reihen vor, passend zu Teilezahl und Format.")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondary)
                     }
                 } header: {
-                    Text("Raster")
+                    Text("Raster").pkLabel()
                 } footer: {
                     Text("Die Teilezahl allein legt das Raster nicht fest, und manchmal ist sie gar nicht bekannt. Am sichersten: die Randteile einer langen und einer kurzen Seite zählen, Ecken mitgezählt, und als Spalten und Reihen einstellen.")
                 }
+                .pkSection()
 
                 if let errorText {
-                    Section { Text(errorText).foregroundStyle(.red) }
+                    Section {
+                        Label(errorText, systemImage: "exclamationmark.triangle").foregroundStyle(Theme.ink)
+                    }
+                    .pkSection()
                 }
             }
+            .pkForm()
             .navigationTitle("Neues Puzzle")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

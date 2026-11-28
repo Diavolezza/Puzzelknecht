@@ -15,10 +15,11 @@ struct SettingsView: View {
                     .pickerStyle(.inline)
                     .labelsHidden()
                 } header: {
-                    Text("Hinweise")
+                    Text("Hinweise").pkLabel()
                 } footer: {
                     Text("Damit beim Puzzeln noch etwas zu tun bleibt, zeigt die App zuerst nur den ungefähren Bereich.")
                 }
+                .pkSection()
 
                 Section {
                     Label("Teil einzeln auf einen einfarbigen Untergrund legen", systemImage: "square.dashed")
@@ -27,8 +28,9 @@ struct SettingsView: View {
                     Label("Das Teil soll etwa ein Drittel des Bilds füllen", systemImage: "viewfinder")
                     Label("Oben im Foto = oben im Puzzle, dann stimmt der Drehhinweis", systemImage: "arrow.up")
                 } header: {
-                    Text("Gute Fotos")
+                    Text("Gute Fotos").pkLabel()
                 }
+                .pkSection()
 
                 Section {
                     Label("Poster glatt hinlegen, Ecken beschweren", systemImage: "rectangle.portrait")
@@ -36,10 +38,11 @@ struct SettingsView: View {
                     Label("iPhone waagerecht über die Mitte halten", systemImage: "level")
                     Text("Das Foto des Motivs entscheidet mehr als alles andere darüber, wie gut die App die Teile findet.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondary)
                 } header: {
-                    Text("Motiv fotografieren")
+                    Text("Motiv fotografieren").pkLabel()
                 }
+                .pkSection()
 
                 if !OtherApp.available.isEmpty {
                     Section {
@@ -68,16 +71,19 @@ struct SettingsView: View {
                             }
                         }
                     } header: {
-                        Text("Weitere Apps vom selben Entwickler")
+                        Text("Weitere Apps vom selben Entwickler").pkLabel()
                     }
+                    .pkSection()
                 }
 
                 Section {
                     Text("Alle Fotos werden nur auf diesem iPhone verarbeitet und gespeichert.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondary)
                 }
+                .pkSection()
             }
+            .pkForm()
             .navigationTitle("Einstellungen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

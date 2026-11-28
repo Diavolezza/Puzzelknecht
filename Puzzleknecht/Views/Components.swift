@@ -140,9 +140,8 @@ struct GridChooser: View {
     var body: some View {
         if !options.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack {
-                    Text("Vorschlag:")
-                        .foregroundStyle(.secondary)
+                HStack(spacing: 8) {
+                    Text("Vorschlag").pkLabel()
                     ForEach(options, id: \.self) { g in
                         Button {
                             cols = g.cols
@@ -150,10 +149,10 @@ struct GridChooser: View {
                         } label: {
                             Text(verbatim: "\(g.cols) × \(g.rows)")
                         }
-                        .buttonStyle(.bordered)
-                        .tint(g.rows == rows && g.cols == cols ? Color.accentColor : Color.secondary)
+                        .buttonStyle(ChipButtonStyle(selected: g.rows == rows && g.cols == cols))
                     }
                 }
+                .padding(.vertical, 2)
             }
         }
         Stepper(value: $cols, in: 2...200) { LabeledContent("Spalten", value: "\(cols)") }
@@ -163,7 +162,7 @@ struct GridChooser: View {
             Label("Das Raster ergibt \(rows * cols) Teile, das Puzzle hat \(n). Bitte einen Vorschlag antippen oder Spalten und Reihen anpassen.",
                   systemImage: "exclamationmark.triangle")
                 .font(.footnote)
-                .foregroundStyle(.orange)
+                .foregroundStyle(Theme.ink)
         }
     }
 }
