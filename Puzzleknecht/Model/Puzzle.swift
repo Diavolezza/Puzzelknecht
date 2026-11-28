@@ -10,8 +10,8 @@ final class Puzzle {
     var createdAt: Date = Date()
     var lastUsed: Date = Date()
     var pieceCount: Int = 1000
-    var rows: Int = 27
-    var cols: Int = 38
+    var rows: Int = 25
+    var cols: Int = 40
     /// Entzerrtes Motiv als JPEG
     @Attribute(.externalStorage) var posterData: Data = Data()
     /// Gelegte Zellen (PuzzleGrid.index)

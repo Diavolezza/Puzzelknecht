@@ -342,3 +342,24 @@ final class StraightEdgeTests: XCTestCase {
         XCTAssertTrue(f.bottom, "untere Kante ist hier ebenfalls gerade")
     }
 }
+
+final class LocalCheckTests: XCTestCase {
+    func testClearWinnerIsPromoted() {
+        XCTAssertEqual(PosterKeypoints.localWinner([0, 21, 0, 3]), 1)   // dunkles Laub
+        XCTAssertEqual(PosterKeypoints.localWinner([16, 4, 0]), 0)      // Ocker
+    }
+
+    func testCloseOrWeakResultsAreIgnored() {
+        XCTAssertNil(PosterKeypoints.localWinner([8, 3, 0]))      // Fels: nicht das Dreifache
+        XCTAssertNil(PosterKeypoints.localWinner([19, 18, 2]))    // zwei gleich gute Stellen
+        XCTAssertNil(PosterKeypoints.localWinner([7, 0, 0]))      // zu wenige Punkte
+        XCTAssertNil(PosterKeypoints.localWinner([]))
+    }
+}
+
+final class GridGuessTests: XCTestCase {
+    func testThousandPiecesFollowFormat() {
+        XCTAssertEqual(PuzzleGrid.guess(pieceCount: 1000, aspect: 68.0 / 48.5), PuzzleGrid(rows: 25, cols: 40))
+        XCTAssertEqual(PuzzleGrid.guess(pieceCount: 1000, aspect: 48.5 / 68.0), PuzzleGrid(rows: 40, cols: 25))
+    }
+}

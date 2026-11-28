@@ -18,6 +18,9 @@ struct ResultView: View {
 
     private var candidates: [Candidate] { match.result.candidates }
     private var current: Candidate? { candidates.indices.contains(index) ? candidates[index] : nil }
+    /// Unsicheres Ergebnis mit mehreren plausiblen Zellen: Bereich einfärben statt ein Neuntel zeigen
+    private var showRegion: Bool { !match.result.isConfident && match.result.region.count >= 2 }
+    private var region: [Int: Double] { showRegion ? match.result.region : [:] }
 
     var body: some View {
         NavigationStack {
@@ -26,7 +29,7 @@ struct ResultView: View {
                     VStack(spacing: 16) {
                         header(c)
                         PosterGridView(image: poster, grid: puzzle.grid, placed: puzzle.placed,
-                                       highlight: highlight(c), showGrid: revealed)
+                                       highlight: highlight(c), showGrid: revealed, region: region)
                             .clipShape(RoundedRectangle(cornerRadius: 8))
                             .overlay(alignment: .bottomTrailing) { zoomBadge }
                             .contentShape(Rectangle())
@@ -75,7 +78,7 @@ struct ResultView: View {
             .fullScreenCover(isPresented: $zoomed) {
                 if let c = current {
                     PosterZoomScreen(image: poster, grid: puzzle.grid, placed: puzzle.placed,
-                                     highlight: highlight(c), showGrid: revealed,
+                                     highlight: highlight(c), showGrid: revealed, region: region,
                                      title: revealed ? Text("Reihe \(c.row + 1), Spalte \(c.col + 1)")
                                                      : Text("Irgendwo in diesem Bereich"))
                 }
@@ -125,6 +128,11 @@ struct ResultView: View {
                           systemImage: "info.circle")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                } else if showRegion {
+                    Label("Unsicher. Das Teil liegt wahrscheinlich im orange markierten Bereich, je kräftiger, desto eher. Die Vorschläge sind die besten Stellen darin.",
+                          systemImage: "questionmark.circle")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
                 } else if !match.result.isConfident {
                     Label("Unsicher, schau dir auch die anderen Vorschläge an", systemImage: "questionmark.circle")
                         .font(.footnote)
@@ -175,11 +183,13 @@ struct ResultView: View {
     }
 
     /// Erste Stufe: ein Neuntel des Motivs; zweite Stufe: die Zelle selbst.
-    private func highlight(_ c: Candidate) -> CellHighlight {
+    private func highlight(_ c: Candidate) -> CellHighlight? {
         let g = puzzle.grid
         if revealed {
-            return CellHighlight(rows: c.row...c.row, cols: c.col...c.col)
+            return CellHighlight(rows: c.row...c.row, cols: c.col...c.col, dimOutside: !showRegion)
         }
+        // Unsicher: der eingefärbte Bereich ist der Hinweis
+        if showRegion { return nil }
         let reg = g.region(row: c.row, col: c.col)
         let r0 = reg.row * g.rows / 3, r1 = (reg.row + 1) * g.rows / 3 - 1
         let c0 = reg.col * g.cols / 3, c1 = (reg.col + 1) * g.cols / 3 - 1

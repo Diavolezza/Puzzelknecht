@@ -72,6 +72,16 @@
         }
       }
     },
+    "Auf den Kopf drehen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn upside down"
+          }
+        }
+      }
+    },
     "Auf diesem Gerät gibt es keine Kamera. Fotos lassen sich über „Fotos“ auswählen.": {
       "localizations": {
         "en": {
@@ -122,6 +132,16 @@
         }
       }
     },
+    "Das Foto des Motivs ist zu klein. Bitte das Motiv mit der Kamera fotografieren oder ein Foto in voller Größe wählen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The photo of the picture is too small. Please take it with the camera or choose a full-size photo."
+          }
+        }
+      }
+    },
     "Das Foto konnte nicht gelesen werden.": {
       "localizations": {
         "en": {
@@ -138,16 +158,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rotate the picture so that it lies like your puzzle."
-          }
-        }
-      }
-    },
-    "Das Motiv so drehen, wie dein Puzzle liegt. Ist Tisch mit im Bild, neu fotografieren, mit etwas Abstand zum Rand.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rotate the picture so that it lies like your puzzle. If part of the table is in the picture, take a new photo with some space around the edge."
           }
         }
       }
@@ -262,6 +272,26 @@
         }
       }
     },
+    "Format": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format"
+          }
+        }
+      }
+    },
+    "Format so wählen, wie dein Puzzle liegt. Ist Tisch mit im Bild, neu fotografieren, mit etwas Abstand zum Rand.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the format your puzzle has. If the table shows in the picture, take a new photo with a little space around the edge."
+          }
+        }
+      }
+    },
     "Fotografiere das Motiv von der Schachtel oder vom Poster. Danach zeigt dir die App für jedes fotografierte Teil, wo es hingehört.": {
       "localizations": {
         "en": {
@@ -368,6 +398,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hints"
+          }
+        }
+      }
+    },
+    "Hochformat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portrait"
           }
         }
       }
@@ -512,6 +552,16 @@
         }
       }
     },
+    "Nach dem Foto schlägt die App Spalten und Reihen vor, passend zu Teilezahl und Format.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After the photo, the app suggests columns and rows that match the piece count and format."
+          }
+        }
+      }
+    },
     "Name": {
       "localizations": {
         "en": {
@@ -548,6 +598,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No puzzle yet"
+          }
+        }
+      }
+    },
+    "Noch unsicher: Ausschnitte im Detail vergleichen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still unsure: comparing close-ups in detail"
           }
         }
       }
@@ -648,6 +708,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Puzzleknecht"
+          }
+        }
+      }
+    },
+    "Querformat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Landscape"
           }
         }
       }
@@ -878,6 +948,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Not sure, also look at the other suggestions"
+          }
+        }
+      }
+    },
+    "Unsicher. Das Teil liegt wahrscheinlich im orange markierten Bereich, je kräftiger, desto eher. Die Vorschläge sind die besten Stellen darin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsure. The piece is probably in the area marked orange; the stronger the colour, the more likely. The suggestions are the best spots in it."
           }
         }
       }

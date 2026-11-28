@@ -10,6 +10,7 @@ struct PosterZoomScreen: View {
     var placed: Set<Int> = []
     var highlight: CellHighlight?
     var showGrid = true
+    var region: [Int: Double] = [:]
     let title: Text
 
     @Environment(\.dismiss) private var dismiss
@@ -35,17 +36,28 @@ struct PosterZoomScreen: View {
         }
         .task {
             rendered = PosterRenderer.render(image, grid: grid, placed: placed, highlight: highlight,
-                                             showGrid: showGrid, dim: 0.3)
+                                             showGrid: showGrid, dim: 0.3, region: region)
         }
     }
 
     /// Hervorgehobener Bereich plus drei Zellen Umgebung, in Bildpunkten.
     private func focusRect(in size: CGSize) -> CGRect? {
-        guard let h = highlight else { return nil }
+        let rows: ClosedRange<Int>, cols: ClosedRange<Int>
+        if let h = highlight {
+            rows = h.rows
+            cols = h.cols
+        } else if !region.isEmpty {
+            // ohne Markierung: der ganze plausible Bereich
+            let cells = region.keys.map { grid.cell(at: $0) }
+            rows = cells.map { $0.row }.min()!...cells.map { $0.row }.max()!
+            cols = cells.map { $0.col }.min()!...cells.map { $0.col }.max()!
+        } else {
+            return nil
+        }
         let cw = size.width / CGFloat(grid.cols), ch = size.height / CGFloat(grid.rows)
         let m = 3
-        let c0 = max(0, h.cols.lowerBound - m), c1 = min(grid.cols - 1, h.cols.upperBound + m)
-        let r0 = max(0, h.rows.lowerBound - m), r1 = min(grid.rows - 1, h.rows.upperBound + m)
+        let c0 = max(0, cols.lowerBound - m), c1 = min(grid.cols - 1, cols.upperBound + m)
+        let r0 = max(0, rows.lowerBound - m), r1 = min(grid.rows - 1, rows.upperBound + m)
         return CGRect(x: CGFloat(c0) * cw, y: CGFloat(r0) * ch,
                       width: CGFloat(c1 - c0 + 1) * cw, height: CGFloat(r1 - r0 + 1) * ch)
     }
@@ -54,7 +66,7 @@ struct PosterZoomScreen: View {
 /// Zeichnet gelegte Teile, Raster und Markierung in voller Auflösung ins Motiv.
 enum PosterRenderer {
     static func render(_ image: UIImage, grid: PuzzleGrid, placed: Set<Int>, highlight: CellHighlight?,
-                       showGrid: Bool, dim: CGFloat) -> UIImage {
+                       showGrid: Bool, dim: CGFloat, region: [Int: Double] = [:]) -> UIImage {
         let size = CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
@@ -68,6 +80,11 @@ enum PosterRenderer {
             cg.setFillColor(UIColor.black.withAlphaComponent(0.55).cgColor)
             for cell in placed {
                 let (r, c) = grid.cell(at: cell)
+                cg.fill(CGRect(x: CGFloat(c) * cw, y: CGFloat(r) * ch, width: cw, height: ch))
+            }
+            for (cell, w) in region {
+                let (r, c) = grid.cell(at: cell)
+                cg.setFillColor(UIColor.systemOrange.withAlphaComponent(0.2 + 0.5 * w).cgColor)
                 cg.fill(CGRect(x: CGFloat(c) * cw, y: CGFloat(r) * ch, width: cw, height: ch))
             }
             if showGrid {

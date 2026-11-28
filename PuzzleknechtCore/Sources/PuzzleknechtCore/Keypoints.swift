@@ -32,32 +32,146 @@ public final class PosterKeypoints: @unchecked Sendable {
     private let ys: [Float]
     private let matcher: FlannBasedMatcher
     private let lock = NSLock()
+    /// Das Motiv in Graustufen, für den Vergleich in Ausschnitten (8 MB bei 3600 Pixeln Breite)
+    private let gray: Mat
 
     static func makeSIFT() -> SIFT {
         SIFT.create(nfeatures: 0, nOctaveLayers: 3, contrastThreshold: 0.02)
     }
 
+    /// Längste Kachelseite für die Suche nach Bildpunkten. SIFT verdoppelt das Bild intern und legt
+    /// eine Bildpyramide in Gleitkomma an; für ein Motiv mit 3600 Pixeln Breite am Stück wären das um
+    /// 2 GB Speicher, mehr, als iOS einer App zugesteht. In Kacheln mit Überlappung sind es gut 200 MB,
+    /// und 99 % der Bildpunkte sind dieselben wie am Stück (geprüft am Motiv in 2333 Pixeln Breite).
+    static let tileSize = 1200
+    static let tileOverlap = 64
+
     /// - Parameter image: entzerrtes Motiv (Werte 0…255)
     public init?(image: RGBImage) {
-        let points = NSMutableArray()
-        let descriptors = Mat()
-        Self.makeSIFT().detectAndCompute(image: Self.grayMat(image), mask: Mat(),
-                                         keypoints: points, descriptors: descriptors)
+        let gray = Self.grayMat(image)
+        let w = image.width, h = image.height
+        let nx = max(1, Int((Double(w) / Double(Self.tileSize)).rounded(.up)))
+        let ny = max(1, Int((Double(h) / Double(Self.tileSize)).rounded(.up)))
+        let m = Self.tileOverlap
         var xs: [Float] = [], ys: [Float] = []
-        for case let kp as KeyPoint in points {
-            xs.append(kp.pt.x)
-            ys.append(kp.pt.y)
+        var desc: [Float] = []
+        var dim = 0
+        for ty in 0..<ny {
+            for tx in 0..<nx {
+                // Kernbereich der Kachel; Bildpunkte zählen nur dort, die Überlappung gibt Umgebung
+                let x0 = w * tx / nx, x1 = w * (tx + 1) / nx
+                let y0 = h * ty / ny, y1 = h * (ty + 1) / ny
+                let ax = max(0, x0 - m), bx = min(w, x1 + m)
+                let ay = max(0, y0 - m), by = min(h, y1 + m)
+                let tile = gray.submat(rowStart: Int32(ay), rowEnd: Int32(by),
+                                       colStart: Int32(ax), colEnd: Int32(bx)).clone()
+                let points = NSMutableArray()
+                let d = Mat()
+                Self.makeSIFT().detectAndCompute(image: tile, mask: Mat(), keypoints: points, descriptors: d)
+                let rows = Int(d.rows()), cols = Int(d.cols())
+                guard rows > 0, rows == points.count, cols > 0, dim == 0 || cols == dim else { continue }
+                dim = cols
+                var buf = [Float](repeating: 0, count: rows * cols)
+                guard (try? d.get(row: 0, col: 0, data: &buf)) != nil else { continue }
+                for (i, element) in points.enumerated() {
+                    guard let kp = element as? KeyPoint else { continue }
+                    let x = kp.pt.x + Float(ax), y = kp.pt.y + Float(ay)
+                    guard x >= Float(x0), x < Float(x1), y >= Float(y0), y < Float(y1) else { continue }
+                    xs.append(x)
+                    ys.append(y)
+                    desc.append(contentsOf: buf[(i * cols)..<((i + 1) * cols)])
+                }
+            }
         }
-        guard xs.count >= 10, Int(descriptors.rows()) == xs.count else { return nil }
-        let m = FlannBasedMatcher.create()
-        m.add(descriptors: [descriptors])
-        m.train()
+        guard xs.count >= 10, dim > 0 else { return nil }
+        let data = desc.withUnsafeBufferPointer { Data(buffer: $0) }
+        let descriptors = Mat(rows: Int32(xs.count), cols: Int32(dim), type: CvType.CV_32F, data: data)
+        let matcher = FlannBasedMatcher.create()
+        matcher.add(descriptors: [descriptors])
+        matcher.train()
         self.xs = xs
         self.ys = ys
         self.count = xs.count
         self.width = image.width
         self.height = image.height
-        self.matcher = m
+        self.matcher = matcher
+        self.gray = gray
+    }
+
+    /// Mindestzahl stimmiger Bildpunkte, damit der Vergleich in Ausschnitten einen Platz nach vorn holt
+    public static let localMinInliers = 8
+    /// … und so viel mehr als der zweitbeste Ausschnitt
+    public static let localMargin = 3
+
+    /// Vergleich in Ausschnitten für unsichere Teile: Teil und je ein Ausschnitt von 3 × 3 Zellen um
+    /// die gefundenen Lagen werden auf dieselbe Größe gebracht und dreifach vergrößert; dann findet SIFT
+    /// auch in Teilen mit wenig Zeichnung genug Bildpunkte. Im Test bestätigte das Verfahren dunkles Laub
+    /// und Ocker (21 und 16 stimmige Punkte, die anderen Ausschnitte 0 und 4) und holte nie einen
+    /// falschen Platz nach vorn, solange es mindestens 8 Punkte und das Dreifache des zweitbesten
+    /// verlangt. Bei gleichförmigen Teilen (Wasser, Himmel) findet es nichts.
+    /// - Parameters:
+    ///   - centers: Körpermitten im Motiv in Pixeln
+    /// - Returns: stimmige Bildpunkte je Ausschnitt
+    public func localInliers(_ o: PreparedPiece.Orientation, centers: [Point2], cellW: Double, cellH: Double,
+                             upscale: Double = 3) -> [Int] {
+        var result = [Int](repeating: 0, count: centers.count)
+        let bw = Double(max(1, o.body.width)), bh = Double(max(1, o.body.height))
+        let f = upscale * ((cellW / bw) * (cellH / bh)).squareRoot()
+        let pw = max(8, Int((Double(o.image.width) * f).rounded()))
+        let ph = max(8, Int((Double(o.image.height) * f).rounded()))
+        let piece = Mat()
+        Imgproc.resize(src: Self.grayMat(o.image), dst: piece, dsize: Size2i(width: Int32(pw), height: Int32(ph)),
+                       fx: 0, fy: 0, interpolation: 3)
+        let mask = Self.maskMat(o.mask.resizedNearest(width: pw, height: ph).eroded(size: 7))
+        let sift = SIFT.create(nfeatures: 0, nOctaveLayers: 3, contrastThreshold: 0.01)
+        let pp = NSMutableArray(), pd = Mat()
+        sift.detectAndCompute(image: piece, mask: mask, keypoints: pp, descriptors: pd)
+        var px: [Point2] = []
+        for case let kp as KeyPoint in pp { px.append(Point2(x: Double(kp.pt.x), y: Double(kp.pt.y))) }
+        guard px.count >= Self.minInliers, Int(pd.rows()) == px.count else { return result }
+
+        for (n, c) in centers.enumerated() {
+            let x0 = min(max(0, Int(c.x - 1.5 * cellW)), max(0, width - Int(3 * cellW)))
+            let y0 = min(max(0, Int(c.y - 1.5 * cellH)), max(0, height - Int(3 * cellH)))
+            let x1 = min(width, x0 + Int(3 * cellW)), y1 = min(height, y0 + Int(3 * cellH))
+            guard x1 - x0 >= 8, y1 - y0 >= 8 else { continue }
+            let window = Mat()
+            Imgproc.resize(src: gray.submat(rowStart: Int32(y0), rowEnd: Int32(y1),
+                                            colStart: Int32(x0), colEnd: Int32(x1)).clone(),
+                           dst: window, dsize: Size2i(width: 0, height: 0), fx: upscale, fy: upscale,
+                           interpolation: 2)
+            let wp = NSMutableArray(), wd = Mat()
+            sift.detectAndCompute(image: window, mask: Mat(), keypoints: wp, descriptors: wd)
+            var wx: [Point2] = []
+            for case let kp as KeyPoint in wp { wx.append(Point2(x: Double(kp.pt.x), y: Double(kp.pt.y))) }
+            guard wx.count >= Self.minInliers, Int(wd.rows()) == wx.count else { continue }
+            let m = FlannBasedMatcher.create()
+            m.add(descriptors: [wd])
+            m.train()
+            let matches = NSMutableArray()
+            m.knnMatch(queryDescriptors: pd, matches: matches, k: 2)
+            var src: [Point2] = [], dst: [Point2] = []
+            for case let pair as NSArray in matches {
+                guard pair.count == 2, let a = pair[0] as? DMatch, let b = pair[1] as? DMatch,
+                      a.distance < 0.85 * b.distance else { continue }
+                let q = Int(a.queryIdx), t = Int(a.trainIdx)
+                guard q >= 0, q < px.count, t >= 0, t < wx.count else { continue }
+                src.append(px[q])
+                dst.append(wx[t])
+            }
+            guard src.count >= Self.minInliers,
+                  let fit = Similarity.ransac(src: src, dst: dst, threshold: 8, scales: 0.75...1.33) else { continue }
+            result[n] = fit.inliers
+        }
+        return result
+    }
+
+    /// Wählt aus den Ergebnissen von `localInliers` den Ausschnitt, der klar vorn liegt.
+    public static func localWinner(_ inliers: [Int]) -> Int? {
+        guard let best = inliers.indices.max(by: { inliers[$0] < inliers[$1] }) else { return nil }
+        let second = inliers.enumerated().filter { $0.offset != best }.map(\.element).max() ?? 0
+        guard inliers[best] >= localMinInliers, inliers[best] >= localMargin * max(2, second) else { return nil }
+        return best
     }
 
     /// Sucht die Lage des Teils (ausgerichtete Lage 0) im Motiv.

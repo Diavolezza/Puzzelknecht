@@ -121,12 +121,18 @@ for f in files {
         if h1 { top1 += 1 }
         if h3 { top3 += 1 }
         mark = h1 ? "  ✓" : (h3 ? "  (Top 3)" : "  ✗")
+        if !result.isConfident {
+            let inRegion = result.region[poster.grid.index(row: tr, col: tc)] != nil
+            mark += "  [Bereich \(result.region.count) Zellen, richtige Zelle \(inRegion ? "darin" : "nicht darin")]"
+        }
         if let c = result.candidates.first {
             mark += String(format: "  [Lage R%.2f S%.2f]", c.foundRow + 1, c.foundCol + 1)
             labelled.append((name, piece, tr, tc, c.foundRow, c.foundCol, result.positionConfidence))
         }
     }
-    print(name.padding(toLength: 16, withPad: " ", startingAt: 0) + txt + mark + String(format: "   [%.1f s]", dt))
+    let rounds = (result.thoroughDone ? " +gründlich" : "") + (result.localDone ? " +Ausschnitte" : "")
+    print(name.padding(toLength: 16, withPad: " ", startingAt: 0) + txt + mark + rounds
+          + String(format: "   [%.1f s]", dt))
 }
 if n > 0 {
     print(String(format: "\n%ld Teile mit Wahrheit: Platz 1 richtig %ld/%ld (%.0f %%), unter den ersten 3: %ld/%ld (%.0f %%)",

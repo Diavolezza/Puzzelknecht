@@ -55,6 +55,8 @@ struct PosterGridView: View {
     var placed: Set<Int> = []
     var highlight: CellHighlight?
     var showGrid = true
+    /// Plausibler Bereich (Zelle → Gewicht 0…1), orange eingefärbt
+    var region: [Int: Double] = [:]
 
     var body: some View {
         Image(uiImage: image)
@@ -67,6 +69,11 @@ struct PosterGridView: View {
                         let (r, c) = grid.cell(at: cell)
                         ctx.fill(Path(CGRect(x: CGFloat(c) * cw, y: CGFloat(r) * ch, width: cw, height: ch)),
                                  with: .color(.black.opacity(0.55)))
+                    }
+                    for (cell, w) in region {
+                        let (r, c) = grid.cell(at: cell)
+                        ctx.fill(Path(CGRect(x: CGFloat(c) * cw, y: CGFloat(r) * ch, width: cw, height: ch)),
+                                 with: .color(.orange.opacity(0.2 + 0.5 * w)))
                     }
                     if showGrid && cw >= 4 {
                         var lines = Path()

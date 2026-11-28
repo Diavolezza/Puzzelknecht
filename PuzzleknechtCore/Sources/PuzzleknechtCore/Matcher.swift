@@ -28,6 +28,14 @@ public struct MatchResult {
     public var positionConfidence = 0.0
     /// Die gründlichere Runde lief (Platz 1 war zunächst unsicher)
     public var thoroughDone = false
+    /// Der Vergleich in Ausschnitten lief (Platz 1 war auch danach unsicher)
+    public var localDone = false
+    /// Plausibler Bereich: Zellen (PuzzleGrid.index) mit Gewicht 0…1 gegenüber der besten Zelle.
+    /// Für gleichförmige Teile (Wasser, Himmel) aussagekräftiger als drei einzelne Vorschläge.
+    public var region: [Int: Double] = [:]
+    /// Zellen im Bereich: mindestens dieser Anteil der Wahrscheinlichkeit der besten Zelle, höchstens so viele
+    public static let regionMinWeight = 0.05
+    public static let regionMaxCells = 80
     /// Ab dieser Wahrscheinlichkeit gilt Platz 1 als sicher (im Test: Treffer ≥ 52 %, Fehlschläge ≤ 28 %).
     public static let confidenceThreshold = 0.5
     public var isConfident: Bool { (candidates.first?.probability ?? 0) >= MatchResult.confidenceThreshold }
@@ -216,7 +224,7 @@ struct Template {
 public enum Matcher {
     /// Schritte der Suche, für die Fortschrittsanzeige.
     public enum Step: Sendable {
-        case search, edges, keypoints, thorough
+        case search, edges, keypoints, thorough, local
     }
 
     /// Unter dieser Wahrscheinlichkeit für Platz 1 folgt eine gründlichere Runde.
@@ -253,15 +261,40 @@ public enum Matcher {
                           excluded: excluded, calibration: calibration)
             result.thoroughDone = true
         }
+        if thorough, (result.candidates.first?.probability ?? 0) < thoroughBelow, let kp = poster.keypoints {
+            progress?(.local)
+            // Die 10 besten Zellen der freien Suche im Ausschnitt mit markanten Bildpunkten vergleichen
+            let (order, perCell) = bestPerCell(piece, hits: hits, in: poster, excluded: excluded,
+                                               calibration: calibration)
+            let cells = Array(order.prefix(localCells))
+            let centers = cells.map { i -> Point2 in
+                let h = perCell[i]!
+                return Point2(x: (h.col + 0.5) * poster.cellW, y: (h.row + 0.5) * poster.cellH)
+            }
+            let inliers = kp.localInliers(piece.orientations[0], centers: centers,
+                                          cellW: poster.cellW, cellH: poster.cellH)
+            if let w = PosterKeypoints.localWinner(inliers) {
+                let h = perCell[cells[w]]!
+                let (r, c) = poster.grid.cell(at: cells[w])
+                let local = PosterKeypoints.Hit(row: r, col: c, orientation: h.orientation, inliers: inliers[w],
+                                                scaleRatio: 1, foundRow: h.row, foundCol: h.col)
+                let thoroughDone = result.thoroughDone
+                result = rank(piece, hits: hits, keypointHit: local, in: poster,
+                              excluded: excluded, calibration: calibration)
+                result.thoroughDone = thoroughDone
+            }
+            result.localDone = true
+        }
         return result
     }
 
-    /// Ordnet die gefundenen Lagen den Zellen zu und bildet die Vorschläge.
-    /// Randregel: Passt die gerade Kante des Teils (in der gefundenen Lage) nicht zur Zelle
-    /// (Randteil mitten im Bild oder Innenteil am Rand), gibt es einen Abzug. Kein Ausschluss,
-    /// weil die gerade Kante bei echten Teilen nicht immer sicher erkannt wird.
-    static func rank(_ piece: PreparedPiece, hits: [FreeSearchIndex.Hit], keypointHit: PosterKeypoints.Hit?,
-                     in poster: PreparedPoster, excluded: Set<Int>, calibration: GridCalibration) -> MatchResult {
+    /// So viele Zellen prüft der Vergleich in Ausschnitten.
+    static let localCells = 10
+
+    /// Beste Lage je Zelle (mit Randabzug), Zellen nach Wert geordnet.
+    static func bestPerCell(_ piece: PreparedPiece, hits: [FreeSearchIndex.Hit], in poster: PreparedPoster,
+                            excluded: Set<Int>, calibration: GridCalibration)
+        -> (order: [Int], perCell: [Int: FreeSearchIndex.Hit]) {
         let grid = poster.grid, st = poster.settings
         var scored: [(hit: FreeSearchIndex.Hit, cell: Int, score: Float)] = []
         for h in hits {
@@ -281,6 +314,18 @@ public enum Matcher {
                                                   orientation: e.hit.orientation)
             order.append(e.cell)
         }
+        return (order, perCell)
+    }
+
+    /// Ordnet die gefundenen Lagen den Zellen zu und bildet die Vorschläge.
+    /// Randregel: Passt die gerade Kante des Teils (in der gefundenen Lage) nicht zur Zelle
+    /// (Randteil mitten im Bild oder Innenteil am Rand), gibt es einen Abzug. Kein Ausschluss,
+    /// weil die gerade Kante bei echten Teilen nicht immer sicher erkannt wird.
+    static func rank(_ piece: PreparedPiece, hits: [FreeSearchIndex.Hit], keypointHit: PosterKeypoints.Hit?,
+                     in poster: PreparedPoster, excluded: Set<Int>, calibration: GridCalibration) -> MatchResult {
+        let grid = poster.grid, st = poster.settings
+        let (order, perCell) = bestPerCell(piece, hits: hits, in: poster, excluded: excluded,
+                                           calibration: calibration)
 
         // Markante Bildpunkte. Gegenprobe: die Zelle oder ein Nachbar muss unter den 10 besten
         // Zellen der freien Suche liegen (sich wiederholende Muster wie dunkles Laub täuschen SIFT).
@@ -304,6 +349,12 @@ public enum Matcher {
         for i in order {
             let p = exp(Double(perCell[i]!.score - maxS) / st.temperature)
             probs[i] = p; sum += p
+        }
+        let maxP = probs.values.max() ?? 1
+        var region: [Int: Double] = [:]
+        for i in order.prefix(MatchResult.regionMaxCells) {
+            let w = (probs[i] ?? 0) / maxP
+            if w >= MatchResult.regionMinWeight { region[i] = w }
         }
         var picks: [Candidate] = []
         for i in order {
@@ -362,9 +413,13 @@ public enum Matcher {
                                         foundRow: c.foundRow, foundCol: c.foundCol))
                 if merged.count == 3 { break }
             }
-            return withNeighbour(merged)
+            var r = withNeighbour(merged)
+            r.region = region
+            return r
         }
-        return withNeighbour(picks)
+        var r = withNeighbour(picks)
+        r.region = region
+        return r
     }
 
     /// Zur Fehlersuche: Rang der Zelle im groben Vergleich und Werte im feinen Vergleich.

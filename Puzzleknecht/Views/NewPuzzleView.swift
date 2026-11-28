@@ -9,12 +9,13 @@ struct NewPuzzleView: View {
 
     @State private var name = ""
     @State private var pieceCount = 1000
-    @State private var rows = 27
-    @State private var cols = 38
+    // Werden nach dem Foto aus Teilezahl und Seitenverhältnis vorgeschlagen
+    @State private var rows = 25
+    @State private var cols = 40
     @State private var photo: Data?
     @State private var poster: RectifiedPoster?
     @State private var automatic = true
-    /// Vierteldrehungen im Uhrzeigersinn, damit das Motiv so liegt wie das Puzzle
+    /// Vierteldrehungen im Uhrzeigersinn gegenüber dem Foto, damit das Motiv so liegt wie das Puzzle
     @State private var turns = 0
     @State private var busy = false
     @State private var errorText: String?
@@ -32,11 +33,16 @@ struct NewPuzzleView: View {
                     if let poster {
                         PosterGridView(image: UIImage(cgImage: poster.image), grid: grid)
                             .listRowInsets(EdgeInsets())
+                        Picker("Format", selection: landscape) {
+                            Text("Querformat").tag(true)
+                            Text("Hochformat").tag(false)
+                        }
+                        .pickerStyle(.segmented)
+                        .disabled(busy)
                         Button {
-                            turns = (turns + 1) % 4
-                            rectify()
+                            rotate(by: 2)
                         } label: {
-                            Label("Drehen", systemImage: "rotate.right")
+                            Label("Auf den Kopf drehen", systemImage: "arrow.up.arrow.down")
                         }
                         .disabled(busy)
                         Toggle("Rand automatisch erkennen", isOn: $automatic)
@@ -59,7 +65,7 @@ struct NewPuzzleView: View {
                     Text("Motiv")
                 } footer: {
                     if poster != nil {
-                        Text("Das Motiv so drehen, wie dein Puzzle liegt. Ist Tisch mit im Bild, neu fotografieren, mit etwas Abstand zum Rand.")
+                        Text("Format so wählen, wie dein Puzzle liegt. Ist Tisch mit im Bild, neu fotografieren, mit etwas Abstand zum Rand.")
                     }
                 }
 
@@ -75,7 +81,12 @@ struct NewPuzzleView: View {
                 }
 
                 Section {
-                    GridChooser(options: gridOptions, pieceCount: pieceCount, rows: $rows, cols: $cols)
+                    if poster != nil {
+                        GridChooser(options: gridOptions, pieceCount: pieceCount, rows: $rows, cols: $cols)
+                    } else {
+                        Text("Nach dem Foto schlägt die App Spalten und Reihen vor, passend zu Teilezahl und Format.")
+                            .foregroundStyle(.secondary)
+                    }
                 } header: {
                     Text("Raster")
                 } footer: {
@@ -94,6 +105,33 @@ struct NewPuzzleView: View {
             }
             .onChange(of: pieceCount) { _, _ in guessGrid() }
             .onChange(of: automatic) { _, _ in rectify() }
+        }
+    }
+
+    /// Querformat oder Hochformat; ein Wechsel dreht das Motiv um 90°.
+    private var landscape: Binding<Bool> {
+        Binding(get: { (poster?.aspect ?? 1) >= 1 },
+                set: { wanted in
+                    guard let poster, (poster.aspect >= 1) != wanted else { return }
+                    rotate(by: 1)
+                })
+    }
+
+    /// Das schon entzerrte Motiv drehen (ohne erneutes Entzerren).
+    private func rotate(by quarters: Int) {
+        guard let current = poster else { return }
+        busy = true
+        Task {
+            do {
+                var p = current
+                for _ in 0..<quarters { p = try await MatchingEngine.shared.rotate(p) }
+                turns = (turns + quarters) % 4
+                poster = p
+                guessGrid()
+            } catch {
+                errorText = error.localizedDescription
+            }
+            busy = false
         }
     }
 

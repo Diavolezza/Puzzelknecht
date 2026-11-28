@@ -38,10 +38,12 @@ struct RectifiedPoster: @unchecked Sendable {
 enum EngineError: LocalizedError {
     case unreadable
     case noPiece
+    case posterTooSmall
 
     var errorDescription: String? {
         switch self {
         case .unreadable: return String(localized: "Das Foto konnte nicht gelesen werden.")
+        case .posterTooSmall: return String(localized: "Das Foto des Motivs ist zu klein. Bitte das Motiv mit der Kamera fotografieren oder ein Foto in voller Größe wählen.")
         case .noPiece: return String(localized: "Auf dem Foto wurde kein Puzzleteil erkannt. Am besten das Teil einzeln auf einen einfarbigen Untergrund legen und von oben fotografieren.")
         }
     }
@@ -55,6 +57,8 @@ actor MatchingEngine {
     /// (höher aufgelöst findet SIFT mehr Teile: im Test 17 statt 15 von 26 bei 3200 statt 2333 Pixeln Breite)
     static let posterPixels = 3600
     static let piecePixels = 2400
+    /// Kürzeste Seite, die ein Motivfoto mindestens haben muss
+    static let minPosterSide = 600
 
     private var cached: (id: UUID, grid: PuzzleGrid, bytes: Int, poster: PreparedPoster)?
 
@@ -69,6 +73,8 @@ actor MatchingEngine {
     /// Bereitet das Motiv vor (dauert ein bis zwei Sekunden); danach aus dem Zwischenspeicher.
     private func preparedPoster(id: UUID, posterData: Data, grid: PuzzleGrid) throws -> PreparedPoster {
         if let c = cached, c.id == id, c.grid == grid, c.bytes == posterData.count { return c.poster }
+        // Das alte Motiv zuerst freigeben, sonst liegen beim Wechsel zwei vorbereitete Motive im Speicher
+        cached = nil
         guard let cg = Imaging.loadCGImage(data: posterData, maxPixelSize: Self.posterPixels) else {
             throw EngineError.unreadable
         }
@@ -79,7 +85,7 @@ actor MatchingEngine {
 
     /// Was die Suche gerade tut, für die Anzeige.
     enum Progress: Sendable {
-        case poster, segment, search, edges, keypoints, thorough
+        case poster, segment, search, edges, keypoints, thorough, local
 
         var text: LocalizedStringResource {
             switch self {
@@ -89,6 +95,7 @@ actor MatchingEngine {
             case .edges: "Gerade Kante: am Rand suchen"
             case .keypoints: "Markante Bildpunkte vergleichen"
             case .thorough: "Noch unsicher: gründlicher suchen"
+            case .local: "Noch unsicher: Ausschnitte im Detail vergleichen"
             }
         }
     }
@@ -115,6 +122,7 @@ actor MatchingEngine {
             case .edges: progress(.edges)
             case .keypoints: progress(.keypoints)
             case .thorough: progress(.thorough)
+            case .local: progress(.local)
             }
         }
         let images = piece.orientations.compactMap { Imaging.cgImage(from: $0.image, mask: $0.mask) }
@@ -127,6 +135,8 @@ actor MatchingEngine {
         guard let cg = Imaging.loadCGImage(data: photo, maxPixelSize: Self.posterPixels) else {
             throw EngineError.unreadable
         }
+        // Unter etwa 1000 Pixeln Breite sind die Teile im Motiv nur noch 25 Pixel groß
+        guard min(cg.width, cg.height) >= Self.minPosterSide else { throw EngineError.posterTooSmall }
         var image = cg
         var found = false
         if automatic {
