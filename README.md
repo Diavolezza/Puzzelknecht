@@ -67,6 +67,7 @@ The app: open `Puzzleknecht.xcodeproj` in Xcode 16 or later, choose an iPhone, r
 | `--no-rectify` | the picture is already straightened |
 | `--thorough` | close-up comparison for uncertain pieces, as in the app |
 | `--exhaustive` | additional full-resolution search for uncertain pieces (slow, for experiments) |
+| `--exclude-truth` | treats the true cell as already placed (checks that a wrongly marked spot is still suggested) |
 | `--save-pieces DIR` | saves each cut-out piece as PNG |
 | `--no-calibration` | skips the second pass that learns the offset from the other pieces |
 

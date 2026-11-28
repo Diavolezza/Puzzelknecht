@@ -69,6 +69,7 @@ Optionen von `pk-eval`:
 | `--no-rectify` | das Motiv ist schon entzerrt |
 | `--thorough` | Vergleich in Ausschnitten für unsichere Teile, wie in der App |
 | `--exhaustive` | zusätzlich die Suche in voller Auflösung für unsichere Teile (langsam, für Versuche) |
+| `--exclude-truth` | die richtige Zelle gilt als schon gelegt (prüft, ob ein falsch eingetragenes Feld trotzdem vorgeschlagen wird) |
 | `--save-pieces ORDNER` | legt jedes freigestellte Teil als PNG ab |
 | `--no-calibration` | ohne den zweiten Durchgang, der den Versatz aus den anderen Teilen bestimmt |
 
