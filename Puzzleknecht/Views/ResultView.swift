@@ -21,6 +21,8 @@ struct ResultView: View {
     /// Unsicheres Ergebnis mit mehreren plausiblen Zellen: Bereich einfärben statt ein Neuntel zeigen
     private var showRegion: Bool { !match.result.isConfident && match.result.region.count >= 2 }
     private var region: [Int: Double] { showRegion ? match.result.region : [:] }
+    /// Ab so vielen Zellen ist der Bereich kein Bereich mehr, sondern über das Motiv verstreut
+    static let scatteredRegion = 30
 
     var body: some View {
         NavigationStack {
@@ -160,6 +162,12 @@ struct ResultView: View {
                   systemImage: "info.circle")
                 .font(.footnote)
                 .foregroundStyle(Theme.secondary)
+        } else if showRegion && match.result.region.count > Self.scatteredRegion {
+            // Kaum Zeichnung: die Stellen verteilen sich übers ganze Motiv
+            Label("Das Teil hat kaum Zeichnung, deshalb kommen viele Stellen infrage; markiert sind alle. Solche Teile am besten später legen, wenn weniger Stellen frei sind.",
+                  systemImage: "questionmark.circle")
+                .font(.footnote)
+                .foregroundStyle(Theme.ink)
         } else if showRegion {
             Label("Unsicher. Das Teil liegt wahrscheinlich im orange markierten Bereich, je kräftiger, desto eher. Die Vorschläge sind die besten Stellen darin.",
                   systemImage: "questionmark.circle")

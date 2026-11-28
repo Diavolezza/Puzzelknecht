@@ -1936,6 +1936,22 @@
           }
         }
       }
+    },
+    "Das Teil hat kaum Zeichnung, deshalb kommen viele Stellen infrage; markiert sind alle. Solche Teile am besten später legen, wenn weniger Stellen frei sind." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Teil hat kaum Zeichnung, deshalb kommen viele Stellen infrage; markiert sind alle. Solche Teile am besten später legen, wenn weniger Stellen frei sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The piece has hardly any detail, so many spots are possible; all of them are marked. Such pieces are best placed later, when fewer spots are free."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
