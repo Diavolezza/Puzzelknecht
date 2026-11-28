@@ -221,17 +221,28 @@ public enum Matcher {
                               calibration: GridCalibration = GridCalibration()) -> MatchResult {
         let grid = poster.grid, st = poster.settings
 
-        // Freie Suche über das ganze Motiv; je Zelle zählt der beste Treffer
+        // Freie Suche über das ganze Motiv; je Zelle zählt der beste Treffer.
+        // Randregel: Passt die gerade Kante des Teils (in der gefundenen Lage) nicht zur Zelle
+        // (Randteil mitten im Bild oder Innenteil am Rand), gibt es einen Abzug. Kein Ausschluss,
+        // weil die gerade Kante bei echten Teilen nicht immer sicher erkannt wird.
         let hits = poster.free.search(piece, cellW: poster.cellW, cellH: poster.cellH)
-        var perCell: [Int: FreeSearchIndex.Hit] = [:]
-        var order: [Int] = []
+        var scored: [(hit: FreeSearchIndex.Hit, cell: Int, score: Float)] = []
         for h in hits {
             let (r, c) = calibration.cell(row: h.row, col: h.col)
             guard r >= 0, r < grid.rows, c >= 0, c < grid.cols else { continue }
             let i = grid.index(row: r, col: c)
-            guard !excluded.contains(i), perCell[i] == nil else { continue }
-            perCell[i] = h
-            order.append(i)
+            guard !excluded.contains(i) else { continue }
+            let flats = piece.orientations[h.orientation].flats
+            let s = poster.edgeOK(flats, row: r, col: c) ? h.score : h.score - st.edgePenalty
+            scored.append((h, i, s))
+        }
+        scored.sort { $0.score > $1.score }
+        var perCell: [Int: FreeSearchIndex.Hit] = [:]
+        var order: [Int] = []
+        for e in scored where perCell[e.cell] == nil {
+            perCell[e.cell] = FreeSearchIndex.Hit(score: e.score, row: e.hit.row, col: e.hit.col,
+                                                  orientation: e.hit.orientation)
+            order.append(e.cell)
         }
 
         // Markante Bildpunkte. Gegenprobe: die Zelle oder ein Nachbar muss unter den 10 besten
