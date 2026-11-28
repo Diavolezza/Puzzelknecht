@@ -211,7 +211,7 @@ def magnifier(img, center=None, zoom=1.45):
     # Griff mit Schatten
     a = math.radians(45)
     hx0, hy0 = cx + (r + ring * 0.6) * math.cos(a), cy + (r + ring * 0.6) * math.sin(a)
-    hx1, hy1 = cx + (r + 0.40 * U) * math.cos(a), cy + (r + 0.40 * U) * math.sin(a)
+    hx1, hy1 = cx + (r + 0.30 * U) * math.cos(a), cy + (r + 0.30 * U) * math.sin(a)
     gm = Image.new('L', (N, N), 0)
     gd = ImageDraw.Draw(gm)
     gd.line((hx0, hy0, hx1, hy1), fill=255, width=int(0.062 * U))
