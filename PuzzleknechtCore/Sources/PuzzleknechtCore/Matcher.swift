@@ -276,7 +276,7 @@ public enum Matcher {
             }
             let inliers = kp.localInliers(piece.orientations[0], centers: centers,
                                           cellW: poster.cellW, cellH: poster.cellH)
-            if let w = PosterKeypoints.localWinner(inliers) {
+            if let w = PosterKeypoints.localWinner(inliers, cells: cells.map { poster.grid.cell(at: $0) }) {
                 let h = perCell[cells[w]]!
                 let (r, c) = poster.grid.cell(at: cells[w])
                 let local = PosterKeypoints.Hit(row: r, col: c, orientation: h.orientation, inliers: inliers[w],
