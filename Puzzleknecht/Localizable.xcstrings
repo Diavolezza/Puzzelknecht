@@ -112,6 +112,16 @@
         }
       }
     },
+    "Das Foto des Motivs entscheidet mehr als alles andere darüber, wie gut die App die Teile findet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The photo of the picture matters more than anything else for how well the app finds the pieces."
+          }
+        }
+      }
+    },
     "Das Foto konnte nicht gelesen werden.": {
       "localizations": {
         "en": {
@@ -312,26 +322,6 @@
         }
       }
     },
-    "Gleichmäßiges Licht, kein Blitz, kein eigener Schatten": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Even light, no flash, no shadow of yourself"
-          }
-        }
-      }
-    },
-    "Gleichmäßiges Licht, keine harten Schatten": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Even light, no hard shadows"
-          }
-        }
-      }
-    },
     "Gut – auslösen": {
       "localizations": {
         "en": {
@@ -348,6 +338,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Good photos"
+          }
+        }
+      }
+    },
+    "Hell und gleichmäßig ausgeleuchtet, kein Blitz, kein eigener Schatten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bright and evenly lit, no flash, no shadow of yourself"
+          }
+        }
+      }
+    },
+    "Hell und gleichmäßiges Licht, keine harten Schatten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bright, even light, no hard shadows"
           }
         }
       }
@@ -467,7 +477,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Photograph picture"
+            "value": "Photographing the picture"
           }
         }
       }

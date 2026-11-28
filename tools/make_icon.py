@@ -6,6 +6,7 @@ schmaler Hals, runder Kopf, kleine Einbuchtung vor dem Hals. Oben und rechts Nas
 Die Lupe vergrößert das Bild darunter wirklich.
 """
 import math
+import os
 import sys
 
 import cv2
@@ -18,6 +19,7 @@ N = int(1.5 * U)       # Arbeitsfläche, größer als das Symbol; am Ende wird g
 OFF = 0.25 * U
 MARGIN = 0.07          # Abstand von Teil und Lupe zum Rand, als Anteil der Kantenlänge
 FG = []                # Masken von Teil und Lupe, für den Zuschnitt
+VARIANT = os.environ.get('ICON_VARIANT', 'a')   # a: einzelnes Teil, b: Puzzle mit Lücke
 
 
 def bezier(p0, p1, p2, p3, steps=60):
@@ -54,6 +56,15 @@ def edge(a, b, sign):
 PIECE = (OFF + 0.43 * U, OFF + 0.58 * U, 0.47 * U, -10)
 
 
+def lens_center():
+    """Über der rechten Nase: In der Lupe sind Nase, Hals und Kante zu sehen. Die obere Nase allein
+    im Kreis sah aus wie ein Personen-Symbol; liegend wirkt die Nase nicht wie ein Kopf."""
+    cx, cy, s, ang = PIECE
+    a = math.radians(ang)
+    x, y = 0.60 * s, 0.0           # rechte Nase mit Hals und Kante; liegend wirkt sie nicht wie ein Kopf
+    return cx + x * math.cos(a) - y * math.sin(a), cy + x * math.sin(a) + y * math.cos(a)
+
+
 def knob_center():
     cx, cy, s, ang = PIECE
     # Kopfmitte der oberen Nase: halbe Kante plus Kopfhöhe (0,20 der Kante) über der Mitte
@@ -72,6 +83,67 @@ def piece_polygon(cx, cy, s, angle_deg):
     rot = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
     pts = (pts - (cx, cy)) @ rot.T + (cx, cy)
     return [tuple(p) for p in pts]
+
+
+def piece_points(x0, y0, s, signs):
+    """Teil mit linker oberer Ecke (x0, y0); signs = (oben, rechts, unten, links), +1 Nase, -1 Loch, 0 gerade."""
+    tl, tr, br, bl = (x0, y0), (x0 + s, y0), (x0 + s, y0 + s), (x0, y0 + s)
+    return np.array(edge(tl, tr, signs[0]) + edge(tr, br, signs[1]) + edge(br, bl, signs[2]) + edge(bl, tl, signs[3]))
+
+
+# Puzzleausschnitt für Variante b: 3 × 3 Teile, das mittlere fehlt
+BOARD = (OFF + 0.50 * U, OFF + 0.50 * U, 0.22 * U, -8)   # Mitte, Teilgröße, Drehung
+H_TABS = [[+1, -1, +1], [-1, +1, -1]]   # Kante zwischen Reihe r und r+1: +1 Nase gehört oben
+V_TABS = [[-1, +1], [+1, -1], [-1, +1]]  # Kante zwischen Spalte c und c+1: +1 Nase gehört links
+
+
+def board_polys():
+    bx, by, s, ang = BOARD
+    a = math.radians(ang)
+    rot = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
+    polys = {}
+    for r in range(3):
+        for c in range(3):
+            top = 0 if r == 0 else -H_TABS[r - 1][c]
+            bottom = 0 if r == 2 else H_TABS[r][c]
+            left = 0 if c == 0 else -V_TABS[r][c - 1]
+            right = 0 if c == 2 else V_TABS[r][c]
+            pts = piece_points(bx + (c - 1.5) * s, by + (r - 1.5) * s, s, (top, right, bottom, left))
+            pts = (pts - (bx, by)) @ rot.T + (bx, by)
+            polys[(r, c)] = [tuple(p) for p in pts]
+    return polys
+
+
+def board_scene():
+    bg = gradient(N, (68, 70, 74), (30, 31, 34), radial=(0.38, 0.32, 0.75, (96, 98, 104), 0.5))
+    polys = board_polys()
+    allm = Image.new('L', (N, N), 0)
+    for (r, c), poly in polys.items():
+        if (r, c) != (1, 1):
+            ImageDraw.Draw(allm).polygon(poly, fill=255)
+    FG.append(mask_from(sum((polys[k] for k in polys), [])) if False else allm)
+    bg = shadow(bg, allm, (int(0.010 * U), int(0.018 * U)), 0.018 * U, 0.5)
+    face = gradient(N, (255, 160, 60), (236, 112, 24), radial=(0.30, 0.25, 0.55, (255, 196, 120), 0.6))
+    out = Image.composite(face, bg, allm)
+    # Fugen zwischen den Teilen
+    seams = Image.new('L', (N, N), 0)
+    for (r, c), poly in polys.items():
+        if (r, c) != (1, 1):
+            ImageDraw.Draw(seams).line(poly + [poly[0]], fill=255, width=int(0.006 * U))
+    out = Image.composite(Image.new('RGB', (N, N), (150, 66, 8)), out, blur(seams, SS))
+    # Lücke: dunkel, mit warmem Leuchten am Rand
+    hole = mask_from(polys[(1, 1)])
+    out = Image.composite(gradient(N, (46, 47, 51), (36, 37, 40)), out, hole)
+    glow = Image.new('L', (N, N), 0)
+    ImageDraw.Draw(glow).line(polys[(1, 1)] + [polys[(1, 1)][0]], fill=255, width=int(0.012 * U))
+    glow = ImageChops.multiply(blur(glow, 0.010 * U), hole)
+    out = Image.composite(Image.new('RGB', (N, N), (255, 214, 120)), out, glow)
+    return out
+
+
+def board_hole_center():
+    bx, by, s, ang = BOARD
+    return bx, by
 
 
 def gradient(size, top, bottom, radial=None):
@@ -126,11 +198,10 @@ def scene():
     return out
 
 
-def magnifier(img):
-    cx, cy = knob_center()
+def magnifier(img, center=None, zoom=1.45):
+    cx, cy = center if center else lens_center()
     r = 0.18 * U
     ring = 0.034 * U
-    zoom = 1.7
     # Linse: vergrößerter Ausschnitt
     box = (int(cx - r / zoom), int(cy - r / zoom), int(cx + r / zoom), int(cy + r / zoom))
     lens = img.crop(box).resize((int(2 * r), int(2 * r)), Image.LANCZOS)
@@ -151,7 +222,7 @@ def magnifier(img):
     FG.append(allm)
     img = shadow(img, allm, (int(0.014 * U), int(0.024 * U)), 0.022 * U, 0.6)
     # Griff: dunkel, mit Lichtkante
-    handle = gradient(N, (70, 62, 58), (30, 26, 24))
+    handle = gradient(N, (232, 214, 186), (176, 150, 112))   # helles Holz, hebt sich vom Grau ab
     img = Image.composite(handle, img, gm)
     hl = Image.new('L', (N, N), 0)
     off = 0.014 * U
@@ -192,7 +263,10 @@ def magnifier(img):
 
 if __name__ == '__main__':
     target = sys.argv[1] if len(sys.argv) > 1 else 'Puzzleknecht/Assets.xcassets/AppIcon.appiconset/AppIcon.png'
-    big = magnifier(scene())
+    if VARIANT == 'b':
+        big = magnifier(board_scene(), center=board_hole_center(), zoom=1.35)
+    else:
+        big = magnifier(scene())
     # gleichmäßiger Rand: Quadrat um Teil und Lupe, auf allen Seiten MARGIN Abstand
     fg = FG[0]
     for m in FG[1:]:

@@ -271,7 +271,7 @@ struct CameraScreen: View {
                         // (King Arthur: 7 statt 11 von 14 Teilen mit einem welligen, schräg aufgenommenen Poster).
                         VStack(alignment: .leading, spacing: 4) {
                             Label("Poster glatt hinlegen, Ecken beschweren", systemImage: "rectangle.portrait")
-                            Label("Gleichmäßiges Licht, kein Blitz, kein eigener Schatten", systemImage: "sun.max")
+                            Label("Hell und gleichmäßig ausgeleuchtet, kein Blitz, kein eigener Schatten", systemImage: "sun.max")
                             Label("iPhone waagerecht über die Mitte halten", systemImage: "level")
                         }
                         .font(.footnote)
