@@ -47,20 +47,6 @@ struct ResultView: View {
                         .accessibilityAddTraits(.isButton)
                         .accessibilityHint(Text("Zum Vergrößern antippen"))
                         status
-                        if revealed {
-                            VStack(spacing: 0) {
-                                Rule()
-                                HStack {
-                                    Text("Drehen").pkLabel()
-                                    Spacer()
-                                    turnHint(match.turn(for: c))
-                                        .font(.subheadline.weight(.semibold))
-                                        .foregroundStyle(Theme.ink)
-                                }
-                                .padding(.vertical, 12)
-                                Rule()
-                            }
-                        }
                     }
                     .padding()
                 } else {
@@ -105,6 +91,7 @@ struct ResultView: View {
     /// Kopf: Reihe und Spalte als große Zahlen (oder der Bereich), daneben das Teil und die Wahrscheinlichkeit
     @ViewBuilder
     private func header(_ c: Candidate) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
         HStack(alignment: .center, spacing: 12) {
             // Das Teil und daneben die Stelle im Motiv, gleich groß zum Vergleichen
             if match.orientationImages.indices.contains(c.orientation) {
@@ -142,16 +129,38 @@ struct ResultView: View {
                         .multilineTextAlignment(.trailing)
                         .foregroundStyle(Theme.ink)
                 }
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text("Wahrscheinlichkeit").pkLabel()
-                    Text(c.probability, format: .percent.precision(.fractionLength(0)))
-                        .font(.subheadline.weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(Theme.ink)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text("Wahrscheinlichkeit \(Int((c.probability * 100).rounded())) Prozent"))
             }
+        }
+        .padding(.bottom, 12)
+        // Drehen und Wahrscheinlichkeit als Zeilen direkt darunter, damit sie ohne Scrollen zu sehen sind
+        if revealed {
+            infoRow("Drehen") {
+                turnHint(match.turn(for: c))
+            }
+        }
+        infoRow("Wahrscheinlichkeit") {
+            Text(c.probability, format: .percent.precision(.fractionLength(0)))
+                .monospacedDigit()
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Wahrscheinlichkeit \(Int((c.probability * 100).rounded())) Prozent"))
+        }
+    }
+
+    /// Zeile mit Kleinüberschrift links und Wert rechts, darüber eine feine Linie
+    private func infoRow<Content: View>(_ label: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
+        VStack(spacing: 0) {
+            Rule()
+            HStack(alignment: .firstTextBaseline) {
+                Text(label).pkLabel()
+                Spacer(minLength: 12)
+                content()
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .padding(.vertical, 10)
         }
     }
 
