@@ -358,10 +358,10 @@ final class LocalCheckTests: XCTestCase {
 
     func testNeighbourWindowDoesNotCount() {
         // Der Ausschnitt der Nachbarzelle überlappt und findet fast dieselben Punkte
-        let cells = [(row: 13, col: 34), (row: 13, col: 33), (row: 7, col: 30)]
-        XCTAssertEqual(PosterKeypoints.localWinner([17, 9, 2], cells: cells), 0)
-        XCTAssertNil(PosterKeypoints.localWinner([17, 9, 2]))
-        XCTAssertNil(PosterKeypoints.localWinner([17, 9, 7], cells: cells))
+        let cells = [(row: 13, col: 34), (row: 13, col: 33), (row: 11, col: 34), (row: 7, col: 30)]
+        XCTAssertEqual(PosterKeypoints.localWinner([17, 9, 8, 2], cells: cells), 0)
+        XCTAssertNil(PosterKeypoints.localWinner([17, 9, 8, 2]))
+        XCTAssertNil(PosterKeypoints.localWinner([17, 9, 8, 7], cells: cells))
     }
 }
 

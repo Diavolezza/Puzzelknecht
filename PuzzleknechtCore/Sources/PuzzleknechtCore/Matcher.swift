@@ -30,6 +30,8 @@ public struct MatchResult {
     public var thoroughDone = false
     /// Der Vergleich in Ausschnitten lief (Platz 1 war auch danach unsicher)
     public var localDone = false
+    /// Zur Fehlersuche: stimmige Punkte je geprüftem Ausschnitt, die meisten zuerst
+    public var localScores: [(row: Int, col: Int, inliers: Int)] = []
     /// Plausibler Bereich: Zellen (PuzzleGrid.index) mit Gewicht 0…1 gegenüber der besten Zelle.
     /// Für gleichförmige Teile (Wasser, Himmel) aussagekräftiger als drei einzelne Vorschläge.
     public var region: [Int: Double] = [:]
@@ -287,6 +289,9 @@ public enum Matcher {
                 result.thoroughDone = thoroughDone
             }
             result.localDone = true
+            result.localScores = zip(cells, inliers)
+                .map { (row: poster.grid.cell(at: $0.0).row, col: poster.grid.cell(at: $0.0).col, inliers: $0.1) }
+                .sorted { $0.inliers > $1.inliers }
         }
         return result
     }

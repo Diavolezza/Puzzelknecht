@@ -142,7 +142,10 @@ for f in files {
             labelled.append((name, piece, tr, tc, c.foundRow, c.foundCol, result.positionConfidence))
         }
     }
-    let rounds = (result.thoroughDone ? " +gründlich" : "") + (result.localDone ? " +Ausschnitte" : "")
+    let localTop = result.localScores.prefix(4).map { "R\($0.row + 1)S\($0.col + 1):\($0.inliers)" }
+        .joined(separator: " ")
+    let rounds = (result.thoroughDone ? " +gründlich" : "")
+        + (result.localDone ? " +Ausschnitte (\(localTop))" : "")
     print(name.padding(toLength: 16, withPad: " ", startingAt: 0) + txt + mark + rounds
           + String(format: "   [%.1f s: ", dt) + steps + "]")
 }

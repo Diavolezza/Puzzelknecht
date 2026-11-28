@@ -167,16 +167,16 @@ public final class PosterKeypoints: @unchecked Sendable {
     }
 
     /// Wählt aus den Ergebnissen von `localInliers` den Ausschnitt, der klar vorn liegt.
-    /// - Parameter cells: Zelle je Ausschnitt. Ausschnitte direkt benachbarter Zellen überlappen
-    ///   sich zu zwei Dritteln und finden deshalb dieselben Punkte; als Zweitbester zählen nur
-    ///   Ausschnitte mindestens zwei Zellen entfernt. (Mit 30 statt 10 Zellen verlor das dunkle
-    ///   Laub sonst seine 17 Punkte gegen den Ausschnitt der Nachbarzelle.)
+    /// - Parameter cells: Zelle je Ausschnitt. Die Ausschnitte sind 3 × 3 Zellen groß; liegen zwei
+    ///   Zellen weniger als 3 Zellen auseinander, überlappen ihre Ausschnitte und finden dieselben
+    ///   Punkte. Als Zweitbester zählen nur Ausschnitte ohne Überlappung. (Mit 30 statt 10 Zellen
+    ///   verlor das dunkle Laub sonst seine 17 Punkte gegen einen überlappenden Ausschnitt.)
     public static func localWinner(_ inliers: [Int], cells: [(row: Int, col: Int)]? = nil) -> Int? {
         guard let best = inliers.indices.max(by: { inliers[$0] < inliers[$1] }) else { return nil }
         let second = inliers.indices.filter { j in
             guard j != best else { return false }
             guard let cells, cells.count == inliers.count else { return true }
-            return max(abs(cells[j].row - cells[best].row), abs(cells[j].col - cells[best].col)) >= 2
+            return max(abs(cells[j].row - cells[best].row), abs(cells[j].col - cells[best].col)) >= 3
         }.map { inliers[$0] }.max() ?? 0
         guard inliers[best] >= localMinInliers, inliers[best] >= localMargin * max(2, second) else { return nil }
         return best
