@@ -108,19 +108,25 @@ struct ResultView: View {
         HStack(alignment: .center, spacing: 12) {
             // Das Teil und daneben die Stelle im Motiv, gleich groß zum Vergleichen
             if match.orientationImages.indices.contains(c.orientation) {
-                Image(decorative: match.orientationImages[c.orientation], scale: 1)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 84, height: 84)
-                    .accessibilityLabel(Text("Das Teil, so gedreht, wie es ins Bild gehört"))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Dein Teil").pkLabel()
+                    Image(decorative: match.orientationImages[c.orientation], scale: 1)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 84, height: 84)
+                        .accessibilityLabel(Text("Das Teil, so gedreht, wie es ins Bild gehört"))
+                }
             }
             if revealed {
-                ZoomedCellView(image: poster, grid: puzzle.grid, row: c.row, col: c.col, radius: 1)
-                    .frame(width: 84, height: 84)
-                    .background(Theme.stage)
-                    .contentShape(Rectangle())
-                    .onTapGesture { zoomed = true }
-                    .accessibilityLabel(Text("Die Stelle im Motiv"))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Stelle").pkLabel()
+                    ZoomedCellView(image: poster, grid: puzzle.grid, row: c.row, col: c.col, radius: 1)
+                        .frame(width: 84, height: 84)
+                        .background(Theme.stage)
+                        .contentShape(Rectangle())
+                        .onTapGesture { zoomed = true }
+                        .accessibilityLabel(Text("Die Stelle im Motiv"))
+                }
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 4) {

@@ -19,6 +19,8 @@ N = int(1.5 * U)       # Arbeitsfläche, größer als das Symbol; am Ende wird g
 OFF = 0.25 * U
 MARGIN = 0.10          # Abstand von Teil und Lupe zum Rand, als Anteil der Kantenlänge
 FG = []                # Masken von Teil und Lupe, für den Zuschnitt
+# Zuschnitt fest: so bleibt die Lupe gleich groß, wenn das Puzzle kleiner wird (0.932 = Puzzle mit Teilgröße 0.22)
+CROP_SIDE = float(os.environ.get('ICON_CROP_SIDE', '0.932')) or None
 VARIANT = os.environ.get('ICON_VARIANT', 'b')   # b: Puzzle mit Lücke (gewählt), a: einzelnes Teil
 
 
@@ -92,7 +94,7 @@ def piece_points(x0, y0, s, signs):
 
 
 # Puzzleausschnitt für Variante b: 3 × 3 Teile, das mittlere fehlt
-BOARD = (OFF + 0.50 * U, OFF + 0.50 * U, 0.22 * U, -8)   # Mitte, Teilgröße, Drehung
+BOARD = (OFF + 0.50 * U, OFF + 0.50 * U, 0.20 * U, -8)   # Mitte, Teilgröße, Drehung
 H_TABS = [[+1, -1, +1], [-1, +1, -1]]   # Kante zwischen Reihe r und r+1: +1 Nase gehört oben
 V_TABS = [[-1, +1], [+1, -1], [-1, +1]]  # Kante zwischen Spalte c und c+1: +1 Nase gehört links
 
@@ -135,9 +137,9 @@ def board_scene():
     hole = mask_from(polys[(1, 1)])
     out = Image.composite(gradient(N, (46, 47, 51), (36, 37, 40)), out, hole)
     glow = Image.new('L', (N, N), 0)
-    ImageDraw.Draw(glow).line(polys[(1, 1)] + [polys[(1, 1)][0]], fill=255, width=int(0.012 * U))
-    glow = ImageChops.multiply(blur(glow, 0.010 * U), hole)
-    out = Image.composite(Image.new('RGB', (N, N), (255, 214, 120)), out, glow)
+    ImageDraw.Draw(glow).line(polys[(1, 1)] + [polys[(1, 1)][0]], fill=200, width=int(0.008 * U))
+    glow = ImageChops.multiply(blur(glow, 0.0015 * U), hole)
+    out = Image.composite(Image.new('RGB', (N, N), (255, 200, 120)), out, glow)
     return out
 
 
@@ -205,7 +207,7 @@ def magnifier(img, center=None, zoom=1.45):
     # Linse: vergrößerter Ausschnitt
     box = (int(cx - r / zoom), int(cy - r / zoom), int(cx + r / zoom), int(cy + r / zoom))
     lens = img.crop(box).resize((int(2 * r), int(2 * r)), Image.LANCZOS)
-    lens = Image.blend(lens, Image.new('RGB', lens.size, (210, 240, 245)), 0.10)
+    lens = Image.blend(lens, Image.new('RGB', lens.size, (210, 240, 245)), 0.03)
     lm = Image.new('L', lens.size, 0)
     ImageDraw.Draw(lm).ellipse((0, 0, lens.size[0] - 1, lens.size[1] - 1), fill=255)
     # Griff mit Schatten
@@ -286,6 +288,9 @@ if __name__ == '__main__':
         fg = ImageChops.lighter(fg, m)
     x0, y0, x1, y1 = fg.getbbox()
     side = max(x1 - x0, y1 - y0) / (1 - 2 * MARGIN)
+    if CROP_SIDE:
+        side = CROP_SIDE * U       # feste Größe: Lupe bleibt gleich groß, auch wenn das Puzzle kleiner wird
+    print('Seitenlänge des Zuschnitts:', round(side / U, 4), 'U')
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     box = (int(cx - side / 2), int(cy - side / 2), int(cx + side / 2), int(cy + side / 2))
     assert box[0] >= 0 and box[1] >= 0 and box[2] <= N and box[3] <= N, box

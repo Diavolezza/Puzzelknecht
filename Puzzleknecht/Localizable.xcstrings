@@ -481,6 +481,22 @@
         }
       }
     },
+    "Dein Teil" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Teil"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your piece"
+          }
+        }
+      }
+    },
     "Diagnose an den Entwickler senden" : {
       "localizations" : {
         "de" : {
@@ -1645,6 +1661,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Columns"
+          }
+        }
+      }
+    },
+    "Stelle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stelle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot"
           }
         }
       }
