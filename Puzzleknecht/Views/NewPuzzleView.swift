@@ -31,7 +31,7 @@ struct NewPuzzleView: View {
             Form {
                 Section {
                     if let poster {
-                        PosterGridView(image: UIImage(cgImage: poster.image), grid: grid)
+                        PosterGridView(image: UIImage(cgImage: poster.preview), grid: grid)
                             .listRowInsets(EdgeInsets())
                         Picker("Format", selection: landscape) {
                             Text("Querformat").tag(true)

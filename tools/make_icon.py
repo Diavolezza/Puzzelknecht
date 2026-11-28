@@ -17,7 +17,7 @@ SS = 4                 # Überabtastung für glatte Kanten
 U = 1024 * SS          # Einheit: Kantenlänge des fertigen Symbols (überabgetastet)
 N = int(1.5 * U)       # Arbeitsfläche, größer als das Symbol; am Ende wird gleichmäßig zugeschnitten
 OFF = 0.25 * U
-MARGIN = 0.07          # Abstand von Teil und Lupe zum Rand, als Anteil der Kantenlänge
+MARGIN = 0.10          # Abstand von Teil und Lupe zum Rand, als Anteil der Kantenlänge
 FG = []                # Masken von Teil und Lupe, für den Zuschnitt
 VARIANT = os.environ.get('ICON_VARIANT', 'b')   # b: Puzzle mit Lücke (gewählt), a: einzelnes Teil
 

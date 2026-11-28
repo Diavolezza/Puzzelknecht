@@ -32,6 +32,9 @@ struct RectifiedPoster: @unchecked Sendable {
     let jpeg: Data
     /// Wurde ein Rand erkannt und entzerrt?
     let found: Bool
+    /// Verkleinerte Fassung für die Anzeige im Formular. Das volle Motiv (bis 3600 Pixel) bei jedem
+    /// Neuzeichnen zu skalieren, etwa wenn die Tastatur das Formular verschiebt, kostet spürbar Zeit.
+    let preview: CGImage
     var aspect: Double { Double(image.width) / Double(image.height) }
 }
 
@@ -145,13 +148,13 @@ actor MatchingEngine {
             found = r.found
         }
         guard let jpeg = Self.jpeg(image) else { throw EngineError.unreadable }
-        return RectifiedPoster(image: image, jpeg: jpeg, found: found)
+        return RectifiedPoster(image: image, jpeg: jpeg, found: found, preview: Self.preview(of: image))
     }
 
     /// Motiv um 90° im Uhrzeigersinn drehen.
     func rotate(_ poster: RectifiedPoster) throws -> RectifiedPoster {
         guard let r = Imaging.rotatedClockwise(poster.image), let jpeg = Self.jpeg(r) else { throw EngineError.unreadable }
-        return RectifiedPoster(image: r, jpeg: jpeg, found: poster.found)
+        return RectifiedPoster(image: r, jpeg: jpeg, found: poster.found, preview: Self.preview(of: r))
     }
 
     /// Gespeichertes Motiv (JPEG) um 90° im Uhrzeigersinn drehen.
@@ -160,6 +163,21 @@ actor MatchingEngine {
               let r = Imaging.rotatedClockwise(cg), let jpeg = Self.jpeg(r) else { throw EngineError.unreadable }
         cached = nil
         return jpeg
+    }
+
+    /// Längste Seite der Vorschau: reicht für die Breite des iPhones in dreifacher Auflösung
+    static let previewPixels = 1200
+
+    static func preview(of cg: CGImage) -> CGImage {
+        let s = Double(previewPixels) / Double(max(cg.width, cg.height))
+        guard s < 1 else { return cg }
+        let w = max(1, Int(Double(cg.width) * s)), h = max(1, Int(Double(cg.height) * s))
+        guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                  bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return cg }
+        ctx.interpolationQuality = .high
+        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+        return ctx.makeImage() ?? cg
     }
 
     static func jpeg(_ cg: CGImage, quality: Double = 0.9) -> Data? {
