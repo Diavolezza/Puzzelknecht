@@ -433,6 +433,22 @@
         }
       }
     },
+    "Das Teil hat kaum Zeichnung, deshalb kommen viele Stellen infrage. Die drei Vorschläge sind die besten davon, aber unsicher. Solche Teile am besten später legen, wenn weniger Stellen frei sind." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Teil hat kaum Zeichnung, deshalb kommen viele Stellen infrage. Die drei Vorschläge sind die besten davon, aber unsicher. Solche Teile am besten später legen, wenn weniger Stellen frei sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The piece has hardly any detail, so many spots are possible. The three suggestions are the best of them, but uncertain. Such pieces are best placed later, when fewer spots are free."
+          }
+        }
+      }
+    },
     "Das Teil soll etwa ein Drittel des Bilds füllen" : {
       "localizations" : {
         "de" : {
@@ -465,18 +481,34 @@
         }
       }
     },
-    "Diagnose teilen" : {
+    "Diagnose an den Entwickler senden" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diagnose teilen"
+            "value" : "Diagnose an den Entwickler senden"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Share diagnostics"
+            "value" : "Send diagnosis to the developer"
+          }
+        }
+      }
+    },
+    "Die Stelle im Motiv" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Stelle im Motiv"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The spot in the picture"
           }
         }
       }
@@ -605,6 +637,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose the format your puzzle has. If the table shows in the picture, take a new photo with a little space around the edge."
+          }
+        }
+      }
+    },
+    "Foto aus der Mediathek" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto aus der Mediathek"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo from the library"
           }
         }
       }
@@ -1793,18 +1841,18 @@
         }
       }
     },
-    "Vorschlag:" : {
+    "Wahrscheinlichkeit" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vorschlag:"
+            "value" : "Wahrscheinlichkeit"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suggestion:"
+            "value" : "Probability"
           }
         }
       }
@@ -1901,54 +1949,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reset"
-          }
-        }
-      }
-    },
-    "Die Stelle im Motiv" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Stelle im Motiv"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The spot in the picture"
-          }
-        }
-      }
-    },
-    "Foto aus der Mediathek" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Foto aus der Mediathek"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Photo from the library"
-          }
-        }
-      }
-    },
-    "Das Teil hat kaum Zeichnung, deshalb kommen viele Stellen infrage; markiert sind alle. Solche Teile am besten später legen, wenn weniger Stellen frei sind." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Teil hat kaum Zeichnung, deshalb kommen viele Stellen infrage; markiert sind alle. Solche Teile am besten später legen, wenn weniger Stellen frei sind."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The piece has hardly any detail, so many spots are possible; all of them are marked. Such pieces are best placed later, when fewer spots are free."
           }
         }
       }

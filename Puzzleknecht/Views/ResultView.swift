@@ -19,10 +19,13 @@ struct ResultView: View {
     private var candidates: [Candidate] { match.result.candidates }
     private var current: Candidate? { candidates.indices.contains(index) ? candidates[index] : nil }
     /// Unsicheres Ergebnis mit mehreren plausiblen Zellen: Bereich einfärben statt ein Neuntel zeigen
-    private var showRegion: Bool { !match.result.isConfident && match.result.region.count >= 2 }
-    private var region: [Int: Double] { showRegion ? match.result.region : [:] }
+    private var uncertain: Bool { !match.result.isConfident }
     /// Ab so vielen Zellen ist der Bereich kein Bereich mehr, sondern über das Motiv verstreut
     static let scatteredRegion = 30
+    /// Teil fast ohne Zeichnung: plausible Stellen über das ganze Motiv verteilt; dann nichts einfärben
+    private var scattered: Bool { uncertain && match.result.region.count > Self.scatteredRegion }
+    private var showRegion: Bool { uncertain && !scattered && match.result.region.count >= 2 }
+    private var region: [Int: Double] { showRegion ? match.result.region : [:] }
 
     var body: some View {
         NavigationStack {
@@ -74,16 +77,10 @@ struct ResultView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Schließen") { dismiss() } }
-                if !diagnosis.isEmpty {
-                    ToolbarItem(placement: .primaryAction) {
-                        ShareLink(items: diagnosis) {
-                            Label("Diagnose teilen", systemImage: "square.and.arrow.up")
-                        }
-                    }
-                }
             }
             .task { diagnosis = DiagnosisExport.files(puzzle: puzzle, match: match) }
-            .onAppear { revealed = hintMode == .exact }
+            // Bei unsicherem Ergebnis gleich die Stellen zeigen: sonst sähen die drei Vorschläge gleich aus
+            .onAppear { revealed = hintMode == .exact || uncertain }
             .fullScreenCover(isPresented: $zoomed) {
                 if let c = current {
                     PosterZoomScreen(image: poster, grid: puzzle.grid, placed: puzzle.placed,
@@ -139,11 +136,15 @@ struct ResultView: View {
                         .multilineTextAlignment(.trailing)
                         .foregroundStyle(Theme.ink)
                 }
-                Text(c.probability, format: .percent.precision(.fractionLength(0)))
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(Theme.secondary)
-                    .accessibilityLabel(Text("Wahrscheinlichkeit \(Int((c.probability * 100).rounded())) Prozent"))
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text("Wahrscheinlichkeit").pkLabel()
+                    Text(c.probability, format: .percent.precision(.fractionLength(0)))
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.ink)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("Wahrscheinlichkeit \(Int((c.probability * 100).rounded())) Prozent"))
             }
         }
     }
@@ -162,9 +163,9 @@ struct ResultView: View {
                   systemImage: "info.circle")
                 .font(.footnote)
                 .foregroundStyle(Theme.secondary)
-        } else if showRegion && match.result.region.count > Self.scatteredRegion {
+        } else if scattered {
             // Kaum Zeichnung: die Stellen verteilen sich übers ganze Motiv
-            Label("Das Teil hat kaum Zeichnung, deshalb kommen viele Stellen infrage; markiert sind alle. Solche Teile am besten später legen, wenn weniger Stellen frei sind.",
+            Label("Das Teil hat kaum Zeichnung, deshalb kommen viele Stellen infrage. Die drei Vorschläge sind die besten davon, aber unsicher. Solche Teile am besten später legen, wenn weniger Stellen frei sind.",
                   systemImage: "questionmark.circle")
                 .font(.footnote)
                 .foregroundStyle(Theme.ink)
@@ -181,6 +182,15 @@ struct ResultView: View {
         Text("Zum Vergrößern aufs Bild tippen")
             .font(.footnote)
             .foregroundStyle(Theme.secondary)
+        // Für Rückmeldungen an den Entwickler, bewusst unauffällig
+        if !diagnosis.isEmpty {
+            ShareLink(items: diagnosis) {
+                Label("Diagnose an den Entwickler senden", systemImage: "square.and.arrow.up")
+            }
+            .font(.footnote)
+            .foregroundStyle(Theme.secondary)
+            .padding(.top, 8)
+        }
     }
 
     /// Drehung gegenüber der Lage beim Fotografieren (oben im Foto = oben im Puzzle).
