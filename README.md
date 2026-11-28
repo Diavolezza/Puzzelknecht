@@ -1,41 +1,89 @@
-# Puzzleknecht
+# Puzzleknecht – where does this piece go?
 
-iOS-App für das iPhone: Nach einem Foto des fertigen Motivs (Schachtel oder Poster) fotografiert man ein einzelnes Teil, und die App zeigt, wo es hingehört – mit Wahrscheinlichkeit und bis zu zwei weiteren Vorschlägen.
+**English** · [Deutsch](README.de.md)
 
-## Aufbau
+<img src="Puzzleknecht/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="App icon: orange jigsaw puzzle with a gap, magnifying glass" width="128" align="right">
 
-| Ordner | Inhalt |
+An iPhone app for jigsaw puzzlers. Photograph the finished picture once (box or poster), then photograph a
+single piece: the app shows where it belongs, how likely that is, and how to turn the piece. Up to three
+suggestions; pieces already placed drop out. Everything runs on the iPhone; the app needs no network.
+
+The app speaks German when the iPhone is set to German, and English otherwise.
+
+## How it finds a piece
+
+1. **Picture**: the poster or box is found against the table by colour distance (fallback: Vision's
+   rectangle detection) and straightened. Portrait or landscape is chosen once, then the app suggests columns
+   and rows that give exactly the piece count with roughly square pieces.
+2. **Piece**: Vision's foreground mask cuts the piece out, whatever the background. The piece is turned
+   straight; its body without the knobs gives the scale, straight outer edges mark edge pieces.
+3. **Free search**: masked normalised cross-correlation (OpenCV) of the piece over the whole picture,
+   4 orientations × 5 scales, coarse at half resolution, then fine at the 80 best spots. The image is
+   taken logarithmically, so a colour cast between poster and puzzle cancels out. Edge pieces are also
+   searched in a band along the matching border.
+4. **Keypoints**: SIFT points of the piece are matched against the whole picture (computed in tiles to keep
+   memory low); a similarity transform found by RANSAC must fit at least 4 points. A hit has to agree with
+   the free search, because repeating patterns such as dark foliage can fool SIFT.
+5. **Offset**: poster and puzzle never line up exactly. The app learns the offset from its own confident
+   hits, without any help from the user.
+6. **Uncertain pieces** (below 50 %): piece and close-ups of 3 × 3 cells around the 30 best spots are
+   enlarged three times and compared with SIFT. A spot moves to first place only with at least 8 matching
+   points and three times as many as the best close-up two or more cells away. For plain pieces (water,
+   sky) the app colours the plausible area instead of naming single cells.
+
+On the test set (19 pieces of a 1000-piece puzzle with known positions) the first suggestion is right for
+16 pieces and one of the three suggestions for 18; about 4 seconds per piece on a Mac. The test set is
+small, and plain pieces remain the hard case.
+
+## Project layout
+
+| Folder | Contents |
 |---|---|
-| `Puzzleknecht.xcodeproj`, `Puzzleknecht/` | App (SwiftUI, SwiftData, ab iOS 17) |
-| `PuzzleknechtCore/` | Swift-Package mit dem Erkennungsverfahren, Unit-Tests und dem Prüfwerkzeug `pk-eval` |
-| `prototyp/` | Machbarkeitstest in Python/OpenCV, siehe `prototyp/README.md` |
+| `Puzzleknecht.xcodeproj`, `Puzzleknecht/` | iOS app (SwiftUI, SwiftData, iOS 17 or later), German and English |
+| `PuzzleknechtCore/` | Swift package with the method, unit tests and the test tool `pk-eval` |
+| `prototyp/` | Feasibility study in Python/OpenCV, see `prototyp/README.md` |
+| `tools/make_icon.py` | Draws the app icon |
 
-## Verfahren
-
-1. **Motiv**: Rand über den Farbabstand zum Tisch finden (Rückfall: Rechteckerkennung von Vision) und perspektivisch entzerren. Das Raster wählt man aus Vorschlägen zur Teilezahl; die Teilezahl allein legt es nicht fest. vorgeschlagen werden Raster mit genau der Teilezahl und annähernd quadratischen Teilen; ist die Teilezahl unbekannt, zählt man die Randteile. Zellen dürfen rechteckig sein.
-2. **Teil freistellen**: Vordergrundmaske von Vision (gelerntes Verfahren, unabhängig von der Untergrundfarbe).
-3. **Ausrichten**: Winkel, bei dem Spalten- und Zeilenprofil der Maske die schärfsten Kanten haben; Körper ohne Nasen aus den Profilen (liefert den Maßstab), gerade Außenkanten für die Randregel.
-4. **Suchen**: normierte Kreuzkorrelation mit Maske im logarithmierten Bild (ein Farbstich fällt heraus), 4 Lagen × 3 Maßstäbe, erst grob über alle Zellen (24 px pro Teil), dann fein für die 40 besten (56 px pro Teil); Suchfenster ±30 % einer Zelle, weil Poster und Puzzle sich nicht exakt decken.
-5. **Markante Bildpunkte (SIFT, über OpenCV)**: Bildpunkte des Teils werden im ganzen Motiv gesucht; eine Ähnlichkeitsabbildung (Drehung, Maßstab, Verschiebung) per RANSAC muss zu mindestens 4 Punkten passen, der Maßstab höchstens 30 % vom erwarteten abweichen. Das ist unabhängig von der Drehung und verträgt Verschiebungen zwischen Poster und Puzzle. Gibt es keine stimmige Lage, entscheidet Schritt 4.
-6. **Bewerten**: Softmax über die feinen Werte; Platz 1–3 mindestens 2 Zellen auseinander; gelegte Teile scheiden aus. Ein SIFT-Treffer kommt auf Platz 1 (4 Punkte 75 %, 6 Punkte 94 %). Ab 50 % gilt Platz 1 als sicher.
-
-Testsatz: 24 Teile mit bekannter Position, alle aus dem Bereich oben links (Reihen 2–5, Spalten 2–7), dazu ein Teil vom Burgturm (Reihe 10, Spalte 38) in zwei Fotos. Die Korrelation allein trifft 22 von 26 und versagt am Burgturm-Teil (Platz 7 bzw. 14), weil Poster und Puzzle dort etwa eine halbe Zelle gegeneinander verschoben sind. SIFT gibt für 12–17 von 26 Teilen eine Lage an, alle richtig; Himmel- und Wolkenteile haben zu wenige markante Punkte. Kombiniert: 24 von 26. Der Testsatz ist nicht repräsentativ für das ganze Motiv.
-
-## Bauen und prüfen
+## Build and test
 
 ```bash
-# Unit-Tests des Verfahrens
-cd PuzzleknechtCore && swift test
+cd PuzzleknechtCore
 
-# Verfahren gegen eigene Testfotos (Dateinamen r<Reihe>c<Spalte>.HEIC)
-swift run -c release pk-eval --box ../prototyp/testdaten/weiss/poster.HEIC \
-  --pieces ../prototyp/testdaten/weiss/teile --grid 40x25
+# unit tests
+swift test
+
+# the app's whole chain against your own test photos
+swift run -c release pk-eval --box ../prototyp/testdaten/<set>/poster.jpg \
+  --pieces ../prototyp/testdaten/<set>/teile --grid 40x25 --no-rectify --thorough
 ```
 
-Die App: `Puzzleknecht.xcodeproj` in Xcode (ab Version 16) öffnen, iPhone wählen, starten.
+The app: open `Puzzleknecht.xcodeproj` in Xcode 16 or later, choose an iPhone, run.
 
-Die Testfotos liegen nicht im Repo, weil die Rechte am Puzzlemotiv beim Verlag bzw. Illustrator liegen. Wer selbst testet, legt `poster.jpg` und `teile/r<Reihe>c<Spalte>.jpg` in einen Unterordner von `prototyp/testdaten/`.
+`pk-eval` options:
 
-## Datenschutz
+| Option | Meaning |
+|---|---|
+| `--grid 40x25` or `--count 1000` | grid as columns × rows, or let the tool suggest one from the piece count |
+| `--no-rectify` | the picture is already straightened |
+| `--thorough` | close-up comparison for uncertain pieces, as in the app |
+| `--exhaustive` | additional full-resolution search for uncertain pieces (slow, for experiments) |
+| `--save-pieces DIR` | saves each cut-out piece as PNG |
+| `--no-calibration` | skips the second pass that learns the offset from the other pieces |
 
-Alle Fotos werden nur auf dem Gerät verarbeitet und gespeichert. Die App braucht keinen Netzzugang.
+A file name containing `r<row>c<column>` (counted from 1, e.g. `sky_r2c31.jpg`) gives the true position;
+`pk-eval` then counts hits and prints the time per step.
+
+The test photos are not in the repository: the rights to the puzzle pictures belong to their publishers
+and illustrators. To test yourself, put a picture and a folder of piece photos into a subfolder of
+`prototyp/testdaten/` (ignored by git).
+
+## Privacy
+
+All photos are processed and stored only on the device. The app has no network access.
+
+## Also by the same developer
+
+- **Wortuhr** – the time in words, for Mac, iPhone and iPad:
+  [App Store](https://apps.apple.com/app/id6826591590) · [GitHub](https://github.com/Diavolezza/wortuhr)
+- **CreepSmash** – tower defense for 2 to 4 players, for iPhone, iPad and Mac:
+  [App Store](https://apps.apple.com/app/id6825708987) · [GitHub](https://github.com/Diavolezza/CreepSmashIOS)

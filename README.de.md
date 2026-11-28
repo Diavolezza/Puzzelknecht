@@ -1,0 +1,91 @@
+# Puzzleknecht – wo gehört das Teil hin?
+
+[English](README.md) · **Deutsch**
+
+<img src="Puzzleknecht/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="App-Symbol: orangefarbenes Puzzle mit Lücke, Lupe" width="128" align="right">
+
+Eine iPhone-App für alle, die puzzeln. Einmal das fertige Motiv fotografieren (Schachtel oder Poster), dann
+ein einzelnes Teil: Die App zeigt, wo es hingehört, wie wahrscheinlich das ist und wie das Teil gedreht
+werden muss. Bis zu drei Vorschläge; schon gelegte Teile scheiden aus. Alles läuft auf dem iPhone, die App
+braucht kein Netz.
+
+Ist das iPhone auf Deutsch eingestellt, spricht die App Deutsch, sonst Englisch.
+
+## Wie die App ein Teil findet
+
+1. **Motiv**: Poster oder Schachtel werden über den Farbabstand zum Tisch gefunden (Rückfall: Rechteckerkennung
+   von Vision) und entzerrt. Hoch- oder Querformat wählt man einmal, dann schlägt die App Spalten und Reihen
+   vor, die genau die Teilezahl ergeben und annähernd quadratische Teile haben.
+2. **Teil**: Die Vordergrundmaske von Vision stellt das Teil frei, unabhängig vom Untergrund. Das Teil wird
+   gerade ausgerichtet; sein Körper ohne Nasen liefert den Maßstab, gerade Außenkanten kennzeichnen Randteile.
+3. **Freie Suche**: maskierte normierte Kreuzkorrelation (OpenCV) des Teils über das ganze Motiv,
+   4 Lagen × 5 Maßstäbe, grob auf halber Auflösung, dann fein an den 80 besten Stellen. Das Bild wird
+   logarithmiert, so fällt ein Farbstich zwischen Poster und Puzzle heraus. Randteile werden zusätzlich in
+   einem Streifen entlang des passenden Rands gesucht.
+4. **Markante Bildpunkte**: SIFT-Punkte des Teils werden im ganzen Motiv gesucht (in Kacheln berechnet, damit
+   der Speicher reicht); eine per RANSAC gefundene Ähnlichkeitsabbildung muss zu mindestens 4 Punkten passen.
+   Ein Treffer muss zur freien Suche passen, weil sich wiederholende Muster wie dunkles Laub SIFT täuschen.
+5. **Versatz**: Poster und Puzzle decken sich nie genau. Die App bestimmt den Versatz aus ihren eigenen
+   sicheren Treffern, ohne Zutun der Nutzer.
+6. **Unsichere Teile** (unter 50 %): Teil und Ausschnitte von 3 × 3 Zellen um die 30 besten Stellen werden
+   dreifach vergrößert und mit SIFT verglichen. Eine Stelle rückt nur mit mindestens 8 stimmigen Punkten nach
+   vorn, und mit dreimal so vielen wie der beste Ausschnitt, der mindestens zwei Zellen entfernt liegt. Bei
+   gleichförmigen Teilen (Wasser, Himmel) färbt die App den plausiblen Bereich ein, statt einzelne Zellen
+   zu nennen.
+
+Im Testsatz (19 Teile eines 1000-Teile-Puzzles mit bekannter Lage) ist der erste Vorschlag bei 16 Teilen
+richtig und einer der drei Vorschläge bei 18; etwa 4 Sekunden pro Teil auf einem Mac. Der Testsatz ist klein,
+und gleichförmige Teile bleiben der schwierige Fall.
+
+## Aufbau
+
+| Ordner | Inhalt |
+|---|---|
+| `Puzzleknecht.xcodeproj`, `Puzzleknecht/` | iOS-App (SwiftUI, SwiftData, ab iOS 17), Deutsch und Englisch |
+| `PuzzleknechtCore/` | Swift-Package mit dem Verfahren, Unit-Tests und dem Prüfwerkzeug `pk-eval` |
+| `prototyp/` | Machbarkeitstest in Python/OpenCV, siehe `prototyp/README.md` |
+| `tools/make_icon.py` | Zeichnet das App-Symbol |
+
+## Bauen und prüfen
+
+```bash
+cd PuzzleknechtCore
+
+# Unit-Tests
+swift test
+
+# die ganze Kette der App gegen eigene Testfotos
+swift run -c release pk-eval --box ../prototyp/testdaten/<satz>/poster.jpg \
+  --pieces ../prototyp/testdaten/<satz>/teile --grid 40x25 --no-rectify --thorough
+```
+
+Die App: `Puzzleknecht.xcodeproj` in Xcode (ab Version 16) öffnen, iPhone wählen, starten.
+
+Optionen von `pk-eval`:
+
+| Option | Bedeutung |
+|---|---|
+| `--grid 40x25` oder `--count 1000` | Raster als Spalten × Reihen, oder Vorschlag aus der Teilezahl |
+| `--no-rectify` | das Motiv ist schon entzerrt |
+| `--thorough` | Vergleich in Ausschnitten für unsichere Teile, wie in der App |
+| `--exhaustive` | zusätzlich die Suche in voller Auflösung für unsichere Teile (langsam, für Versuche) |
+| `--save-pieces ORDNER` | legt jedes freigestellte Teil als PNG ab |
+| `--no-calibration` | ohne den zweiten Durchgang, der den Versatz aus den anderen Teilen bestimmt |
+
+Enthält ein Dateiname `r<Reihe>c<Spalte>` (ab 1 gezählt, z. B. `himmel_r2c31.jpg`), kennt `pk-eval` die
+richtige Lage, zählt die Treffer und gibt die Zeit je Schritt aus.
+
+Die Testfotos liegen nicht im Repository: Die Rechte an den Puzzlemotiven liegen bei Verlag und Illustrator.
+Wer selbst testet, legt ein Motiv und einen Ordner mit Teilfotos in einen Unterordner von
+`prototyp/testdaten/` (von git ignoriert).
+
+## Datenschutz
+
+Alle Fotos werden nur auf dem Gerät verarbeitet und gespeichert. Die App hat keinen Netzzugang.
+
+## Vom selben Entwickler
+
+- **Wortuhr** – die Uhrzeit in Worten, für Mac, iPhone und iPad:
+  [App Store](https://apps.apple.com/de/app/id6826591590) · [GitHub](https://github.com/Diavolezza/wortuhr)
+- **CreepSmash** – Tower Defense für 2 bis 4 Spieler, für iPhone, iPad und Mac:
+  [App Store](https://apps.apple.com/de/app/id6825708987) · [GitHub](https://github.com/Diavolezza/CreepSmashIOS)
