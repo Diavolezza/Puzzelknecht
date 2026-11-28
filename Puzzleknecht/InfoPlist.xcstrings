@@ -1,39 +1,52 @@
 {
-  "sourceLanguage": "de",
-  "version": "1.0",
-  "strings": {
-    "NSCameraUsageDescription": {
-      "comment": "Begründung für den Kamerazugriff",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Puzzleknecht fotografiert das Motiv und einzelne Puzzleteile, um zu zeigen, wo ein Teil hingehört. Die Fotos bleiben auf dem iPhone."
+  "sourceLanguage" : "de",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzleknecht"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Puzzleknecht takes photos of the puzzle picture and of single pieces to show where a piece belongs. The photos stay on your iPhone."
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzleknecht"
           }
         }
       }
     },
-    "CFBundleDisplayName": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Puzzleknecht"
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Puzzleknecht"
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "comment" : "Begründung für den Kamerazugriff",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzleknecht fotografiert das Motiv und einzelne Puzzleteile, um zu zeigen, wo ein Teil hingehört. Die Fotos bleiben auf dem iPhone."
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Puzzleknecht"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzleknecht takes photos of the puzzle picture and of single pieces to show where a piece belongs. The photos stay on your iPhone."
           }
         }
       }
     }
-  }
+  },
+  "version" : "1.0"
 }
