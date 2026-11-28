@@ -350,7 +350,8 @@ final class LocalCheckTests: XCTestCase {
     }
 
     func testCloseOrWeakResultsAreIgnored() {
-        XCTAssertNil(PosterKeypoints.localWinner([8, 4, 0]))      // nur das Doppelte
+        XCTAssertNil(PosterKeypoints.localWinner([8, 5, 0]))      // weniger als das Doppelte
+        XCTAssertEqual(PosterKeypoints.localWinner([17, 8, 0]), 0) // dunkles Laub mit Versatz
         XCTAssertNil(PosterKeypoints.localWinner([19, 18, 2]))    // zwei gleich gute Stellen
         XCTAssertNil(PosterKeypoints.localWinner([7, 0, 0]))      // zu wenige Punkte
         XCTAssertNil(PosterKeypoints.localWinner([]))
@@ -361,7 +362,7 @@ final class LocalCheckTests: XCTestCase {
         let cells = [(row: 13, col: 34), (row: 13, col: 33), (row: 11, col: 34), (row: 7, col: 30)]
         XCTAssertEqual(PosterKeypoints.localWinner([17, 9, 8, 2], cells: cells), 0)
         XCTAssertNil(PosterKeypoints.localWinner([17, 9, 8, 2]))
-        XCTAssertNil(PosterKeypoints.localWinner([17, 9, 8, 7], cells: cells))
+        XCTAssertNil(PosterKeypoints.localWinner([17, 9, 8, 9], cells: cells))
     }
 }
 

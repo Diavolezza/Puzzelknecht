@@ -100,15 +100,16 @@ public final class PosterKeypoints: @unchecked Sendable {
 
     /// Mindestzahl stimmiger Bildpunkte, damit der Vergleich in Ausschnitten einen Platz nach vorn holt
     public static let localMinInliers = 8
-    /// … und so viel mehr als der zweitbeste Ausschnitt. Mit dem Dreifachen hing das dunkle Laub
-    /// an einem Punkt (18 gegen 6); falsch nach vorn geholt hätte auch das 2,5-Fache im Testsatz nichts.
-    public static let localMargin = 2.5
+    /// … und so viel mehr als der beste nicht überlappende Ausschnitt. Das dunkle Laub hatte 18 gegen 6
+    /// und mit Versatz 17 gegen 8 (dieselbe Art Laub an anderer Stelle); im Testsatz hätte auch das
+    /// Doppelte keinen falschen Platz nach vorn geholt, den Ausschlag gibt die Mindestzahl von 8.
+    public static let localMargin = 2.0
 
     /// Vergleich in Ausschnitten für unsichere Teile: Teil und je ein Ausschnitt von 3 × 3 Zellen um
     /// die gefundenen Lagen werden auf dieselbe Größe gebracht und dreifach vergrößert; dann findet SIFT
     /// auch in Teilen mit wenig Zeichnung genug Bildpunkte. Im Test bestätigte das Verfahren dunkles Laub
     /// und Ocker (21 und 16 stimmige Punkte, die anderen Ausschnitte 0 und 4) und holte nie einen
-    /// falschen Platz nach vorn, solange es mindestens 8 Punkte und das 2,5-Fache des besten
+    /// falschen Platz nach vorn, solange es mindestens 8 Punkte und das Doppelte des besten
     /// nicht überlappenden Ausschnitts verlangt. Bei gleichförmigen Teilen (Wasser, Himmel) findet es nichts.
     /// - Parameters:
     ///   - centers: Körpermitten im Motiv in Pixeln
