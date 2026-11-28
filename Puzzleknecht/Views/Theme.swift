@@ -88,6 +88,7 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.semibold))
+            .padding(.horizontal, 24)
             .frame(maxWidth: .infinity, minHeight: 52)
             .foregroundStyle(Theme.paper)
             .background(Theme.ink.opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.35))
@@ -102,6 +103,7 @@ struct OutlineButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.semibold))
+            .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 52)
             .foregroundStyle(Theme.ink.opacity(isEnabled ? 1 : 0.35))
             .background(configuration.isPressed ? Theme.hairline : Color.clear)

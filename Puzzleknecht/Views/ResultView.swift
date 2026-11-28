@@ -61,19 +61,16 @@ struct ResultView: View {
                                 Rule()
                             }
                         }
-                        if candidates.count > 1 {
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text("Vorschlag").pkLabel()
-                                BoxPicker(count: candidates.count, selection: $index)
-                            }
-                        }
-                        actions(c)
                     }
                     .padding()
                 } else {
                     ContentUnavailableView("Kein Platz gefunden", systemImage: "questionmark.square.dashed",
                                            description: Text("Sind vielleicht schon alle passenden Stellen als gelegt markiert?"))
                 }
+            }
+            // Vorschläge und Knopf bleiben unten stehen, nur der Inhalt darüber scrollt
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if let c = current { bottomBar(c) }
             }
             .background(Theme.paper)
             .navigationTitle("Vorschlag")
@@ -182,6 +179,24 @@ struct ResultView: View {
         case 180: Label("auf den Kopf (180°)", systemImage: "arrow.2.circlepath")
         default: Label("liegt schon richtig", systemImage: "checkmark")
         }
+    }
+
+    /// Feste Leiste unten: Umschalter für die Vorschläge und der Hauptknopf
+    private func bottomBar(_ c: Candidate) -> some View {
+        VStack(spacing: 12) {
+            if candidates.count > 1 {
+                HStack(spacing: 12) {
+                    Text("Vorschlag").pkLabel()
+                    BoxPicker(count: candidates.count, selection: $index)
+                }
+            }
+            actions(c)
+        }
+        .padding(.horizontal)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
+        .background(Theme.paper)
+        .overlay(alignment: .top) { Rule() }
     }
 
     @ViewBuilder

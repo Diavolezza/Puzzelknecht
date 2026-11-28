@@ -21,7 +21,7 @@ struct PuzzleListView: View {
                     } actions: {
                         Button("Neues Puzzle") { showNew = true }
                             .buttonStyle(.pkPrimary)
-                            .frame(maxWidth: 260)
+                            .frame(width: 260)
                     }
                 } else {
                     List {
