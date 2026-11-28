@@ -19,7 +19,7 @@ N = int(1.5 * U)       # Arbeitsfläche, größer als das Symbol; am Ende wird g
 OFF = 0.25 * U
 MARGIN = 0.07          # Abstand von Teil und Lupe zum Rand, als Anteil der Kantenlänge
 FG = []                # Masken von Teil und Lupe, für den Zuschnitt
-VARIANT = os.environ.get('ICON_VARIANT', 'a')   # a: einzelnes Teil, b: Puzzle mit Lücke
+VARIANT = os.environ.get('ICON_VARIANT', 'b')   # b: Puzzle mit Lücke (gewählt), a: einzelnes Teil
 
 
 def bezier(p0, p1, p2, p3, steps=60):
