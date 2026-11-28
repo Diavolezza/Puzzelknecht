@@ -2,7 +2,7 @@ import PuzzleknechtCore
 import SwiftData
 import SwiftUI
 
-/// Motiv drehen und Raster ändern für ein bestehendes Puzzle.
+/// Motiv neu fotografieren, drehen und Raster ändern für ein bestehendes Puzzle.
 struct PosterSettingsView: View {
     @Bindable var puzzle: Puzzle
     @Environment(\.dismiss) private var dismiss
@@ -13,13 +13,17 @@ struct PosterSettingsView: View {
     @State private var cols = 2
     @State private var busy = false
     @State private var errorText: String?
+    /// Vierteldrehungen gegenüber dem gespeicherten Motiv
+    @State private var turns = 0
 
     private var aspect: Double {
         guard let image, image.size.height > 0 else { return 1 }
         return Double(image.size.width / image.size.height)
     }
     private var options: [PuzzleGrid] { PuzzleGrid.candidates(pieceCount: puzzle.pieceCount, aspect: aspect) }
-    private var changed: Bool { rows != puzzle.rows || cols != puzzle.cols || data.count != puzzle.posterData.count }
+    private var changed: Bool { rows != puzzle.rows || cols != puzzle.cols || data != puzzle.posterData }
+    /// Gelegte Teile bleiben gültig, solange Raster und Lage gleich sind; nur das Foto ist neu
+    private var keepsPlaced: Bool { rows == puzzle.rows && cols == puzzle.cols && turns % 4 == 0 }
 
     var body: some View {
         NavigationStack {
@@ -33,6 +37,17 @@ struct PosterSettingsView: View {
                         .frame(maxHeight: 360)
                         .listRowInsets(EdgeInsets())
                     }
+                    if busy {
+                        HStack(spacing: 12) {
+                            ProgressView()
+                            Text("Motiv wird entzerrt …").foregroundStyle(Theme.secondary)
+                        }
+                    }
+                    PhotoSourceButtons(cameraTitle: "Neu fotografieren", cameraMode: .poster) { photo in
+                        replace(with: photo)
+                    }
+                    .disabled(busy)
+                    .listRowBackground(Color.clear)
                     Button {
                         rotate()
                     } label: {
@@ -42,7 +57,7 @@ struct PosterSettingsView: View {
                 } header: {
                     Text("Motiv").pkLabel()
                 } footer: {
-                    Text("Das Motiv so drehen, wie dein Puzzle liegt.")
+                    Text("Ist das Foto unscharf, schief oder schlecht ausgeleuchtet, einfach neu fotografieren. Gelegte Teile bleiben erhalten, solange das Raster gleich bleibt.")
                 }
                 .pkSection()
 
@@ -51,7 +66,7 @@ struct PosterSettingsView: View {
                 } header: {
                     Text("Raster").pkLabel()
                 } footer: {
-                    Text("Ändern setzt die gelegten Teile zurück.")
+                    Text("Ein anderes Raster oder Drehen setzt die gelegten Teile zurück.")
                 }
                 .pkSection()
 
@@ -78,6 +93,26 @@ struct PosterSettingsView: View {
         }
     }
 
+    /// Neues Foto des Motivs: entzerren und so drehen, dass es zum Raster passt (Querformat bleibt Querformat).
+    private func replace(with photo: Data) {
+        busy = true
+        errorText = nil
+        Task {
+            do {
+                var p = try await MatchingEngine.shared.rectify(photo: photo, automatic: true)
+                if (p.aspect >= 1) != (cols >= rows) {
+                    p = try await MatchingEngine.shared.rotate(p)
+                }
+                data = p.jpeg
+                image = UIImage(cgImage: p.preview)
+                turns = 0
+            } catch {
+                errorText = error.localizedDescription
+            }
+            busy = false
+        }
+    }
+
     private func rotate() {
         busy = true
         let current = data
@@ -86,6 +121,7 @@ struct PosterSettingsView: View {
                 data = try await MatchingEngine.shared.rotate(posterData: current)
                 image = UIImage(data: data)
                 (rows, cols) = (cols, rows)
+                turns = (turns + 1) % 4
             } catch {
                 errorText = error.localizedDescription
             }
@@ -95,10 +131,14 @@ struct PosterSettingsView: View {
 
     private func save() {
         if changed {
+            if keepsPlaced {
+                puzzle.resetCalibration()
+            } else {
+                puzzle.resetPlaced()
+            }
             puzzle.posterData = data
             puzzle.rows = rows
             puzzle.cols = cols
-            puzzle.resetPlaced()
             Task { await MatchingEngine.shared.invalidate() }
         }
         dismiss()

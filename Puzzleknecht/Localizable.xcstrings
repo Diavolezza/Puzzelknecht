@@ -177,22 +177,6 @@
         }
       }
     },
-    "Ändern setzt die gelegten Teile zurück." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ändern setzt die gelegten Teile zurück."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Changing this resets the placed pieces."
-          }
-        }
-      }
-    },
     "Auf dem Foto wurde kein Puzzleteil erkannt. Am besten das Teil einzeln auf einen einfarbigen Untergrund legen und von oben fotografieren." : {
       "localizations" : {
         "de" : {
@@ -401,22 +385,6 @@
         }
       }
     },
-    "Das Motiv so drehen, wie dein Puzzle liegt." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Motiv so drehen, wie dein Puzzle liegt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rotate the picture so that it lies like your puzzle."
-          }
-        }
-      }
-    },
     "Das Raster ergibt %lld Teile, das Puzzle hat %lld. Bitte einen Vorschlag antippen oder Spalten und Reihen anpassen." : {
       "localizations" : {
         "de" : {
@@ -573,6 +541,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rotate"
+          }
+        }
+      }
+    },
+    "Ein anderes Raster oder Drehen setzt die gelegten Teile zurück." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein anderes Raster oder Drehen setzt die gelegten Teile zurück."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A different grid or turning the picture resets the placed pieces."
           }
         }
       }
@@ -961,6 +945,22 @@
         }
       }
     },
+    "Ist das Foto unscharf, schief oder schlecht ausgeleuchtet, einfach neu fotografieren. Gelegte Teile bleiben erhalten, solange das Raster gleich bleibt." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ist das Foto unscharf, schief oder schlecht ausgeleuchtet, einfach neu fotografieren. Gelegte Teile bleiben erhalten, solange das Raster gleich bleibt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the photo is blurred, skewed or badly lit, just take a new one. Placed pieces are kept as long as the grid stays the same."
+          }
+        }
+      }
+    },
     "Kein Kamerazugriff" : {
       "localizations" : {
         "de" : {
@@ -1165,6 +1165,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preparing the picture"
+          }
+        }
+      }
+    },
+    "Motiv wird entzerrt …" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motiv wird entzerrt …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Straightening the picture …"
           }
         }
       }

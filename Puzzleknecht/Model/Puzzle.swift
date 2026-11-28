@@ -69,6 +69,11 @@ final class Puzzle {
         observations = Array(o.suffix(60))
     }
 
+    /// Nur den gelernten Versatz vergessen: Er beschreibt die Lage im alten Motivfoto.
+    func resetCalibration() {
+        calibrationData = Data()
+    }
+
     /// Gelegte Teile und gelernten Versatz zurücksetzen (z. B. nach neuem Motiv oder Raster).
     func resetPlaced() {
         placedCells = []
