@@ -47,7 +47,7 @@ def edge(a, b, sign):
 
 # Teil: Mitte, Kantenlänge, Drehung (Grad); die Lupe liegt genau über der oberen Nase,
 # so dass sie größer erscheint als die rechte Nase daneben.
-PIECE = (0.42 * N, 0.60 * N, 0.38 * N, -10)
+PIECE = (0.44 * N, 0.56 * N, 0.38 * N, -10)
 
 
 def knob_center():
@@ -102,22 +102,22 @@ def shadow(base, m, offset, radius, opacity):
     sh = Image.new('L', (N, N), 0)
     sh.paste(m, offset)
     sh = blur(sh, radius).point(lambda v: int(v * opacity))
-    return Image.composite(Image.new('RGB', (N, N), (8, 30, 40)), base, sh)
+    return Image.composite(Image.new('RGB', (N, N), (6, 6, 8)), base, sh)
 
 
 def scene():
-    bg = gradient(N, (24, 92, 112), (14, 52, 72), radial=(0.38, 0.32, 0.75, (52, 140, 150), 0.55))
+    bg = gradient(N, (68, 70, 74), (30, 31, 34), radial=(0.38, 0.32, 0.75, (96, 98, 104), 0.5))
     poly = piece_polygon(*PIECE)
     m = mask_from(poly)
     bg = shadow(bg, m, (int(0.012 * N), int(0.022 * N)), 0.02 * N, 0.55)
     # Pappe: warmes Gelb mit Licht von links oben, dunklerer Rand als Schnittkante
-    face = gradient(N, (255, 214, 102), (238, 168, 52), radial=(0.30, 0.25, 0.55, (255, 234, 160), 0.6))
+    face = gradient(N, (255, 160, 60), (236, 112, 24), radial=(0.30, 0.25, 0.55, (255, 196, 120), 0.6))
     edge_m = ImageChops.subtract(m, erode(m, 0.008 * N))
     out = Image.composite(face, bg, m)
-    out = Image.composite(Image.new('RGB', (N, N), (196, 128, 30)), out, blur(edge_m, SS))
+    out = Image.composite(Image.new('RGB', (N, N), (176, 80, 12)), out, blur(edge_m, SS))
     # leichte Wölbung: innen etwas heller
     inner = blur(erode(m, 0.03 * N), 0.03 * N)
-    out = Image.composite(Image.blend(out, Image.new('RGB', (N, N), (255, 240, 190)), 0.18), out, inner)
+    out = Image.composite(Image.blend(out, Image.new('RGB', (N, N), (255, 214, 160)), 0.15), out, inner)
     return out
 
 
@@ -133,7 +133,7 @@ def magnifier(img):
     lm = Image.new('L', lens.size, 0)
     ImageDraw.Draw(lm).ellipse((0, 0, lens.size[0] - 1, lens.size[1] - 1), fill=255)
     # Griff mit Schatten
-    a = math.radians(-35)
+    a = math.radians(45)
     hx0, hy0 = cx + (r + ring * 0.6) * math.cos(a), cy + (r + ring * 0.6) * math.sin(a)
     hx1, hy1 = cx + (r + 0.27 * N) * math.cos(a), cy + (r + 0.27 * N) * math.sin(a)
     gm = Image.new('L', (N, N), 0)
@@ -170,7 +170,7 @@ def magnifier(img):
     inside = Image.new('L', (N, N), 0)
     ImageDraw.Draw(inside).ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
     glow = ImageChops.multiply(glow, inside)
-    img = Image.composite(Image.new('RGB', (N, N), (20, 40, 50)), img, glow)
+    img = Image.composite(Image.new('RGB', (N, N), (20, 20, 24)), img, glow)
     shine = Image.new('L', (N, N), 0)
     ImageDraw.Draw(shine).arc((cx - r * 0.80, cy - r * 0.80, cx + r * 0.80, cy + r * 0.80), 205, 250,
                               fill=120, width=int(0.016 * N))
