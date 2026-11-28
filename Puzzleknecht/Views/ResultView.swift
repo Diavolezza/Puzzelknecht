@@ -31,7 +31,7 @@ struct ResultView: View {
         NavigationStack {
             ScrollView {
                 if let c = current {
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 12) {
                         header(c)
                         Rule(strong: true)
                         // Höhe begrenzt, damit auch Hochformat-Motive ohne Scrollen hineinpassen
@@ -107,8 +107,9 @@ struct ResultView: View {
             if revealed {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Stelle").pkLabel()
-                    ZoomedCellView(image: poster, grid: puzzle.grid, row: c.row, col: c.col, radius: 1)
+                    ZoomedCellView(image: poster, grid: puzzle.grid, row: c.row, col: c.col, radius: 1, fill: true)
                         .frame(width: 84, height: 84)
+                        .clipped()
                         .background(Theme.stage)
                         .contentShape(Rectangle())
                         .onTapGesture { zoomed = true }
@@ -131,7 +132,7 @@ struct ResultView: View {
                 }
             }
         }
-        .padding(.bottom, 12)
+        .padding(.bottom, 10)
         // Drehen und Wahrscheinlichkeit als Zeilen direkt darunter, damit sie ohne Scrollen zu sehen sind
         if revealed {
             infoRow("Drehen") {
@@ -160,7 +161,7 @@ struct ResultView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .padding(.vertical, 10)
+            .padding(.vertical, 8)
         }
     }
 

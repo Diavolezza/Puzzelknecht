@@ -59,11 +59,13 @@ struct PosterGridView: View {
     var showGrid = true
     /// Plausibler Bereich (Zelle → Gewicht 0…1), orange eingefärbt
     var region: [Int: Double] = [:]
+    /// Rahmen ganz ausfüllen (Ränder werden abgeschnitten) statt einpassen
+    var fill = false
 
     var body: some View {
         Image(uiImage: image)
             .resizable()
-            .scaledToFit()
+            .aspectRatio(contentMode: fill ? .fill : .fit)
             .overlay {
                 Canvas { ctx, size in
                     let cw = size.width / CGFloat(grid.cols), ch = size.height / CGFloat(grid.rows)
@@ -106,11 +108,14 @@ struct ZoomedCellView: View {
     let row: Int
     let col: Int
     var radius = 2
+    /// Rahmen ganz ausfüllen; die Zelle liegt in der Mitte und bleibt sichtbar
+    var fill = false
 
     var body: some View {
         if let z = cropped() {
             PosterGridView(image: z.image, grid: PuzzleGrid(rows: z.rows, cols: z.cols),
-                           highlight: CellHighlight(rows: z.row...z.row, cols: z.col...z.col, dimOutside: false))
+                           highlight: CellHighlight(rows: z.row...z.row, cols: z.col...z.col, dimOutside: false),
+                           fill: fill)
                 .clipped()
         }
     }
