@@ -7,17 +7,17 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		AA0000000000000000000101 /* PuzzelknechtCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000301 /* PuzzelknechtCore */; };
+		AA0000000000000000000101 /* PuzzleknechtCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000301 /* PuzzleknechtCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		AA0000000000000000000201 /* Puzzelknecht.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Puzzelknecht.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000201 /* Puzzleknecht.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Puzzleknecht.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		AA0000000000000000000401 /* Puzzelknecht */ = {
+		AA0000000000000000000401 /* Puzzleknecht */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Puzzelknecht;
+			path = Puzzleknecht;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -27,7 +27,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AA0000000000000000000101 /* PuzzelknechtCore in Frameworks */,
+				AA0000000000000000000101 /* PuzzleknechtCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -37,7 +37,7 @@
 		AA0000000000000000000601 = {
 			isa = PBXGroup;
 			children = (
-				AA0000000000000000000401 /* Puzzelknecht */,
+				AA0000000000000000000401 /* Puzzleknecht */,
 				AA0000000000000000000602 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -45,7 +45,7 @@
 		AA0000000000000000000602 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				AA0000000000000000000201 /* Puzzelknecht.app */,
+				AA0000000000000000000201 /* Puzzleknecht.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -53,9 +53,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		AA0000000000000000000701 /* Puzzelknecht */ = {
+		AA0000000000000000000701 /* Puzzleknecht */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AA0000000000000000000902 /* Build configuration list for PBXNativeTarget "Puzzelknecht" */;
+			buildConfigurationList = AA0000000000000000000902 /* Build configuration list for PBXNativeTarget "Puzzleknecht" */;
 			buildPhases = (
 				AA0000000000000000000801 /* Sources */,
 				AA0000000000000000000501 /* Frameworks */,
@@ -66,14 +66,14 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				AA0000000000000000000401 /* Puzzelknecht */,
+				AA0000000000000000000401 /* Puzzleknecht */,
 			);
-			name = Puzzelknecht;
+			name = Puzzleknecht;
 			packageProductDependencies = (
-				AA0000000000000000000301 /* PuzzelknechtCore */,
+				AA0000000000000000000301 /* PuzzleknechtCore */,
 			);
-			productName = Puzzelknecht;
-			productReference = AA0000000000000000000201 /* Puzzelknecht.app */;
+			productName = Puzzleknecht;
+			productReference = AA0000000000000000000201 /* Puzzleknecht.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -91,7 +91,7 @@
 					};
 				};
 			};
-			buildConfigurationList = AA0000000000000000000901 /* Build configuration list for PBXProject "Puzzelknecht" */;
+			buildConfigurationList = AA0000000000000000000901 /* Build configuration list for PBXProject "Puzzleknecht" */;
 			developmentRegion = de;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -102,14 +102,14 @@
 			mainGroup = AA0000000000000000000601;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				AA0000000000000000000311 /* XCLocalSwiftPackageReference "PuzzelknechtCore" */,
+				AA0000000000000000000311 /* XCLocalSwiftPackageReference "PuzzleknechtCore" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AA0000000000000000000602 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				AA0000000000000000000701 /* Puzzelknecht */,
+				AA0000000000000000000701 /* Puzzleknecht */,
 			);
 		};
 /* End PBXProject section */
@@ -200,9 +200,9 @@
 				DEVELOPMENT_TEAM = H2TPCP2Q8W;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Puzzelknecht;
+				INFOPLIST_KEY_CFBundleDisplayName = Puzzleknecht;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Puzzelknecht fotografiert das Motiv und einzelne Puzzleteile, um zu zeigen, wo ein Teil hingehört. Die Fotos bleiben auf dem iPhone.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Puzzleknecht fotografiert das Motiv und einzelne Puzzleteile, um zu zeigen, wo ein Teil hingehört. Die Fotos bleiben auf dem iPhone.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -212,7 +212,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1;
-				PRODUCT_BUNDLE_IDENTIFIER = "de.wanner-it.puzzelknecht";
+				PRODUCT_BUNDLE_IDENTIFIER = "de.wanner-it.puzzleknecht";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -233,9 +233,9 @@
 				DEVELOPMENT_TEAM = H2TPCP2Q8W;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Puzzelknecht;
+				INFOPLIST_KEY_CFBundleDisplayName = Puzzleknecht;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Puzzelknecht fotografiert das Motiv und einzelne Puzzleteile, um zu zeigen, wo ein Teil hingehört. Die Fotos bleiben auf dem iPhone.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Puzzleknecht fotografiert das Motiv und einzelne Puzzleteile, um zu zeigen, wo ein Teil hingehört. Die Fotos bleiben auf dem iPhone.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -245,7 +245,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1;
-				PRODUCT_BUNDLE_IDENTIFIER = "de.wanner-it.puzzelknecht";
+				PRODUCT_BUNDLE_IDENTIFIER = "de.wanner-it.puzzleknecht";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -259,7 +259,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		AA0000000000000000000901 /* Build configuration list for PBXProject "Puzzelknecht" */ = {
+		AA0000000000000000000901 /* Build configuration list for PBXProject "Puzzleknecht" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AA0000000000000000000A01 /* Debug */,
@@ -268,7 +268,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AA0000000000000000000902 /* Build configuration list for PBXNativeTarget "Puzzelknecht" */ = {
+		AA0000000000000000000902 /* Build configuration list for PBXNativeTarget "Puzzleknecht" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AA0000000000000000000B01 /* Debug */,
@@ -280,16 +280,16 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		AA0000000000000000000311 /* XCLocalSwiftPackageReference "PuzzelknechtCore" */ = {
+		AA0000000000000000000311 /* XCLocalSwiftPackageReference "PuzzleknechtCore" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = PuzzelknechtCore;
+			relativePath = PuzzleknechtCore;
 		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		AA0000000000000000000301 /* PuzzelknechtCore */ = {
+		AA0000000000000000000301 /* PuzzleknechtCore */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = PuzzelknechtCore;
+			productName = PuzzleknechtCore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

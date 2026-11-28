@@ -185,7 +185,7 @@ def magnifier(img):
 
 
 if __name__ == '__main__':
-    target = sys.argv[1] if len(sys.argv) > 1 else 'Puzzelknecht/Assets.xcassets/AppIcon.appiconset/AppIcon.png'
+    target = sys.argv[1] if len(sys.argv) > 1 else 'Puzzleknecht/Assets.xcassets/AppIcon.appiconset/AppIcon.png'
     icon = magnifier(scene()).resize((1024, 1024), Image.LANCZOS)
     icon.save(target, optimize=True)
     print('geschrieben:', target)

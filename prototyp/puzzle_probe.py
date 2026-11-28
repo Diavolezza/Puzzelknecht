@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Puzzelknecht - Machbarkeitstest
+Puzzleknecht - Machbarkeitstest
 
 Findet für Fotos einzelner Puzzleteile die wahrscheinlichsten Positionen im
 Bild der Schachtel (oder des Posters) und gibt Platz 1-3 mit Wahrscheinlichkeit aus.
@@ -603,7 +603,7 @@ def render(ref, piece, prob, best_k, picks, truth, title):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Puzzelknecht - Machbarkeitstest")
+    ap = argparse.ArgumentParser(description="Puzzleknecht - Machbarkeitstest")
     ap.add_argument("--box", required=True, help="Foto der Schachtel / des Posters")
     ap.add_argument("--pieces", required=True, help="Ordner mit Fotos einzelner Teile (oder ein einzelnes Foto)")
     g = ap.add_mutually_exclusive_group(required=True)

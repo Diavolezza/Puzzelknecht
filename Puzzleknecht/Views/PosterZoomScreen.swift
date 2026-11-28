@@ -1,4 +1,4 @@
-import PuzzelknechtCore
+import PuzzleknechtCore
 import SwiftUI
 import UIKit
 

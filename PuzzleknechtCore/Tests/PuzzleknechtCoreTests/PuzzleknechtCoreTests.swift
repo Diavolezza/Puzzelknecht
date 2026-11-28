@@ -1,5 +1,5 @@
 import XCTest
-@testable import PuzzelknechtCore
+@testable import PuzzleknechtCore
 
 /// Kleiner deterministischer Zufallsgenerator für reproduzierbare Testbilder.
 struct LCG: RandomNumberGenerator {

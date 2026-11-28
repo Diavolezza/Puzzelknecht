@@ -13,10 +13,10 @@ let quietOpenCV: [SwiftSetting] = [
 ]
 
 let package = Package(
-    name: "PuzzelknechtCore",
+    name: "PuzzleknechtCore",
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
-        .library(name: "PuzzelknechtCore", targets: ["PuzzelknechtCore"]),
+        .library(name: "PuzzleknechtCore", targets: ["PuzzleknechtCore"]),
         .executable(name: "pk-eval", targets: ["pk-eval"]),
     ],
     dependencies: [
@@ -24,10 +24,10 @@ let package = Package(
         .package(url: "https://github.com/yeatse/opencv-spm.git", exact: "5.1.0"),
     ],
     targets: [
-        .target(name: "PuzzelknechtCore",
+        .target(name: "PuzzleknechtCore",
                 dependencies: [.product(name: "OpenCV-NoDNN", package: "opencv-spm")],
                 swiftSettings: optimize + quietOpenCV),
-        .executableTarget(name: "pk-eval", dependencies: ["PuzzelknechtCore"], swiftSettings: optimize),
-        .testTarget(name: "PuzzelknechtCoreTests", dependencies: ["PuzzelknechtCore"]),
+        .executableTarget(name: "pk-eval", dependencies: ["PuzzleknechtCore"], swiftSettings: optimize),
+        .testTarget(name: "PuzzleknechtCoreTests", dependencies: ["PuzzleknechtCore"]),
     ]
 )

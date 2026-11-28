@@ -8,13 +8,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puzzelknecht fotografiert das Motiv und einzelne Puzzleteile, um zu zeigen, wo ein Teil hingehört. Die Fotos bleiben auf dem iPhone."
+            "value": "Puzzleknecht fotografiert das Motiv und einzelne Puzzleteile, um zu zeigen, wo ein Teil hingehört. Die Fotos bleiben auf dem iPhone."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puzzelknecht takes photos of the puzzle picture and of single pieces to show where a piece belongs. The photos stay on your iPhone."
+            "value": "Puzzleknecht takes photos of the puzzle picture and of single pieces to show where a piece belongs. The photos stay on your iPhone."
           }
         }
       }
@@ -24,13 +24,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puzzelknecht"
+            "value": "Puzzleknecht"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puzzelknecht"
+            "value": "Puzzleknecht"
           }
         }
       }

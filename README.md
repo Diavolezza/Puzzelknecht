@@ -1,4 +1,4 @@
-# Puzzelknecht
+# Puzzleknecht
 
 iOS-App für das iPhone: Nach einem Foto des fertigen Motivs (Schachtel oder Poster) fotografiert man ein einzelnes Teil, und die App zeigt, wo es hingehört – mit Wahrscheinlichkeit und bis zu zwei weiteren Vorschlägen.
 
@@ -6,8 +6,8 @@ iOS-App für das iPhone: Nach einem Foto des fertigen Motivs (Schachtel oder Pos
 
 | Ordner | Inhalt |
 |---|---|
-| `Puzzelknecht.xcodeproj`, `Puzzelknecht/` | App (SwiftUI, SwiftData, ab iOS 17) |
-| `PuzzelknechtCore/` | Swift-Package mit dem Erkennungsverfahren, Unit-Tests und dem Prüfwerkzeug `pk-eval` |
+| `Puzzleknecht.xcodeproj`, `Puzzleknecht/` | App (SwiftUI, SwiftData, ab iOS 17) |
+| `PuzzleknechtCore/` | Swift-Package mit dem Erkennungsverfahren, Unit-Tests und dem Prüfwerkzeug `pk-eval` |
 | `prototyp/` | Machbarkeitstest in Python/OpenCV, siehe `prototyp/README.md` |
 
 ## Verfahren
@@ -25,14 +25,14 @@ Testsatz: 24 Teile mit bekannter Position, alle aus dem Bereich oben links (Reih
 
 ```bash
 # Unit-Tests des Verfahrens
-cd PuzzelknechtCore && swift test
+cd PuzzleknechtCore && swift test
 
 # Verfahren gegen eigene Testfotos (Dateinamen r<Reihe>c<Spalte>.HEIC)
 swift run -c release pk-eval --box ../prototyp/testdaten/weiss/poster.HEIC \
   --pieces ../prototyp/testdaten/weiss/teile --grid 40x25
 ```
 
-Die App: `Puzzelknecht.xcodeproj` in Xcode (ab Version 16) öffnen, iPhone wählen, starten.
+Die App: `Puzzleknecht.xcodeproj` in Xcode (ab Version 16) öffnen, iPhone wählen, starten.
 
 Die Testfotos liegen nicht im Repo, weil die Rechte am Puzzlemotiv beim Verlag bzw. Illustrator liegen. Wer selbst testet, legt `poster.jpg` und `teile/r<Reihe>c<Spalte>.jpg` in einen Unterordner von `prototyp/testdaten/`.
 

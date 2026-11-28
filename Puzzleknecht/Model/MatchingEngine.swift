@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 import ImageIO
-import PuzzelknechtCore
+import PuzzleknechtCore
 import UniformTypeIdentifiers
 
 /// Ergebnis der Suche für ein fotografiertes Teil.

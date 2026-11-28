@@ -1,5 +1,5 @@
 import Foundation
-import PuzzelknechtCore
+import PuzzleknechtCore
 import SwiftData
 
 /// Ein Puzzle: Motiv (entzerrt), Raster und die schon gelegten Teile.

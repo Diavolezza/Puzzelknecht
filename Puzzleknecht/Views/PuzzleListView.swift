@@ -1,5 +1,5 @@
 import ImageIO
-import PuzzelknechtCore
+import PuzzleknechtCore
 import SwiftData
 import SwiftUI
 
@@ -38,7 +38,7 @@ struct PuzzleListView: View {
                     }
                 }
             }
-            .navigationTitle("Puzzelknecht")
+            .navigationTitle("Puzzleknecht")
             .navigationDestination(for: Puzzle.self) { PuzzleDetailView(puzzle: $0) }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

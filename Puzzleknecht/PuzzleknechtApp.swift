@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 @main
-struct PuzzelknechtApp: App {
+struct PuzzleknechtApp: App {
     var body: some Scene {
         WindowGroup {
             PuzzleListView()

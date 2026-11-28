@@ -9,7 +9,7 @@
 import CoreGraphics
 import ImageIO
 import Foundation
-import PuzzelknechtCore
+import PuzzleknechtCore
 
 func fail(_ msg: String) -> Never {
     FileHandle.standardError.write((msg + "\n").data(using: .utf8)!)

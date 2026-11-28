@@ -92,12 +92,12 @@
         }
       }
     },
-    "Bitte in den Einstellungen den Kamerazugriff für Puzzelknecht erlauben.": {
+    "Bitte in den Einstellungen den Kamerazugriff für Puzzleknecht erlauben.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Please allow camera access for Puzzelknecht in Settings."
+            "value": "Please allow camera access for Puzzleknecht in Settings."
           }
         }
       }
@@ -542,12 +542,12 @@
         }
       }
     },
-    "Puzzelknecht": {
+    "Puzzleknecht": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puzzelknecht"
+            "value": "Puzzleknecht"
           }
         }
       }

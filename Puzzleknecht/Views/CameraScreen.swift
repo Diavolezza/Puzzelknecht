@@ -22,8 +22,8 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
 
     private let photoOutput = AVCapturePhotoOutput()
     private let videoOutput = AVCaptureVideoDataOutput()
-    private let sessionQueue = DispatchQueue(label: "puzzelknecht.camera.session")
-    private let videoQueue = DispatchQueue(label: "puzzelknecht.camera.video")
+    private let sessionQueue = DispatchQueue(label: "puzzleknecht.camera.session")
+    private let videoQueue = DispatchQueue(label: "puzzleknecht.camera.video")
     private let motion = CMMotionManager()
     private var lastCheck = Date.distantPast
     private var device: AVCaptureDevice?
@@ -246,7 +246,7 @@ struct CameraScreen: View {
             Color.black.ignoresSafeArea()
             if !camera.authorized {
                 ContentUnavailableView("Kein Kamerazugriff", systemImage: "camera.fill",
-                                       description: Text("Bitte in den Einstellungen den Kamerazugriff für Puzzelknecht erlauben."))
+                                       description: Text("Bitte in den Einstellungen den Kamerazugriff für Puzzleknecht erlauben."))
                     .foregroundStyle(.white)
             } else if !camera.available {
                 ContentUnavailableView("Keine Kamera", systemImage: "camera",

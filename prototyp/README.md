@@ -1,4 +1,4 @@
-# Puzzelknecht – Machbarkeitstest
+# Puzzleknecht – Machbarkeitstest
 
 Findet für Fotos einzelner Puzzleteile die wahrscheinlichsten Positionen auf dem Poster (oder dem Schachtelbild) und gibt Platz 1 bis 3 mit Wahrscheinlichkeit aus.
 
