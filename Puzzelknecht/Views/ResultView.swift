@@ -121,7 +121,7 @@ struct ResultView: View {
                         .foregroundStyle(.green)
                 }
                 if match.result.offsetUnknown && match.result.positionConfidence >= 0.5 {
-                    Label("Gefunden, aber die App kennt noch nicht genau, wie Motiv und Puzzle zueinander liegen. Das Teil gehört hierher oder direkt daneben (Vorschlag 2). Nach ein, zwei weiteren Teilen weiß sie es.",
+                    Label("Gefunden, aber die App kennt noch nicht genau, wie Motiv und Puzzle zueinander liegen. Das Teil gehört hierher oder direkt daneben (die anderen Vorschläge). Nach ein, zwei weiteren Teilen weiß sie es.",
                           systemImage: "info.circle")
                         .font(.footnote)
                         .foregroundStyle(.secondary)

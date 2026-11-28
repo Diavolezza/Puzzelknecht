@@ -267,33 +267,36 @@ public enum Matcher {
                 if picks.count == 3 { break }
             }
         }
-        // Versatz noch unbekannt: liegt Platz 1 nahe einer Zellgrenze, ist die Nachbarzelle
-        // ebenso möglich. Sie kommt als Vorschlag 2 dazu, die Wahrscheinlichkeit wird geteilt.
+        // Versatz noch unbekannt: Die richtige Zelle ist dann eine der vier Zellen um die gefundene Lage.
+        // Liegt die Lage in einer Richtung nahe der Zellgrenze (mehr als 0,25 Zellen von der Mitte),
+        // kommt die Nachbarzelle in dieser Richtung als weiterer Vorschlag dazu; die Wahrscheinlichkeit
+        // wird gleichmäßig geteilt. (King Arthur: Komet, Kometkopf und Sterne lagen ohne Versatz eine
+        // Spalte daneben, mit dieser Regel jeweils auf Vorschlag 2.)
         func withNeighbour(_ list: [Candidate]) -> MatchResult {
             guard let top = list.first else { return MatchResult(candidates: list) }
-            guard !calibration.isKnown else {
-                var r = MatchResult(candidates: list); r.positionConfidence = top.probability; return r
-            }
+            var r = MatchResult(candidates: list)
+            r.positionConfidence = top.probability
+            guard !calibration.isKnown else { return r }
+            r.offsetUnknown = true
             let fr = top.foundRow - Double(top.row), fc = top.foundCol - Double(top.col)
-            let dr = abs(fr) > 0.2 ? (fr > 0 ? 1 : -1) : 0
-            let dc = abs(fc) > 0.2 ? (fc > 0 ? 1 : -1) : 0
-            let nr = top.row + dr, nc = top.col + dc
-            guard dr != 0 || dc != 0, nr >= 0, nr < grid.rows, nc >= 0, nc < grid.cols,
-                  !excluded.contains(grid.index(row: nr, col: nc)) else {
-                var r = MatchResult(candidates: list)
-                r.offsetUnknown = true; r.positionConfidence = top.probability
-                return r
+            var cells: [(Int, Int)] = []
+            if abs(fc) > 0.25 { cells.append((top.row, top.col + (fc > 0 ? 1 : -1))) }
+            if abs(fr) > 0.25 { cells.append((top.row + (fr > 0 ? 1 : -1), top.col)) }
+            cells = cells.filter { $0.0 >= 0 && $0.0 < grid.rows && $0.1 >= 0 && $0.1 < grid.cols
+                && !excluded.contains(grid.index(row: $0.0, col: $0.1)) }
+            guard !cells.isEmpty else { return r }
+            let share = top.probability / Double(cells.count + 1)
+            func copy(_ row: Int, _ col: Int) -> Candidate {
+                Candidate(row: row, col: col, probability: share, orientation: top.orientation, score: top.score,
+                          keypointMatches: top.keypointMatches, foundRow: top.foundRow, foundCol: top.foundCol)
             }
-            let half = top.probability / 2
-            var out = [Candidate(row: top.row, col: top.col, probability: half, orientation: top.orientation,
-                                 score: top.score, keypointMatches: top.keypointMatches,
-                                 foundRow: top.foundRow, foundCol: top.foundCol),
-                       Candidate(row: nr, col: nc, probability: half, orientation: top.orientation,
-                                 score: top.score, keypointMatches: top.keypointMatches,
-                                 foundRow: top.foundRow, foundCol: top.foundCol)]
-            out.append(contentsOf: list.dropFirst().filter { !($0.row == nr && $0.col == nc) }.prefix(1))
-            var r = MatchResult(candidates: out)
-            r.offsetUnknown = true; r.positionConfidence = top.probability
+            var out = [copy(top.row, top.col)] + cells.map { copy($0.0, $0.1) }
+            if out.count < 3, let next = list.dropFirst().first(where: { c in !out.contains { $0.row == c.row && $0.col == c.col } }) {
+                out.append(next)
+            }
+            r = MatchResult(candidates: out)
+            r.offsetUnknown = true
+            r.positionConfidence = top.probability
             return r
         }
 
