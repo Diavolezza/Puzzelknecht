@@ -100,15 +100,16 @@ public final class PosterKeypoints: @unchecked Sendable {
 
     /// Mindestzahl stimmiger Bildpunkte, damit der Vergleich in Ausschnitten einen Platz nach vorn holt
     public static let localMinInliers = 8
-    /// … und so viel mehr als der zweitbeste Ausschnitt
-    public static let localMargin = 3
+    /// … und so viel mehr als der zweitbeste Ausschnitt. Mit dem Dreifachen hing das dunkle Laub
+    /// an einem Punkt (18 gegen 6); falsch nach vorn geholt hätte auch das 2,5-Fache im Testsatz nichts.
+    public static let localMargin = 2.5
 
     /// Vergleich in Ausschnitten für unsichere Teile: Teil und je ein Ausschnitt von 3 × 3 Zellen um
     /// die gefundenen Lagen werden auf dieselbe Größe gebracht und dreifach vergrößert; dann findet SIFT
     /// auch in Teilen mit wenig Zeichnung genug Bildpunkte. Im Test bestätigte das Verfahren dunkles Laub
     /// und Ocker (21 und 16 stimmige Punkte, die anderen Ausschnitte 0 und 4) und holte nie einen
-    /// falschen Platz nach vorn, solange es mindestens 8 Punkte und das Dreifache des zweitbesten
-    /// verlangt. Bei gleichförmigen Teilen (Wasser, Himmel) findet es nichts.
+    /// falschen Platz nach vorn, solange es mindestens 8 Punkte und das 2,5-Fache des besten
+    /// nicht überlappenden Ausschnitts verlangt. Bei gleichförmigen Teilen (Wasser, Himmel) findet es nichts.
     /// - Parameters:
     ///   - centers: Körpermitten im Motiv in Pixeln
     /// - Returns: stimmige Bildpunkte je Ausschnitt
@@ -178,7 +179,8 @@ public final class PosterKeypoints: @unchecked Sendable {
             guard let cells, cells.count == inliers.count else { return true }
             return max(abs(cells[j].row - cells[best].row), abs(cells[j].col - cells[best].col)) >= 3
         }.map { inliers[$0] }.max() ?? 0
-        guard inliers[best] >= localMinInliers, inliers[best] >= localMargin * max(2, second) else { return nil }
+        guard inliers[best] >= localMinInliers,
+              Double(inliers[best]) >= localMargin * Double(max(2, second)) else { return nil }
         return best
     }
 

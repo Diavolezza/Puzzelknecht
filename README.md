@@ -27,8 +27,8 @@ The app speaks German when the iPhone is set to German, and English otherwise.
 5. **Offset**: poster and puzzle never line up exactly. The app learns the offset from its own confident
    hits, without any help from the user.
 6. **Uncertain pieces** (below 50 %): piece and close-ups of 3 × 3 cells around the 30 best spots are
-   enlarged three times and compared with SIFT. A spot moves to first place only with at least 8 matching
-   points and three times as many as the best close-up two or more cells away. For plain pieces (water,
+   enlarged threefold and compared with SIFT. A spot moves to first place only with at least 8 matching
+   points and 2.5 times as many as the best close-up that does not overlap it. For plain pieces (water,
    sky) the app colours the plausible area instead of naming single cells.
 
 On the test set (19 pieces of a 1000-piece puzzle with known positions) the first suggestion is right for

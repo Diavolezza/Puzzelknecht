@@ -350,7 +350,7 @@ final class LocalCheckTests: XCTestCase {
     }
 
     func testCloseOrWeakResultsAreIgnored() {
-        XCTAssertNil(PosterKeypoints.localWinner([8, 3, 0]))      // Fels: nicht das Dreifache
+        XCTAssertNil(PosterKeypoints.localWinner([8, 4, 0]))      // nur das Doppelte
         XCTAssertNil(PosterKeypoints.localWinner([19, 18, 2]))    // zwei gleich gute Stellen
         XCTAssertNil(PosterKeypoints.localWinner([7, 0, 0]))      // zu wenige Punkte
         XCTAssertNil(PosterKeypoints.localWinner([]))

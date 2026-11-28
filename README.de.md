@@ -29,7 +29,7 @@ Ist das iPhone auf Deutsch eingestellt, spricht die App Deutsch, sonst Englisch.
    sicheren Treffern, ohne Zutun der Nutzer.
 6. **Unsichere Teile** (unter 50 %): Teil und Ausschnitte von 3 × 3 Zellen um die 30 besten Stellen werden
    dreifach vergrößert und mit SIFT verglichen. Eine Stelle rückt nur mit mindestens 8 stimmigen Punkten nach
-   vorn, und mit dreimal so vielen wie der beste Ausschnitt, der mindestens zwei Zellen entfernt liegt. Bei
+   vorn, und mit 2,5-mal so vielen wie der beste Ausschnitt, der sich nicht mit ihm überlappt. Bei
    gleichförmigen Teilen (Wasser, Himmel) färbt die App den plausiblen Bereich ein, statt einzelne Zellen
    zu nennen.
 
