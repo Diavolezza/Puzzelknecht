@@ -17,6 +17,9 @@ enum Theme {
     /// Die Stelle, an die das Teil gehört
     static let accent = Color(hex: 0xE8772E)
     static let accentUI = UIColor(hex: 0xE8772E)
+    /// „Bereit“ in der Kamera (Wasserwaage, Rahmen, Auslöser). Grün, weil Orange als Warnung gelesen
+    /// wird; Orange bleibt der Stelle vorbehalten, an die das Teil gehört.
+    static let ready = Color(hex: 0x34C759)
     /// Grund unter dem Motiv, in beiden Modi dunkel
     static let stage = Color(hex: 0x141518)
 }

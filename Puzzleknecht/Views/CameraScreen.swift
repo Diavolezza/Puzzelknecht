@@ -283,7 +283,7 @@ struct CameraScreen: View {
                         .clipped()
                     hint
                         .font(.callout.weight(.semibold))
-                        .foregroundStyle(levelOK && frameOK ? Theme.accent : Color.white)
+                        .foregroundStyle(levelOK && frameOK ? Theme.ready : Color.white)
                         .multilineTextAlignment(.center)
                         .frame(minHeight: 44)
                     HStack {
@@ -296,7 +296,7 @@ struct CameraScreen: View {
                         } label: {
                             Circle()
                                 .strokeBorder(.white, lineWidth: 4)
-                                .background(Circle().fill(levelOK && frameOK ? Theme.accent : Color.white).padding(8))
+                                .background(Circle().fill(levelOK && frameOK ? Theme.ready : Color.white).padding(8))
                                 .frame(width: 76, height: 76)
                         }
                         .accessibilityLabel(Text("Auslösen"))
@@ -326,7 +326,7 @@ struct CameraScreen: View {
                 if mode == .piece {
                     let side = w * 0.45
                     Rectangle()
-                        .stroke(frameOK ? Theme.accent : Color.white, style: StrokeStyle(lineWidth: 3, dash: frameOK ? [] : [10, 6]))
+                        .stroke(frameOK ? Theme.ready : Color.white, style: StrokeStyle(lineWidth: 3, dash: frameOK ? [] : [10, 6]))
                         .frame(width: side, height: side)
                         .position(x: w / 2, y: h / 2)
                 } else {
@@ -341,7 +341,7 @@ struct CameraScreen: View {
                     .frame(width: 34, height: 34)
                     .position(x: w / 2, y: h / 2)
                 Circle()
-                    .fill(levelOK ? Theme.accent : Color.white)
+                    .fill(levelOK ? Theme.ready : Color.white)
                     .frame(width: 14, height: 14)
                     .position(x: w / 2 + camera.gravity.width * 120, y: h / 2 - camera.gravity.height * 120)
             }
