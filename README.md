@@ -35,6 +35,15 @@ On the test set (19 pieces of a 1000-piece puzzle with known positions) the firs
 16 pieces and one of the three suggestions for 18; about 4 seconds per piece on a Mac. The test set is
 small, and plain pieces remain the hard case.
 
+## Energy efficiency
+
+Everything runs on the iPhone: no server, no cloud, no network access, no neural network – classical
+image processing with OpenCV. Per-step timing in `pk-eval` showed that an extra search round for
+uncertain pieces cost 26 s per piece and changed no result; it was replaced by a close-up comparison
+(about 1 s). Time per piece fell from 12 s to 4 s with the same hit rate. Computing SIFT in tiles cut
+the memory for preparing a picture from about 2 GB to 200 MB. Details, lessons and the next
+measurements: [`docs/energy.md`](docs/energy.md).
+
 ## Project layout
 
 | Folder | Contents |
@@ -42,6 +51,7 @@ small, and plain pieces remain the hard case.
 | `Puzzleknecht.xcodeproj`, `Puzzleknecht/` | iOS app (SwiftUI, SwiftData, iOS 17 or later), German and English |
 | `PuzzleknechtCore/` | Swift package with the method, unit tests and the test tool `pk-eval` |
 | `prototyp/` | Feasibility study in Python/OpenCV, see `prototyp/README.md` |
+| `docs/energy.md` | Energy efficiency: decisions, measurements, changes (running record) |
 | `tools/make_icon.py` | Draws the app icon |
 
 ## Build and test

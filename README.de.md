@@ -37,6 +37,15 @@ Im Testsatz (19 Teile eines 1000-Teile-Puzzles mit bekannter Lage) ist der erste
 richtig und einer der drei Vorschläge bei 18; etwa 4 Sekunden pro Teil auf einem Mac. Der Testsatz ist klein,
 und gleichförmige Teile bleiben der schwierige Fall.
 
+## Energiebedarf
+
+Alles läuft auf dem iPhone: kein Server, keine Cloud, kein Netzzugang, kein neuronales Netz, sondern
+klassische Bildverarbeitung mit OpenCV. Die Zeitmessung je Schritt in `pk-eval` zeigte, dass eine
+zusätzliche Suchrunde für unsichere Teile 26 s pro Teil kostete und kein Ergebnis änderte; sie wurde
+durch einen Vergleich in Ausschnitten ersetzt (etwa 1 s). Die Zeit pro Teil sank von 12 s auf 4 s bei
+gleicher Trefferquote. SIFT in Kacheln senkte den Speicherbedarf beim Vorbereiten eines Motivs von etwa
+2 GB auf 200 MB. Einzelheiten, Lehren und die nächsten Messungen: [`docs/energy.md`](docs/energy.md).
+
 ## Aufbau
 
 | Ordner | Inhalt |
@@ -44,6 +53,7 @@ und gleichförmige Teile bleiben der schwierige Fall.
 | `Puzzleknecht.xcodeproj`, `Puzzleknecht/` | iOS-App (SwiftUI, SwiftData, ab iOS 17), Deutsch und Englisch |
 | `PuzzleknechtCore/` | Swift-Package mit dem Verfahren, Unit-Tests und dem Prüfwerkzeug `pk-eval` |
 | `prototyp/` | Machbarkeitstest in Python/OpenCV, siehe `prototyp/README.md` |
+| `docs/energy.md` | Energiebedarf: Entscheidungen, Messungen, Änderungen (fortlaufend) |
 | `tools/make_icon.py` | Zeichnet das App-Symbol |
 
 ## Bauen und prüfen
