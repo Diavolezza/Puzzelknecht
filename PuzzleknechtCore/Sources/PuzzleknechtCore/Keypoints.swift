@@ -113,10 +113,22 @@ public final class PosterKeypoints: @unchecked Sendable {
     /// nicht überlappenden Ausschnitts verlangt. Bei gleichförmigen Teilen (Wasser, Himmel) findet es nichts.
     /// - Parameters:
     ///   - centers: Körpermitten im Motiv in Pixeln
-    /// - Returns: stimmige Bildpunkte je Ausschnitt
+    /// Ergebnis für einen Ausschnitt: stimmige Bildpunkte und, falls gefunden, die Lage der Körpermitte
+    /// des Teils im Motiv in Zellen (wie `FreeSearchIndex.Hit.row/col`, vor der Kalibrierung).
+    public struct LocalMatch {
+        public var inliers = 0
+        public var foundRow: Double?
+        public var foundCol: Double?
+        /// Lage des Teils wie `Hit.orientation`, aus der Drehung der Abbildung
+        public var orientation: Int?
+    }
+
+    /// - Returns: je Ausschnitt die stimmigen Bildpunkte und die genaue Lage des Teils. Die Lage stammt
+    ///   aus der Abbildung der Bildpunkte, nicht aus der Mitte des Ausschnitts: Ausschnitte benachbarter
+    ///   Zellen überlappen, und ohne genaue Lage landete das Teil sonst in der Nachbarzelle.
     public func localInliers(_ o: PreparedPiece.Orientation, centers: [Point2], cellW: Double, cellH: Double,
-                             upscale: Double = 3) -> [Int] {
-        var result = [Int](repeating: 0, count: centers.count)
+                             upscale: Double = 3) -> [LocalMatch] {
+        var result = [LocalMatch](repeating: LocalMatch(), count: centers.count)
         let bw = Double(max(1, o.body.width)), bh = Double(max(1, o.body.height))
         let f = upscale * ((cellW / bw) * (cellH / bh)).squareRoot()
         let pw = max(8, Int((Double(o.image.width) * f).rounded()))
@@ -163,7 +175,13 @@ public final class PosterKeypoints: @unchecked Sendable {
             }
             guard src.count >= Self.minInliers,
                   let fit = Similarity.ransac(src: src, dst: dst, threshold: 8, scales: 0.75...1.33) else { continue }
-            result[n] = fit.inliers
+            // Körpermitte des Teils (im vergrößerten Teilbild) in den Ausschnitt und zurück ins Motiv
+            let pc = fit.model.apply(Point2(x: o.body.centerX * Double(pw) / Double(o.image.width),
+                                            y: o.body.centerY * Double(ph) / Double(o.image.height)))
+            let px = Double(x0) + pc.x / upscale, py = Double(y0) + pc.y / upscale
+            let k = ((Int((-fit.model.angleDegrees / 90).rounded()) % 4) + 4) % 4
+            result[n] = LocalMatch(inliers: fit.inliers, foundRow: py / cellH - 0.5, foundCol: px / cellW - 0.5,
+                                   orientation: k)
         }
         return result
     }

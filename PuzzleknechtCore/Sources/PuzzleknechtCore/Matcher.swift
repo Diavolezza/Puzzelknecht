@@ -279,13 +279,17 @@ public enum Matcher {
                 let h = perCell[i]!
                 return Point2(x: (h.col + 0.5) * poster.cellW, y: (h.row + 0.5) * poster.cellH)
             }
-            let inliers = kp.localInliers(piece.orientations[0], centers: centers,
+            let matches = kp.localInliers(piece.orientations[0], centers: centers,
                                           cellW: poster.cellW, cellH: poster.cellH)
+            let inliers = matches.map(\.inliers)
             if let w = PosterKeypoints.localWinner(inliers, cells: cells.map { poster.grid.cell(at: $0) }) {
                 let h = perCell[cells[w]]!
-                let (r, c) = poster.grid.cell(at: cells[w])
-                let local = PosterKeypoints.Hit(row: r, col: c, orientation: h.orientation, inliers: inliers[w],
-                                                scaleRatio: 1, foundRow: h.row, foundCol: h.col)
+                let m = matches[w]
+                // Genaue Lage aus den Bildpunkten; nur ohne sie die Lage der freien Suche
+                let fr = m.foundRow ?? h.row, fc = m.foundCol ?? h.col
+                let (r, c) = calibration.cell(row: fr, col: fc)
+                let local = PosterKeypoints.Hit(row: r, col: c, orientation: m.orientation ?? h.orientation,
+                                                inliers: inliers[w], scaleRatio: 1, foundRow: fr, foundCol: fc)
                 let thoroughDone = result.thoroughDone
                 result = rank(piece, hits: hits, keypointHit: local, in: poster,
                               excluded: excluded, calibration: calibration, keypointCrossChecked: true)
