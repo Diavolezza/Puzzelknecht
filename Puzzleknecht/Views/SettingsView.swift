@@ -89,6 +89,9 @@ struct SettingsView: View {
                             Label("Statistik an den Entwickler senden", systemImage: "chart.bar")
                         }
                     }
+                    Label("Läuft ganz auf dem iPhone: kein Server, kein Netz, keine KI-Rechenzentren.",
+                          systemImage: "leaf")
+                        .foregroundStyle(Theme.ink)
                     HStack {
                         Text("Version")
                         Spacer()

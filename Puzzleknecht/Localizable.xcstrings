@@ -1249,6 +1249,22 @@
         }
       }
     },
+    "Läuft ganz auf dem iPhone: kein Server, kein Netz, keine KI-Rechenzentren." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft ganz auf dem iPhone: kein Server, kein Netz, keine KI-Rechenzentren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs entirely on the iPhone: no server, no network, no AI data centres."
+          }
+        }
+      }
+    },
     "liegt schon richtig" : {
       "localizations" : {
         "de" : {
