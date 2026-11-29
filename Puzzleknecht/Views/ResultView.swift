@@ -16,7 +16,9 @@ struct ResultView: View {
     @State private var index = 0
     @State private var revealed = false
     @State private var zoomed = false
-    @State private var diagnosis: [URL] = []
+    @State private var showDiagnosis = false
+    /// Wurde eine Antwort gegeben (Passt / Keiner passt)? Sonst zählt das Schließen als „ohne Antwort“.
+    @State private var answered = false
 
     private var candidates: [Candidate] { match.result.candidates }
     private var current: Candidate? { candidates.indices.contains(index) ? candidates[index] : nil }
@@ -66,7 +68,12 @@ struct ResultView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Schließen") { dismiss() } }
             }
-            .task { diagnosis = DiagnosisExport.files(puzzle: puzzle, match: match) }
+            .sheet(isPresented: $showDiagnosis) {
+                DiagnosisView(puzzle: puzzle, match: match, poster: poster)
+            }
+            .onDisappear {
+                if !answered { log(.closed) }
+            }
             // Bei unsicherem Ergebnis gleich die Stellen zeigen: sonst sähen die drei Vorschläge gleich aus
             .onAppear { revealed = hintMode == .exact || uncertain }
             .fullScreenCover(isPresented: $zoomed) {
@@ -207,14 +214,14 @@ struct ResultView: View {
             .font(.footnote)
             .foregroundStyle(Theme.secondary)
         // Für Rückmeldungen an den Entwickler, bewusst unauffällig
-        if !diagnosis.isEmpty {
-            ShareLink(items: diagnosis) {
-                Label("Diagnose an den Entwickler senden", systemImage: "square.and.arrow.up")
-            }
-            .font(.footnote)
-            .foregroundStyle(Theme.secondary)
-            .padding(.top, 8)
+        Button {
+            showDiagnosis = true
+        } label: {
+            Label("Diagnose an den Entwickler senden", systemImage: "square.and.arrow.up")
         }
+        .font(.footnote)
+        .foregroundStyle(Theme.secondary)
+        .padding(.top, 8)
     }
 
     /// Drehung gegenüber der Lage beim Fotografieren (oben im Foto = oben im Puzzle).
@@ -226,6 +233,12 @@ struct ResultView: View {
         case 180: Label("auf den Kopf (180°)", systemImage: "arrow.2.circlepath")
         default: Label("liegt schon richtig", systemImage: "checkmark")
         }
+    }
+
+    /// Ausgang der Suche fürs Protokoll auf dem Gerät (ohne Fotos)
+    private func log(_ outcome: UsageLog.Outcome) {
+        UsageLog.record(outcome, topProbability: candidates.first?.probability ?? 0,
+                        pieceCount: puzzle.pieceCount, scattered: scattered)
     }
 
     /// Feste Leiste unten: Umschalter für die Vorschläge und der Hauptknopf
@@ -252,6 +265,8 @@ struct ResultView: View {
             Button {
                 let wasPlaced = puzzle.isPlaced(row: c.row, col: c.col)
                 puzzle.confirm(c)
+                answered = true
+                log([.suggestion1, .suggestion2, .suggestion3][min(index, 2)])
                 onConfirm(c, wasPlaced)
                 dismiss()
             } label: {
@@ -259,6 +274,13 @@ struct ResultView: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.pkPrimary)
+            Button("Keiner der Vorschläge passt") {
+                answered = true
+                log(.none)
+                dismiss()
+            }
+            .font(.footnote)
+            .foregroundStyle(Theme.secondary)
         } else {
             Button {
                 withAnimation { revealed = true }

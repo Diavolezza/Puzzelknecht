@@ -8,6 +8,8 @@ struct PuzzleListView: View {
     @Environment(\.modelContext) private var context
     @State private var showNew = false
     @State private var showSettings = false
+    @AppStorage("onboardingShown") private var onboardingShown = false
+    @State private var showOnboarding = false
     @State private var toDelete: Puzzle?
 
     var body: some View {
@@ -62,6 +64,13 @@ struct PuzzleListView: View {
             }
             .sheet(isPresented: $showNew) { NewPuzzleView() }
             .sheet(isPresented: $showSettings) { SettingsView() }
+            .fullScreenCover(isPresented: $showOnboarding) { OnboardingView() }
+            .onAppear {
+                if !onboardingShown {
+                    onboardingShown = true
+                    showOnboarding = true
+                }
+            }
         }
     }
 }

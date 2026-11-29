@@ -74,6 +74,8 @@ The app: open `Puzzleknecht.xcodeproj` in Xcode 16 or later, choose an iPhone, r
 A file name containing `r<row>c<column>` (counted from 1, e.g. `sky_r2c31.jpg`) gives the true position;
 `pk-eval` then counts hits and prints the time per step.
 
+A diagnosis report sent from the app (“Send diagnosis”) is a ZIP with the picture and the piece photo; if the tester knew the right spot, it is in the file name, so the unpacked folder works as a test set as it is.
+
 The test photos are not in the repository: the rights to the puzzle pictures belong to their publishers
 and illustrators. To test yourself, put a picture and a folder of piece photos into a subfolder of
 `prototyp/testdaten/` (ignored by git).

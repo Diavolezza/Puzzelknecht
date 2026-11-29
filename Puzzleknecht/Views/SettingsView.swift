@@ -3,6 +3,8 @@ import SwiftUI
 struct SettingsView: View {
     @AppStorage("hintMode") private var hintMode: HintMode = .stepwise
     @Environment(\.dismiss) private var dismiss
+    @State private var showOnboarding = false
+    @State private var statistics: URL?
 
     var body: some View {
         NavigationStack {
@@ -77,6 +79,31 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Button {
+                        showOnboarding = true
+                    } label: {
+                        Label("Einführung zeigen", systemImage: "questionmark.circle")
+                    }
+                    if let statistics {
+                        ShareLink(item: statistics) {
+                            Label("Statistik an den Entwickler senden", systemImage: "chart.bar")
+                        }
+                    }
+                    HStack {
+                        Text("Version")
+                        Spacer()
+                        Text(verbatim: AppInfo.version)
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.secondary)
+                    }
+                } header: {
+                    Text("Über die App").pkLabel()
+                } footer: {
+                    Text("Die Statistik zählt nur, wie oft Vorschlag 1, 2 oder 3 gepasst hat. Sie enthält keine Fotos und bleibt auf dem iPhone, bis du sie selbst sendest.")
+                }
+                .pkSection()
+
+                Section {
                     Text("Alle Fotos werden nur auf diesem iPhone verarbeitet und gespeichert.")
                         .font(.footnote)
                         .foregroundStyle(Theme.secondary)
@@ -84,6 +111,8 @@ struct SettingsView: View {
                 .pkSection()
             }
             .pkForm()
+            .fullScreenCover(isPresented: $showOnboarding) { OnboardingView() }
+            .task { statistics = UsageLog.exportFile() }
             .navigationTitle("Einstellungen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

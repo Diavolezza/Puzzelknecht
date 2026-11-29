@@ -76,6 +76,8 @@ Optionen von `pk-eval`:
 Enthält ein Dateiname `r<Reihe>c<Spalte>` (ab 1 gezählt, z. B. `himmel_r2c31.jpg`), kennt `pk-eval` die
 richtige Lage, zählt die Treffer und gibt die Zeit je Schritt aus.
 
+Ein Diagnosebericht aus der App („Diagnose senden“) ist ein ZIP mit Motiv und Teilfoto; kannte der Tester die richtige Stelle, steht sie im Dateinamen, so dass der entpackte Ordner unverändert als Testsatz dient.
+
 Die Testfotos liegen nicht im Repository: Die Rechte an den Puzzlemotiven liegen bei Verlag und Illustrator.
 Wer selbst testet, legt ein Motiv und einen Ordner mit Teilfotos in einen Unterordner von
 `prototyp/testdaten/` (von git ignoriert).

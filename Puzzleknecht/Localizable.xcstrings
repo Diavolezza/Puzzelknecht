@@ -177,6 +177,22 @@
         }
       }
     },
+    "Auch ohne die richtige Stelle hilft der Bericht. Kennst du sie, wird daraus ein Testfall, an dem sich die App verbessern lässt." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch ohne die richtige Stelle hilft der Bericht. Kennst du sie, wird daraus ein Testfall, an dem sich die App verbessern lässt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The report helps even without the right spot. If you know it, the report becomes a test case for improving the app."
+          }
+        }
+      }
+    },
     "Auf dem Foto wurde kein Puzzleteil erkannt. Am besten das Teil einzeln auf einen einfarbigen Untergrund legen und von oben fotografieren." : {
       "localizations" : {
         "de" : {
@@ -269,6 +285,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Area"
+          }
+        }
+      }
+    },
+    "Bericht senden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bericht senden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send report"
           }
         }
       }
@@ -497,6 +529,54 @@
         }
       }
     },
+    "Diagnose senden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnose senden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send diagnosis"
+          }
+        }
+      }
+    },
+    "Die App zeigt Reihe und Spalte, die Stelle im Motiv und wie das Teil gedreht werden muss. Ist sie unsicher, auch Vorschlag 2 und 3 ansehen. Passt das Teil, „Passt“ tippen: Dann wird die Stelle nicht mehr vorgeschlagen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App zeigt Reihe und Spalte, die Stelle im Motiv und wie das Teil gedreht werden muss. Ist sie unsicher, auch Vorschlag 2 und 3 ansehen. Passt das Teil, „Passt“ tippen: Dann wird die Stelle nicht mehr vorgeschlagen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app shows the row and column, the spot in the picture and how to turn the piece. If it is unsure, also look at suggestions 2 and 3. If the piece fits, tap “Fits”: the spot will not be suggested again."
+          }
+        }
+      }
+    },
+    "Die Statistik zählt nur, wie oft Vorschlag 1, 2 oder 3 gepasst hat. Sie enthält keine Fotos und bleibt auf dem iPhone, bis du sie selbst sendest." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Statistik zählt nur, wie oft Vorschlag 1, 2 oder 3 gepasst hat. Sie enthält keine Fotos und bleibt auf dem iPhone, bis du sie selbst sendest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The statistics only count how often suggestion 1, 2 or 3 fitted. They contain no photos and stay on the iPhone until you send them yourself."
+          }
+        }
+      }
+    },
     "Die Stelle im Motiv" : {
       "localizations" : {
         "de" : {
@@ -593,6 +673,38 @@
         }
       }
     },
+    "Ein einzelnes Teil auf einen einfarbigen Untergrund legen und von oben fotografieren. Das iPhone so halten, dass oben im Foto auch oben im Puzzle ist." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein einzelnes Teil auf einen einfarbigen Untergrund legen und von oben fotografieren. Das iPhone so halten, dass oben im Foto auch oben im Puzzle ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put a single piece on a plain background and photograph it from above. Hold the iPhone so that the top of the photo is the top of the puzzle."
+          }
+        }
+      }
+    },
+    "Einführung zeigen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einführung zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show introduction"
+          }
+        }
+      }
+    },
     "Einstellungen" : {
       "localizations" : {
         "de" : {
@@ -605,6 +717,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings"
+          }
+        }
+      }
+    },
+    "Enthält das Motiv, das Foto des Teils und die Vorschläge der App, als ZIP-Datei. Zum Beispiel per Mail oder Nachricht an den Entwickler schicken." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enthält das Motiv, das Foto des Teils und die Vorschläge der App, als ZIP-Datei. Zum Beispiel per Mail oder Nachricht an den Entwickler schicken."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contains the picture, the photo of the piece and the app's suggestions as a ZIP file. Send it to the developer by mail or message, for example."
           }
         }
       }
@@ -1105,6 +1233,22 @@
         }
       }
     },
+    "Keiner der Vorschläge passt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keiner der Vorschläge passt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None of the suggestions fits"
+          }
+        }
+      }
+    },
     "liegt schon richtig" : {
       "localizations" : {
         "de" : {
@@ -1117,6 +1261,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "already the right way up"
+          }
+        }
+      }
+    },
+    "Los geht’s" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los geht’s"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let’s go"
           }
         }
       }
@@ -1473,6 +1633,22 @@
         }
       }
     },
+    "Poster oder Schachtel flach hinlegen und das ganze Motiv senkrecht von oben fotografieren, hell und gleichmäßig ausgeleuchtet. Dann Teilezahl und Format wählen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poster oder Schachtel flach hinlegen und das ganze Motiv senkrecht von oben fotografieren, hell und gleichmäßig ausgeleuchtet. Dann Teilezahl und Format wählen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lay the poster or box flat and photograph the whole picture straight from above, in bright and even light. Then choose the piece count and format."
+          }
+        }
+      }
+    },
     "Puzzle" : {
       "localizations" : {
         "de" : {
@@ -1613,6 +1789,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Row"
+          }
+        }
+      }
+    },
+    "Reihe %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reihe %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Row %lld"
           }
         }
       }
@@ -1777,6 +1969,22 @@
         }
       }
     },
+    "Spalte %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spalte %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Column %lld"
+          }
+        }
+      }
+    },
     "Spalten" : {
       "localizations" : {
         "de" : {
@@ -1793,6 +2001,22 @@
         }
       }
     },
+    "Statistik an den Entwickler senden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistik an den Entwickler senden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send statistics to the developer"
+          }
+        }
+      }
+    },
     "Stelle" : {
       "localizations" : {
         "de" : {
@@ -1805,6 +2029,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spot"
+          }
+        }
+      }
+    },
+    "Stelle ablesen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stelle ablesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read the spot"
+          }
+        }
+      }
+    },
+    "Stelle antippen, dann genau einstellen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stelle antippen, dann genau einstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the spot, then fine-tune"
           }
         }
       }
@@ -1937,6 +2193,38 @@
         }
       }
     },
+    "Über die App" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über die App"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About the app"
+          }
+        }
+      }
+    },
+    "Überspringen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überspringen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        }
+      }
+    },
     "Unsicher, schau dir auch die anderen Vorschläge an" : {
       "localizations" : {
         "de" : {
@@ -1965,6 +2253,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unsure. The piece is probably in the area marked orange; the stronger the colour, the more likely. The suggestions are the best spots in it."
+          }
+        }
+      }
+    },
+    "Version" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
           }
         }
       }
@@ -2033,6 +2337,54 @@
         }
       }
     },
+    "Weiß ich" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiß ich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I know"
+          }
+        }
+      }
+    },
+    "Weiß ich nicht" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiß ich nicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't know"
+          }
+        }
+      }
+    },
+    "Weiter" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        }
+      }
+    },
     "Weiter weg – das Teil muss ganz ins Bild" : {
       "localizations" : {
         "de" : {
@@ -2061,6 +2413,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "More apps by the same developer"
+          }
+        }
+      }
+    },
+    "Wo gehört das Teil hin?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo gehört das Teil hin?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where does the piece go?"
           }
         }
       }
