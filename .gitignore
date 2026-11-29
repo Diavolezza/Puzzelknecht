@@ -22,3 +22,6 @@ prototyp/testdaten/**/*.png
 # Swift Package Manager
 .build/
 .swiftpm/
+# Diagnoseberichte aus der App (enthalten Motiv und Teilfotos)
+prototyp/testdaten/**/*.txt
+prototyp/testdaten/**/*.zip
