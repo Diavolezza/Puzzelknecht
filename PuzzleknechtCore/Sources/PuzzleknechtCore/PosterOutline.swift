@@ -73,6 +73,59 @@ public enum PosterOutline {
         return [tl.p, tr.p, br.p, bl.p]
     }
 
+    /// Maske eines einzelnen Teils über den Farbabstand zum Untergrund – Ersatz, wenn das gelernte
+    /// Freistellen von Vision nicht verfügbar ist (Simulator) oder nichts findet. Liefert die Maske in der
+    /// Größe von `image` oder nil, wenn keine passende Fläche (1 bis 60 % des Bilds, nicht am Rand) da ist.
+    public static func pieceMask(in image: RGBImage, workingSize: Int = 500) -> Plane? {
+        let s = min(1, Double(workingSize) / Double(max(image.width, image.height)))
+        let w = max(8, Int(Double(image.width) * s)), h = max(8, Int(Double(image.height) * s))
+        let small = image.resized(width: w, height: h).gaussianBlurred(sigma: 1)
+        let (L, A, B) = lab(small)
+        let b = max(3, Int(0.02 * Double(min(w, h))))
+        var border: [Int] = []
+        for y in 0..<h {
+            for x in 0..<w where x < b || y < b || x >= w - b || y >= h - b { border.append(y * w + x) }
+        }
+        let centers = tableColors(border.map { (L[$0], A[$0], B[$0]) })
+        func dist(_ i: Int) -> Float {
+            var best = Float.infinity
+            for c in centers {
+                let dl = L[i] - c.0, da = A[i] - c.1, db = B[i] - c.2
+                best = min(best, dl * dl + da * da + db * db)
+            }
+            return best.squareRoot()
+        }
+        let bd = border.map(dist).sorted()
+        // 90. Perzentil des Rands: Schatten und Lichtverlauf des Untergrunds gelten noch als Untergrund
+        let thr = max(12, 1.5 * bd[min(bd.count - 1, Int(0.9 * Double(bd.count)))])
+        var mask = Plane(width: w, height: h)
+        for i in 0..<(w * h) where dist(i) > thr { mask.data[i] = 1 }
+        let k = max(3, Int(0.012 * Double(min(w, h))) | 1)
+        mask = eroded(dilated(mask, k), k)
+        mask = dilated(eroded(mask, k), k)
+        guard let comp = largestComponent(mask) else { return nil }
+        let share = Double(comp.count) / Double(w * h)
+        guard share > 0.01, share < 0.6 else { return nil }
+        var out = Plane(width: w, height: h)
+        for i in comp { out.data[i] = 1 }
+        // Löcher im Teil (helle Stellen im Motiv, die wie der Tisch aussehen) füllen: alles, was nicht vom
+        // Rand aus über Untergrund erreichbar ist, gehört zum Teil.
+        let inv = out.mapped { $0 > 0.5 ? 0 : 1 }
+        var outside = [Bool](repeating: false, count: w * h)
+        var stack = [Int]()
+        for i in border where inv.data[i] > 0.5 && !outside[i] { outside[i] = true; stack.append(i) }
+        while let i = stack.popLast() {
+            let x = i % w, y = i / w
+            for (nx, ny) in [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)] where nx >= 0 && ny >= 0 && nx < w && ny < h {
+                let j = ny * w + nx
+                if inv.data[j] > 0.5 && !outside[j] { outside[j] = true; stack.append(j) }
+            }
+        }
+        for i in 0..<(w * h) where !outside[i] { out.data[i] = 1 }
+        guard let box = out.boundingBox, box.x0 > 0, box.y0 > 0, box.x1 < w, box.y1 < h else { return nil }
+        return out.resized(width: image.width, height: image.height).thresholded()
+    }
+
     /// Bis zu vier Tischfarben aus den Randpixeln (k-Means, Startwerte nach Helligkeit, deterministisch).
     static func tableColors(_ px: [(Float, Float, Float)], k: Int = 4, minShare: Float = 0.05) -> [(Float, Float, Float)] {
         guard !px.isEmpty else { return [] }

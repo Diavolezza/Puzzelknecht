@@ -1,0 +1,19 @@
+/* Puzzleknecht web pages: plain like the app ("Raster"), light or dark as the system is set. No external fonts or scripts. */
+:root { --ink: #111111; --paper: #ffffff; --secondary: #5e5e5a; --hairline: #d6d6d2; --accent: #e8772e; }
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #f2f0ed; --paper: #141518; --secondary: #a7a39d; --hairline: #34373d; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid var(--ink); padding-bottom: 16px; }
+header img { width: 56px; height: 56px; border-radius: 12px; }
+h1 { font-size: 28px; margin: 0; flex: 1; }
+nav a { margin-left: 14px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+h2 { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--secondary); margin: 40px 0 8px; }
+h3 { font-size: 18px; margin: 24px 0 4px; }
+a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+section.lang { border-top: 1px solid var(--hairline); margin-top: 32px; }
+.dim { color: var(--secondary); font-size: 15px; }
+ul { padding-left: 22px; }
+li { margin: 4px 0; }

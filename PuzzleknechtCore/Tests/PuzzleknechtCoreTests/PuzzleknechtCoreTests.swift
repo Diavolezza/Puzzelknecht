@@ -372,3 +372,35 @@ final class GridGuessTests: XCTestCase {
         XCTAssertEqual(PuzzleGrid.guess(pieceCount: 1000, aspect: 48.5 / 68.0), PuzzleGrid(rows: 40, cols: 25))
     }
 }
+
+final class PieceMaskTests: XCTestCase {
+    /// Buntes Teil mit hellem Fleck auf grauem, leicht verlaufendem Tisch
+    func testPieceOnPlainTable() {
+        let w = 400, h = 300
+        var img = RGBImage(width: w, height: h)
+        for y in 0..<h {
+            for x in 0..<w {
+                let i = y * w + x
+                let t = Float(200 + x / 40)   // Lichtverlauf
+                img.r.data[i] = t; img.g.data[i] = t; img.b.data[i] = t - 5
+                let dx = x - 200, dy = y - 150
+                if abs(dx) < 60 && abs(dy) < 50 || (dx - 75) * (dx - 75) + dy * dy < 225 {
+                    img.r.data[i] = 40; img.g.data[i] = 70; img.b.data[i] = 150
+                    if abs(dx) < 10 && abs(dy) < 10 { img.r.data[i] = t; img.g.data[i] = t; img.b.data[i] = t - 5 }
+                }
+            }
+        }
+        let m = PosterOutline.pieceMask(in: img)
+        XCTAssertNotNil(m)
+        guard let m, let box = m.boundingBox else { return }
+        XCTAssertEqual(box.x0, 140, accuracy: 4)
+        XCTAssertEqual(box.x1, 290, accuracy: 4)
+        XCTAssertEqual(box.y0, 100, accuracy: 4)
+        XCTAssertEqual(box.y1, 200, accuracy: 4)
+        XCTAssertEqual(m[x: 200, y: 150], 1)   // der helle Fleck gehört zum Teil
+    }
+
+    func testNothingOnTheTable() {
+        XCTAssertNil(PosterOutline.pieceMask(in: RGBImage(width: 200, height: 200, repeating: 180)))
+    }
+}

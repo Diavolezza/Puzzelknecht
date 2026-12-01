@@ -10,6 +10,10 @@ suggestions; pieces already placed drop out. Everything runs on the iPhone; the 
 
 The app speaks German when the iPhone is set to German, and English otherwise.
 
+No puzzle at hand? "Try the sample" opens Van Gogh's "The Starry Night" (public domain) as a 300-piece
+puzzle with three piece photos to tap. The piece photos are drawn from the motif by
+`tools/sample/make_sample.py`, they are not photos of a real puzzle.
+
 ## How it finds a piece
 
 1. **Picture**: the poster or box is found against the table by colour distance (fallback: Vision's
@@ -53,6 +57,8 @@ measurements: [`docs/energy.md`](docs/energy.md).
 | `prototyp/` | Feasibility study in Python/OpenCV, see `prototyp/README.md` |
 | `docs/energy.md` | Energy efficiency: decisions, measurements, changes (running record) |
 | `tools/make_icon.py` | Draws the app icon |
+| `tools/sample/` | Builds the sample puzzle (public-domain paintings only) |
+| `tools/appstore/`, `docs/appstore/` | App Store: texts, web pages, upload, screenshots, API script (see `docs/appstore/release.md`) |
 
 ## Build and test
 

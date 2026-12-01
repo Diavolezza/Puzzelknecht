@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @AppStorage("hintMode") private var hintMode: HintMode = .stepwise
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
     @State private var showOnboarding = false
     @State private var statistics: URL?
 
@@ -83,6 +84,12 @@ struct SettingsView: View {
                         showOnboarding = true
                     } label: {
                         Label("Einführung zeigen", systemImage: "questionmark.circle")
+                    }
+                    Button {
+                        SamplePuzzle.create(in: context)
+                        dismiss()
+                    } label: {
+                        Label("Beispielpuzzle anlegen", systemImage: "puzzlepiece")
                     }
                     if let statistics {
                         ShareLink(item: statistics) {

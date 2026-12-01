@@ -273,6 +273,54 @@
         }
       }
     },
+    "Beispiel ausprobieren" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beispiel ausprobieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try the sample"
+          }
+        }
+      }
+    },
+    "Beispielpuzzle anlegen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beispielpuzzle anlegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the sample puzzle"
+          }
+        }
+      }
+    },
+    "Beispielteil %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beispielteil %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sample piece %lld"
+          }
+        }
+      }
+    },
     "Bereich" : {
       "localizations" : {
         "de" : {
@@ -497,6 +545,22 @@
         }
       }
     },
+    "Das Wrack der Minotaurus" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Wrack der Minotaurus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Wreck of the Minotaur"
+          }
+        }
+      }
+    },
     "Dein Teil" : {
       "localizations" : {
         "de" : {
@@ -509,6 +573,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your piece"
+          }
+        }
+      }
+    },
+    "Der Schrei" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schrei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Scream"
           }
         }
       }
@@ -1601,6 +1681,22 @@
         }
       }
     },
+    "Oder ein Beispielteil antippen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oder ein Beispielteil antippen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or tap a sample piece"
+          }
+        }
+      }
+    },
     "Öffnet den App Store" : {
       "localizations" : {
         "de" : {
@@ -2077,6 +2173,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap the spot, then fine-tune"
+          }
+        }
+      }
+    },
+    "Sternennacht" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sternennacht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Starry Night"
+          }
+        }
+      }
+    },
+    "Sternennacht (Beispiel)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sternennacht (Beispiel)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Starry Night (sample)"
           }
         }
       }

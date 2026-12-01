@@ -110,8 +110,38 @@ public enum Imaging {
 public enum PieceSegmentation {
     public enum Failure: Error { case noForeground }
 
-    /// Liefert den Ausschnitt um das Teil und seine Maske (0…1).
+    /// Liefert den Ausschnitt um das Teil und seine Maske (0…1). Zuerst mit Vision; schlägt das fehl
+    /// (im Simulator gibt es das gelernte Freistellen nicht) oder findet es nichts, über den Farbabstand
+    /// zum Untergrund.
     public static func extract(from cg: CGImage) throws -> (image: RGBImage, mask: Plane) {
+        do {
+            return try extractWithVision(from: cg)
+        } catch {
+            if let r = extractByColour(from: cg) { return r }
+            throw error
+        }
+    }
+
+    /// Ersatzweg ohne Vision: Maske auf einem verkleinerten Bild, dann Ausschnitt in voller Auflösung.
+    static func extractByColour(from cg: CGImage) -> (image: RGBImage, mask: Plane)? {
+        let small = Imaging.rgbImage(from: cg, maxSide: 1000)
+        guard let m = PosterOutline.pieceMask(in: small), let box = m.boundingBox else { return nil }
+        let f = Double(cg.width) / Double(small.width)
+        let bw = box.x1 - box.x0, bh = box.y1 - box.y0
+        let margin = Int(0.15 * Double(max(bw, bh)))
+        let sx0 = max(0, box.x0 - margin), sy0 = max(0, box.y0 - margin)
+        let sx1 = min(small.width, box.x1 + margin), sy1 = min(small.height, box.y1 + margin)
+        let x0 = Int(Double(sx0) * f), y0 = Int(Double(sy0) * f)
+        let x1 = min(cg.width, Int(Double(sx1) * f)), y1 = min(cg.height, Int(Double(sy1) * f))
+        guard x1 > x0, y1 > y0,
+              let crop = cg.cropping(to: CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)) else { return nil }
+        let img = Imaging.rgbImage(from: crop)
+        let mask = m.cropped(x: sx0, y: sy0, width: sx1 - sx0, height: sy1 - sy0)
+            .resized(width: img.width, height: img.height).thresholded()
+        return (img, mask)
+    }
+
+    static func extractWithVision(from cg: CGImage) throws -> (image: RGBImage, mask: Plane) {
         let request = VNGenerateForegroundInstanceMaskRequest()
         let handler = VNImageRequestHandler(cgImage: cg, options: [:])
         try handler.perform([request])

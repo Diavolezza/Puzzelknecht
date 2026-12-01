@@ -52,6 +52,18 @@ struct PuzzleDetailView: View {
                     }
                     .disabled(busy)
 
+                    if puzzle.isSample {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Oder ein Beispielteil antippen").pkLabel()
+                            HStack(spacing: 12) {
+                                ForEach(SamplePuzzle.pieces, id: \.self) { n in
+                                    SamplePieceButton(number: n) { find($0) }
+                                }
+                            }
+                        }
+                        .disabled(busy)
+                    }
+
                     if busy {
                         StepList(steps: steps.isEmpty ? [.segment] : steps)
                     }
@@ -135,6 +147,12 @@ struct PuzzleDetailView: View {
             // Motiv im Hintergrund vorbereiten, damit die erste Suche schneller ist
             let id = puzzle.id, grid = puzzle.grid
             await MatchingEngine.shared.prepare(id: id, posterData: data, grid: grid)
+            #if DEBUG
+            if Screenshots.active, Screenshots.scene == "result", puzzle.isSample, match == nil, !busy,
+               let piece = SamplePuzzle.pieceData(Screenshots.piece) {
+                find(piece)
+            }
+            #endif
         }
     }
 
@@ -210,5 +228,31 @@ struct PuzzleDetailView: View {
             }
             busy = false
         }
+    }
+}
+
+/// Eines der drei Beispielteile als Foto zum Antippen
+private struct SamplePieceButton: View {
+    let number: Int
+    let onImage: (Data) -> Void
+    @State private var data: Data?
+
+    var body: some View {
+        Button {
+            if let data { onImage(data) }
+        } label: {
+            Color.clear
+                .aspectRatio(1, contentMode: .fit)
+                .overlay {
+                    if let data, let image = UIImage(data: data) {
+                        Image(uiImage: image).resizable().scaledToFill().scaleEffect(1.8)
+                    }
+                }
+                .clipped()
+                .overlay(Rectangle().stroke(Theme.hairline, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Beispielteil \(number)"))
+        .task { data = SamplePuzzle.pieceData(number) }
     }
 }

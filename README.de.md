@@ -11,6 +11,10 @@ braucht kein Netz.
 
 Ist das iPhone auf Deutsch eingestellt, spricht die App Deutsch, sonst Englisch.
 
+Kein Puzzle zur Hand? „Beispiel ausprobieren“ öffnet die „Sternennacht“ von Van Gogh (gemeinfrei) als Puzzle
+mit 300 Teilen und drei Teilfotos zum Antippen. Die Teilfotos zeichnet `tools/sample/make_sample.py` aus dem
+Motiv, es sind keine Fotos eines echten Puzzles.
+
 ## Wie die App ein Teil findet
 
 1. **Motiv**: Poster oder Schachtel werden über den Farbabstand zum Tisch gefunden (Rückfall: Rechteckerkennung
@@ -55,6 +59,8 @@ gleicher Trefferquote. SIFT in Kacheln senkte den Speicherbedarf beim Vorbereite
 | `prototyp/` | Machbarkeitstest in Python/OpenCV, siehe `prototyp/README.md` |
 | `docs/energy.md` | Energiebedarf: Entscheidungen, Messungen, Änderungen (fortlaufend) |
 | `tools/make_icon.py` | Zeichnet das App-Symbol |
+| `tools/sample/` | Erzeugt das Beispielpuzzle (nur gemeinfreie Gemälde) |
+| `tools/appstore/`, `docs/appstore/` | App Store: Texte, Webseiten, Hochladen, Bildschirmfotos, API-Skript (siehe `docs/appstore/release.md`) |
 
 ## Bauen und prüfen
 

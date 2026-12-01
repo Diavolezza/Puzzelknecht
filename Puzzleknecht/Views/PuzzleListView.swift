@@ -11,9 +11,10 @@ struct PuzzleListView: View {
     @AppStorage("onboardingShown") private var onboardingShown = false
     @State private var showOnboarding = false
     @State private var toDelete: Puzzle?
+    @State private var path: [Puzzle] = []
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 if puzzles.isEmpty {
                     ContentUnavailableView {
@@ -21,9 +22,15 @@ struct PuzzleListView: View {
                     } description: {
                         Text("Fotografiere das Motiv von der Schachtel oder vom Poster. Danach zeigt dir die App für jedes fotografierte Teil, wo es hingehört.")
                     } actions: {
-                        Button("Neues Puzzle") { showNew = true }
-                            .buttonStyle(.pkPrimary)
-                            .frame(width: 260)
+                        VStack(spacing: 12) {
+                            Button("Neues Puzzle") { showNew = true }
+                                .buttonStyle(.pkPrimary)
+                            Button("Beispiel ausprobieren") {
+                                if let p = SamplePuzzle.create(in: context) { path = [p] }
+                            }
+                            .buttonStyle(.pkOutline)
+                        }
+                        .frame(width: 260)
                     }
                 } else {
                     List {
@@ -66,6 +73,12 @@ struct PuzzleListView: View {
             .sheet(isPresented: $showSettings) { SettingsView() }
             .fullScreenCover(isPresented: $showOnboarding) { OnboardingView() }
             .onAppear {
+                #if DEBUG
+                if Screenshots.active {
+                    if let sample = Screenshots.seed(context), Screenshots.scene != "list" { path = [sample] }
+                    return
+                }
+                #endif
                 if !onboardingShown {
                     onboardingShown = true
                     showOnboarding = true

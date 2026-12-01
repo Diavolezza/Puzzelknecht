@@ -19,6 +19,8 @@ final class Puzzle {
     /// Sicher gefundene und bestätigte Teile mit gefundener Lage (JSON von [GridCalibration.Observation]);
     /// daraus bestimmt die App den Versatz zwischen Motiv und Puzzle.
     var calibrationData: Data = Data()
+    /// Das mitgelieferte Beispielpuzzle (zeigt die Beispielteile zum Antippen)
+    var isSample: Bool = false
 
     init(name: String, pieceCount: Int, grid: PuzzleGrid, posterData: Data) {
         self.name = name
