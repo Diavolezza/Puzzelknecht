@@ -397,7 +397,7 @@ final class PieceMaskTests: XCTestCase {
         XCTAssertEqual(box.x1, 290, accuracy: 4)
         XCTAssertEqual(box.y0, 100, accuracy: 4)
         XCTAssertEqual(box.y1, 200, accuracy: 4)
-        XCTAssertEqual(m[x: 200, y: 150], 1)   // der helle Fleck gehört zum Teil
+        XCTAssertEqual(m[200, 150], 1)   // der helle Fleck gehört zum Teil
     }
 
     func testNothingOnTheTable() {
