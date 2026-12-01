@@ -91,6 +91,13 @@ struct SettingsView: View {
                     } label: {
                         Label("Beispielpuzzle anlegen", systemImage: "puzzlepiece")
                     }
+                    ShareLink(item: AppInfo.appStoreURL,
+                              message: Text("Puzzleknecht zeigt, wo ein Puzzleteil hingehört.")) {
+                        Label("Puzzleknecht weiterempfehlen", systemImage: "square.and.arrow.up")
+                    }
+                    Link(destination: AppInfo.reviewURL) {
+                        Label("Im App Store bewerten", systemImage: "star")
+                    }
                     if let statistics {
                         ShareLink(item: statistics) {
                             Label("Statistik an den Entwickler senden", systemImage: "chart.bar")

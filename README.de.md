@@ -1,6 +1,6 @@
 # Puzzleknecht – wo gehört das Teil hin?
 
-[English](README.md) · **Deutsch**
+[English](README.md) · **Deutsch** · [App Store](https://apps.apple.com/de/app/id6840569304)
 
 <img src="Puzzleknecht/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="App-Symbol: orangefarbenes Puzzle mit Lücke, Lupe" width="128" align="right">
 

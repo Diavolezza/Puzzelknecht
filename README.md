@@ -1,6 +1,6 @@
 # Puzzleknecht – where does this piece go?
 
-**English** · [Deutsch](README.de.md)
+**English** · [Deutsch](README.de.md) · [App Store](https://apps.apple.com/app/id6840569304)
 
 <img src="Puzzleknecht/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="App icon: orange jigsaw puzzle with a gap, magnifying glass" width="128" align="right">
 

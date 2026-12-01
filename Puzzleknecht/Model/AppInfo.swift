@@ -2,6 +2,10 @@ import Foundation
 
 /// Version und Gerät, für die Einstellungen und für Berichte an den Entwickler.
 enum AppInfo {
+    /// Puzzleknecht im App Store
+    static let appStoreURL = URL(string: "https://apps.apple.com/app/id6840569304")!
+    static let reviewURL = URL(string: "https://apps.apple.com/app/id6840569304?action=write-review")!
+
     static var version: String {
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         let b = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"

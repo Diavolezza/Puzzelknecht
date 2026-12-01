@@ -1153,6 +1153,22 @@
         }
       }
     },
+    "Im App Store bewerten" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im App Store bewerten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate in the App Store"
+          }
+        }
+      }
+    },
     "Im ganzen Motiv suchen" : {
       "localizations" : {
         "de" : {
@@ -1837,6 +1853,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puzzleknecht"
+          }
+        }
+      }
+    },
+    "Puzzleknecht weiterempfehlen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzleknecht weiterempfehlen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommend Puzzleknecht"
+          }
+        }
+      }
+    },
+    "Puzzleknecht zeigt, wo ein Puzzleteil hingehört." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzleknecht zeigt, wo ein Puzzleteil hingehört."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzleknecht shows where a jigsaw piece belongs."
           }
         }
       }
