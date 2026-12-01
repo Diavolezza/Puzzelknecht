@@ -20,7 +20,7 @@ Usage (from the repository root):
 Options can be combined, e.g. --apply --screenshots --build 261201.1530.
 Not possible through the API: App Privacy ("Data not collected"), which must be entered once on the web.
 """
-import base64, hashlib, json, os, pathlib, ssl, subprocess, sys, time, urllib.error, urllib.request
+import base64, hashlib, json, os, pathlib, re, ssl, subprocess, sys, time, urllib.error, urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import check  # noqa: E402  (texts from docs/appstore/metadata.md)
@@ -52,7 +52,9 @@ AGE_NONE = ["alcoholTobaccoOrDrugUseOrReferences", "contests", "gamblingSimulate
             "profanityOrCrudeHumor", "sexualContentGraphicAndNudity", "sexualContentOrNudity",
             "violenceCartoonOrFantasy", "violenceRealistic", "violenceRealisticProlongedGraphicOrSadistic"]
 AGE_NO = ["gambling", "unrestrictedWebAccess", "lootBox", "messagingAndChat", "parentalControls", "ageAssurance",
-          "userGeneratedContent", "advertising", "healthOrWellnessTopics"]
+          "userGeneratedContent", "advertising", "healthOrWellnessTopics", "socialMedia", "socialMediaAgeRestricted",
+          "datingAndRelationships", "sharedLocation"]
+AGE_SKIP = ("kidsAgeBand", "gracRatingClassificationNumber")   # no kids category; Korean game rating
 
 for name in ("puzzleknecht.json", "creepsmash.json"):
     cfg_file = pathlib.Path("~/.appstoreconnect").expanduser() / name
@@ -266,14 +268,27 @@ def apply(app):
         present = decl["data"]["attributes"]
         wanted = {k: "NONE" for k in AGE_NONE if k in present}
         wanted.update({k: False for k in AGE_NO if k in present})
-        unknown = [k for k, v in present.items() if k not in wanted and v is None
-                   and not k.lower().endswith(("override", "overridev2", "url")) and k != "kidsAgeBand"]
-        if soft("PATCH", f"/v1/ageRatingDeclarations/{decl['data']['id']}",
-                {"data": {"type": "ageRatingDeclarations", "id": decl["data"]["id"], "attributes": wanted}},
-                "age rating") is not None:
-            print(f"▸ age rating: {len(wanted)} answers none/no")
-        if unknown:
-            print(f"  ! age rating questions not answered by the script (answer on the web): {', '.join(unknown)}")
+        # Apple adds questions now and then: whatever the API asks for is answered with no / none
+        for _ in range(8):
+            try:
+                request("PATCH", f"/v1/ageRatingDeclarations/{decl['data']['id']}",
+                        {"data": {"type": "ageRatingDeclarations", "id": decl["data"]["id"], "attributes": wanted}})
+                print(f"▸ age rating: {len(wanted)} answers none/no")
+                break
+            except ApiError as e:
+                text = str(e)
+                missing = re.search(r"attribute '(\w+)'", text)
+                if missing and "must provide a value" in text and missing.group(1) not in wanted:
+                    wanted[missing.group(1)] = False
+                elif missing and missing.group(1) in wanted and wanted[missing.group(1)] is False:
+                    wanted[missing.group(1)] = "NONE"     # an enum, not a yes/no question
+                else:
+                    print(f"  ! age rating: {e}")
+                    break
+        open_questions = [k for k, v in present.items() if v is None and k not in wanted and k not in AGE_SKIP
+                          and not k.lower().endswith(("override", "overridev2", "url"))]
+        if open_questions:
+            print(f"  ! age rating questions not answered by the script (answer on the web): {', '.join(open_questions)}")
     else:
         print("  ! age rating: not found – answer the questionnaire on the web (everything none/no)")
 
@@ -446,7 +461,7 @@ def status(app):
         for s in sets:
             if s["attributes"]["screenshotDisplayType"] == SCREENSHOT_TYPE:
                 n = len(call("GET", f"/v1/appScreenshotSets/{s['id']}/appScreenshots")["data"])
-        print(f"  {locale}: texts ok, {n} screenshots (6.9\")")
+        print(f"  {locale}: texts ok (\"{loc['attributes']['description'][:45]}…\"), {n} screenshots (6.9\")")
         if n == 0:
             missing.append(f"screenshots {locale}")
     build = get_or_none(f"/v1/appStoreVersions/{vid}/build")
@@ -461,7 +476,22 @@ def status(app):
         missing.append("review contact")
     schedule = get_or_none(f"/v1/apps/{aid}/appPriceSchedule?include=manualPrices")
     has_price = bool(schedule and schedule.get("included"))
-    print(f"▸ price: {'set' if has_price else 'missing'}")
+    price = ""
+    if has_price:
+        sid = schedule["data"]["id"]
+        prices = get_or_none(f"/v1/appPriceSchedules/{sid}/manualPrices?include=appPricePoint&filter[territory]=USA")
+        points = [x for x in (prices or {}).get("included", []) if x["type"] == "appPricePoints"]
+        if points:
+            value = float(points[0]["attributes"]["customerPrice"])
+            price = " (free)" if value == 0 else f" (US$ {value:.2f} – not free!)"
+    print(f"▸ price: {'set' + price if has_price else 'missing'}")
+    info = find_app_info(aid)
+    decl = get_or_none(f"/v1/appInfos/{info['id']}/ageRatingDeclaration")
+    unanswered = [k for k, v in (decl or {}).get("data", {}).get("attributes", {}).items()
+                  if v is None and k not in AGE_SKIP and not k.lower().endswith(("override", "overridev2", "url"))]
+    print(f"▸ age rating: {'complete' if not unanswered else 'open: ' + ', '.join(unanswered)}")
+    if unanswered:
+        missing.append("age rating")
     if not has_price:
         missing.append("price")
     print("▸ App Privacy: cannot be read through the API – check on the web that it says \"Data Not Collected\"")
