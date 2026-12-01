@@ -121,10 +121,17 @@ def request(method, path, body=None, attempt=1):
             return request(method, path, body, attempt + 1)
         try:
             errors = json.loads(detail).get("errors", [])
-            detail = "; ".join(f"{x.get('title', '')}: {x.get('detail', '')}" for x in errors) or detail
+            lines = []
+            for x in errors:
+                lines.append(f"{x.get('title', '')}: {x.get('detail', '')}")
+                # Apple lists the actual reasons (e.g. a missing entry) under meta.associatedErrors
+                for where, subs in (x.get("meta", {}).get("associatedErrors") or {}).items():
+                    for sub in subs:
+                        lines.append(f"    – {sub.get('detail') or sub.get('title') or sub.get('code')}")
+            detail = "\n".join(lines) or detail
         except ValueError:
             pass
-        raise ApiError(f"{method} {path.split('?')[0]}: HTTP {e.code} – {detail[:800]}")
+        raise ApiError(f"{method} {path.split('?')[0]}: HTTP {e.code} – {detail[:3000]}")
 
 
 def call(method, path, body=None):
