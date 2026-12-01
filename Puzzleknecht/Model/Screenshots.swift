@@ -59,10 +59,6 @@ enum Screenshots {
             let town = r >= 9 && c >= 13
             return (border || sky || town) && !free.contains(i)
         }
-        // Versatz schon gelernt, wie nach ein paar bestätigten Teilen (sonst erscheint der Hinweis dazu)
-        sample.observations = [(2, 3), (4, 7), (11, 15), (13, 18)].map {
-            GridCalibration.Observation(foundRow: Double($0.0), foundCol: Double($0.1), row: $0.0, col: $0.1, weight: 2)
-        }
         return sample
     }
 }

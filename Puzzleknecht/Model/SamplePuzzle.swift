@@ -31,6 +31,11 @@ enum SamplePuzzle {
         guard let data = posterData() else { return nil }
         let p = Puzzle(name: name, pieceCount: pieceCount, grid: grid, posterData: data)
         p.isSample = true
+        // Die Teilfotos stammen aus genau diesem Motiv: Es gibt keinen Versatz zwischen Motiv und Puzzle.
+        // So zeigt schon das erste Beispielteil keinen Hinweis auf einen noch unbekannten Versatz.
+        p.observations = [(2, 3), (4, 7), (11, 15), (13, 18)].map {
+            GridCalibration.Observation(foundRow: Double($0.0), foundCol: Double($0.1), row: $0.0, col: $0.1, weight: 2)
+        }
         context.insert(p)
         return p
     }
