@@ -36,5 +36,6 @@ echo "▸ exporting$([ "$MODE" = "--no-upload" ] && echo "" || echo " and upload
 xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportPath build/release/export \
   -exportOptionsPlist build/release/ExportOptions.plist -allowProvisioningUpdates 2>&1 \
   | grep -E "error|Upload|uploaded|EXPORT" | tail -15
+echo "$BUILD" > build/last-build
 echo "▸ build $BUILD – App Store Connect needs 5–30 minutes to process it."
-echo "  Then: python3 tools/appstore/appstore.py --build $BUILD"
+echo "  Then: python3 tools/appstore/appstore.py --build last"

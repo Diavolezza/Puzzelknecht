@@ -13,7 +13,7 @@ Usage (from the repository root):
   python3 tools/appstore/appstore.py --apply           texts, URLs, categories, age rating, review contact
                                                        and notes, content rights, price (free), all countries
   python3 tools/appstore/appstore.py --screenshots     upload build/appstore/<en|de>/iphone/*.png (6.9")
-  python3 tools/appstore/appstore.py --build 261201.1530
+  python3 tools/appstore/appstore.py --build 261201.1530   (or --build last: the last upload of release.sh)
                                                        wait until the build is processed, choose it for the
                                                        App Store version, add it to the TestFlight group "Familie"
   python3 tools/appstore/appstore.py --submit          submit the version for App Review
@@ -503,7 +503,10 @@ def main():
         i = args.index("--build")
         if i + 1 >= len(args):
             sys.exit("** --build needs the build number, e.g. --build 261201.1530")
-        choose_build(app, args[i + 1])
+        number = args[i + 1]
+        if number == "last":      # written by release.sh
+            number = (ROOT / "build/last-build").read_text().strip()
+        choose_build(app, number)
     if "--submit" in args:
         submit(app)
     elif not args or args == ["--check"]:
