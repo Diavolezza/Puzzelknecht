@@ -13,6 +13,10 @@ All commands run from the repository root on the Mac. The API script needs the t
 | 6. Look over it | `python3 tools/appstore/appstore.py` and the web page of the version | nothing missing |
 | 7. Submit | `python3 tools/appstore/appstore.py --submit` | "Waiting for Review" |
 
+If `--submit` reports "unfulfilled compliance requirement": open the version on the web and click "Add for Review";
+App Store Connect then names the missing compliance answer. For version 1.0 it was the China mainland question on
+AI-generated content (AIGC): **No**, the app generates no content, it only compares photos.
+
 Everything the script writes comes from `docs/appstore/metadata.md`; `tools/appstore/check.py` counts the
 characters. If a step of the script reports `!`, that item can be done on the web instead; the rest goes on.
 
