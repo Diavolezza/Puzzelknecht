@@ -2369,18 +2369,18 @@
         }
       }
     },
-    "Tower Defense für 2 bis 4 Spieler" : {
+    "Tower Defense für 1 bis 4 Spieler" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tower Defense für 2 bis 4 Spieler"
+            "value" : "Tower Defense für 1 bis 4 Spieler"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tower defense for 2 to 4 players"
+            "value" : "Tower defense for 1 to 4 players"
           }
         }
       }

@@ -15,7 +15,7 @@ struct OtherApp: Identifiable, Sendable {
     static let all: [OtherApp] = [
         OtherApp(id: "wortuhr", name: "Wortuhr", subtitle: "Die Uhrzeit in Worten, für iPhone, iPad und Mac",
                  icon: "AppWortuhr", appStoreID: "6826591590"),
-        OtherApp(id: "creepsmash", name: "CreepSmash", subtitle: "Tower Defense für 2 bis 4 Spieler",
+        OtherApp(id: "creepsmash", name: "CreepSmash", subtitle: "Tower Defense für 1 bis 4 Spieler",
                  icon: "AppCreepSmash", appStoreID: "6825708987"),
     ]
 

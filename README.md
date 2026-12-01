@@ -104,5 +104,5 @@ All photos are processed and stored only on the device. The app has no network a
 
 - **Wortuhr** – the time in words, for Mac, iPhone and iPad:
   [App Store](https://apps.apple.com/app/id6826591590) · [GitHub](https://github.com/Diavolezza/wortuhr)
-- **CreepSmash** – tower defense for 2 to 4 players, for iPhone, iPad and Mac:
+- **CreepSmash** – tower defense for 1 to 4 players, for iPhone, iPad and Mac:
   [App Store](https://apps.apple.com/app/id6825708987) · [GitHub](https://github.com/Diavolezza/CreepSmashIOS)

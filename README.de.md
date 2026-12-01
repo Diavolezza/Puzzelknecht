@@ -106,5 +106,5 @@ Alle Fotos werden nur auf dem Gerät verarbeitet und gespeichert. Die App hat ke
 
 - **Wortuhr** – die Uhrzeit in Worten, für Mac, iPhone und iPad:
   [App Store](https://apps.apple.com/de/app/id6826591590) · [GitHub](https://github.com/Diavolezza/wortuhr)
-- **CreepSmash** – Tower Defense für 2 bis 4 Spieler, für iPhone, iPad und Mac:
+- **CreepSmash** – Tower Defense für 1 bis 4 Spieler, für iPhone, iPad und Mac:
   [App Store](https://apps.apple.com/de/app/id6825708987) · [GitHub](https://github.com/Diavolezza/CreepSmashIOS)
