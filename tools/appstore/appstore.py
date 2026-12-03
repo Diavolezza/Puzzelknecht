@@ -32,7 +32,9 @@ if os.path.exists("/etc/ssl/cert.pem"):
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BUNDLE_ID = "de.wanner-it.puzzleknecht"
-VERSION = "1.0.1"
+# The version (e.g. 1.0.1) comes from the Xcode project (MARKETING_VERSION), so it is set in one place only
+VERSION = re.search(r"MARKETING_VERSION = ([\d.]+);",
+                    (ROOT / "Puzzleknecht.xcodeproj/project.pbxproj").read_text()).group(1)
 API = "https://api.appstoreconnect.apple.com"
 NAME = "Puzzleknecht"
 PRIVACY_URL = "https://diavolezza.github.io/puzzleknecht/privacy.html"

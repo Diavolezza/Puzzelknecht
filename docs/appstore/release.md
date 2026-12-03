@@ -25,6 +25,6 @@ The privacy and support pages are published from the repository Diavolezza/Diavo
 
 ## A later version
 
-1. Raise `MARKETING_VERSION` in the project (e.g. 1.1) and `VERSION` in `tools/appstore/appstore.py`.
+1. Raise the version in Xcode (target Puzzleknecht › General › Version, i.e. `MARKETING_VERSION`, e.g. 1.0.2 or 1.1); the scripts read it from there. The build number is set by `release.sh` from the clock.
 2. Rewrite the "What's new" texts in `docs/appstore/metadata.md` (the script sends them for every version after 1.0).
 3. Steps 2 to 7 as above; the script creates the new version if none is editable.
