@@ -417,9 +417,18 @@ def upload_screenshots(app):
 
 def choose_build(app, number):
     aid = app["id"]
+    # Apple stores each part of the build number as a number: "261203.0907" becomes "261203.907"
+    number = ".".join(str(int(part)) for part in number.split("."))
     for _ in range(60):
-        builds = call("GET", f"/v1/builds?filter[app]={aid}&filter[version]={number}"
-                             f"&filter[preReleaseVersion.version]={VERSION}")["data"]
+        recent = call("GET", f"/v1/builds?filter[app]={aid}&sort=-uploadedDate&limit=20"
+                             f"&include=preReleaseVersion")
+        versions = {x["id"]: x["attributes"]["version"] for x in recent.get("included", [])
+                    if x["type"] == "preReleaseVersions"}
+        builds = [b for b in recent["data"] if b["attributes"]["version"] == number]
+        if builds:
+            train = versions.get(builds[0]["relationships"]["preReleaseVersion"]["data"]["id"])
+            if train != VERSION:
+                sys.exit(f"** build {number} belongs to version {train}, not {VERSION}")
         state = builds[0]["attributes"]["processingState"] if builds else "not there yet"
         print(f"▸ build {number}: {state}", flush=True)
         if state == "VALID":
