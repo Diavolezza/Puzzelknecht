@@ -98,6 +98,13 @@ Die Testfotos liegen nicht im Repository: Die Rechte an den Puzzlemotiven liegen
 Wer selbst testet, legt ein Motiv und einen Ordner mit Teilfotos in einen Unterordner von
 `prototyp/testdaten/` (von git ignoriert).
 
+## Lizenz
+
+MIT – siehe [LICENSE](LICENSE).
+
+OpenCV (Apache-Lizenz 2.0) ist über [opencv-spm](https://github.com/yeatse/opencv-spm) eingebunden.
+Die Beispielmotive (Van Gogh, Munch, Turner) sind gemeinfrei.
+
 ## Datenschutz
 
 Alle Fotos werden nur auf dem Gerät verarbeitet und gespeichert. Die App hat keinen Netzzugang.

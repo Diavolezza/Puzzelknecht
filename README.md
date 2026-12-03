@@ -96,6 +96,13 @@ The test photos are not in the repository: the rights to the puzzle pictures bel
 and illustrators. To test yourself, put a picture and a folder of piece photos into a subfolder of
 `prototyp/testdaten/` (ignored by git).
 
+## Licence
+
+MIT – see [LICENSE](LICENSE).
+
+OpenCV (Apache License 2.0) is included through [opencv-spm](https://github.com/yeatse/opencv-spm).
+The sample motifs (Van Gogh, Munch, Turner) are in the public domain.
+
 ## Privacy
 
 All photos are processed and stored only on the device. The app has no network access.
