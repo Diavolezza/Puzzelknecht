@@ -6,6 +6,7 @@ struct SettingsView: View {
     @Environment(\.modelContext) private var context
     @State private var showOnboarding = false
     @State private var statistics: URL?
+    @State private var showStatisticsMail = false
 
     var body: some View {
         NavigationStack {
@@ -99,8 +100,14 @@ struct SettingsView: View {
                         Label("Im App Store bewerten", systemImage: "star")
                     }
                     if let statistics {
-                        ShareLink(item: statistics) {
-                            Label("Statistik an den Entwickler senden", systemImage: "chart.bar")
+                        if DeveloperMail.canCompose {
+                            Button { showStatisticsMail = true } label: {
+                                Label("Statistik an den Entwickler senden", systemImage: "chart.bar")
+                            }
+                        } else {
+                            ShareLink(item: statistics) {
+                                Label("Statistik an den Entwickler senden", systemImage: "chart.bar")
+                            }
                         }
                     }
                     Label("Läuft ganz auf dem iPhone: kein Server, kein Netz, keine KI-Rechenzentren.",
@@ -116,7 +123,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Über die App").pkLabel()
                 } footer: {
-                    Text("Die Statistik zählt nur, wie oft Vorschlag 1, 2 oder 3 gepasst hat. Sie enthält keine Fotos und bleibt auf dem iPhone, bis du sie selbst sendest.")
+                    Text("Die Statistik zählt nur, wie oft Vorschlag 1, 2 oder 3 gepasst hat. Sie enthält keine Fotos und bleibt auf dem iPhone, bis du sie selbst sendest, an \(DeveloperMail.address).")
                 }
                 .pkSection()
 
@@ -130,6 +137,14 @@ struct SettingsView: View {
             .pkForm()
             .fullScreenCover(isPresented: $showOnboarding) { OnboardingView() }
             .task { statistics = UsageLog.exportFile() }
+            .sheet(isPresented: $showStatisticsMail) {
+                if let statistics {
+                    MailComposer(subject: String(localized: "Puzzleknecht: Statistik"),
+                                 body: String(localized: "Hallo, anbei meine Statistik aus Puzzleknecht."),
+                                 attachment: statistics, isPresented: $showStatisticsMail)
+                        .ignoresSafeArea()
+                }
+            }
             .navigationTitle("Einstellungen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

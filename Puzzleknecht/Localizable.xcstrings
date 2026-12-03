@@ -177,6 +177,38 @@
         }
       }
     },
+    "An %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To %@"
+          }
+        }
+      }
+    },
+    "Anders teilen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anders teilen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share another way"
+          }
+        }
+      }
+    },
     "Auch ohne die richtige Stelle hilft der Bericht. Kennst du sie, wird daraus ein Testfall, an dem sich die App verbessern lässt." : {
       "localizations" : {
         "de" : {
@@ -577,6 +609,22 @@
         }
       }
     },
+    "Der Bericht enthält das Motiv, das Foto des Teils und die Vorschläge der App, als ZIP-Datei. Er geht nur weg, wenn du ihn selbst sendest." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Bericht enthält das Motiv, das Foto des Teils und die Vorschläge der App, als ZIP-Datei. Er geht nur weg, wenn du ihn selbst sendest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The report contains the picture, the photo of the piece and the app's suggestions, as a ZIP file. It only leaves the iPhone if you send it yourself."
+          }
+        }
+      }
+    },
     "Der Schrei" : {
       "localizations" : {
         "de" : {
@@ -641,18 +689,18 @@
         }
       }
     },
-    "Die Statistik zählt nur, wie oft Vorschlag 1, 2 oder 3 gepasst hat. Sie enthält keine Fotos und bleibt auf dem iPhone, bis du sie selbst sendest." : {
+    "Die Statistik zählt nur, wie oft Vorschlag 1, 2 oder 3 gepasst hat. Sie enthält keine Fotos und bleibt auf dem iPhone, bis du sie selbst sendest, an %@." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Statistik zählt nur, wie oft Vorschlag 1, 2 oder 3 gepasst hat. Sie enthält keine Fotos und bleibt auf dem iPhone, bis du sie selbst sendest."
+            "value" : "Die Statistik zählt nur, wie oft Vorschlag 1, 2 oder 3 gepasst hat. Sie enthält keine Fotos und bleibt auf dem iPhone, bis du sie selbst sendest, an %@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The statistics only count how often suggestion 1, 2 or 3 fitted. They contain no photos and stay on the iPhone until you send them yourself."
+            "value" : "The statistics only count how often suggestion 1, 2 or 3 fitted. They contain no photos and stay on the iPhone until you send them yourself, to %@."
           }
         }
       }
@@ -797,22 +845,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings"
-          }
-        }
-      }
-    },
-    "Enthält das Motiv, das Foto des Teils und die Vorschläge der App, als ZIP-Datei. Zum Beispiel per Mail oder Nachricht an den Entwickler schicken." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enthält das Motiv, das Foto des Teils und die Vorschläge der App, als ZIP-Datei. Zum Beispiel per Mail oder Nachricht an den Entwickler schicken."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contains the picture, the photo of the piece and the app's suggestions as a ZIP file. Send it to the developer by mail or message, for example."
           }
         }
       }
@@ -1085,6 +1117,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Good photos"
+          }
+        }
+      }
+    },
+    "Hallo, anbei ein Teil, das Puzzleknecht nicht richtig gefunden hat." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hallo, anbei ein Teil, das Puzzleknecht nicht richtig gefunden hat."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hello, attached is a piece that Puzzleknecht did not find correctly."
+          }
+        }
+      }
+    },
+    "Hallo, anbei meine Statistik aus Puzzleknecht." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hallo, anbei meine Statistik aus Puzzleknecht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hello, attached are my statistics from Puzzleknecht."
           }
         }
       }
@@ -1489,22 +1553,6 @@
         }
       }
     },
-    "Motiv und Raster …" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Motiv und Raster …"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Picture and grid …"
-          }
-        }
-      }
-    },
     "Motiv vorbereiten" : {
       "localizations" : {
         "de" : {
@@ -1745,6 +1793,22 @@
         }
       }
     },
+    "Per Mail an den Entwickler" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per Mail an den Entwickler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail to the developer"
+          }
+        }
+      }
+    },
     "Poster glatt hinlegen, Ecken beschweren" : {
       "localizations" : {
         "de" : {
@@ -1885,6 +1949,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puzzleknecht shows where a jigsaw piece belongs."
+          }
+        }
+      }
+    },
+    "Puzzleknecht: Diagnose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzleknecht: Diagnose"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzleknecht: diagnosis"
+          }
+        }
+      }
+    },
+    "Puzzleknecht: Statistik" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzleknecht: Statistik"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzleknecht: statistics"
           }
         }
       }

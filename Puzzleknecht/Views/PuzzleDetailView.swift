@@ -98,8 +98,10 @@ struct PuzzleDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button { showPosterSettings = true } label: { Label("Motiv und Raster …", systemImage: "rectangle.split.3x3") }
-                    Button("Gelegte Teile zurücksetzen", role: .destructive) { confirmReset = true }
+                    Button { showPosterSettings = true } label: { Label("Motiv und Raster", systemImage: "rectangle.split.3x3") }
+                    Button(role: .destructive) { confirmReset = true } label: {
+                        Label("Gelegte Teile zurücksetzen", systemImage: "arrow.counterclockwise")
+                    }
                     Button(role: .destructive) { confirmDelete = true } label: {
                         Label("Puzzle löschen", systemImage: "trash")
                     }
@@ -108,9 +110,9 @@ struct PuzzleDetailView: View {
                 }
             }
         }
-        .confirmationDialog(releaseTitle, isPresented: Binding(get: { releaseCell != nil },
-                                                               set: { if !$0 { releaseCell = nil } }),
-                            titleVisibility: .visible) {
+        .alert(releaseTitle, isPresented: Binding(get: { releaseCell != nil },
+                                                  set: { if !$0 { releaseCell = nil } })) {
+            Button("Abbrechen", role: .cancel) { releaseCell = nil }
             Button("Freigeben", role: .destructive) {
                 if let cell = releaseCell { puzzle.unmarkPlaced(row: cell.row, col: cell.col) }
                 releaseCell = nil
@@ -118,11 +120,12 @@ struct PuzzleDetailView: View {
         } message: {
             Text("Das Feld wird wieder als frei geführt und kann vorgeschlagen werden.")
         }
-        .confirmationDialog("Alle Teile wieder als nicht gelegt markieren?", isPresented: $confirmReset,
-                            titleVisibility: .visible) {
+        .alert("Alle Teile wieder als nicht gelegt markieren?", isPresented: $confirmReset) {
+            Button("Abbrechen", role: .cancel) {}
             Button("Zurücksetzen", role: .destructive) { puzzle.resetPlaced() }
         }
-        .confirmationDialog("Puzzle löschen?", isPresented: $confirmDelete, titleVisibility: .visible) {
+        .alert("Puzzle löschen?", isPresented: $confirmDelete) {
+            Button("Abbrechen", role: .cancel) {}
             Button("Löschen", role: .destructive) {
                 let p = puzzle
                 dismiss()

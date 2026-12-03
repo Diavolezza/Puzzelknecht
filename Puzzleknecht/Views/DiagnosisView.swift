@@ -48,21 +48,19 @@ struct DiagnosisView: View {
                 }
 
                 Section {
-                    if let file {
-                        ShareLink(item: file) {
-                            Label("Bericht senden", systemImage: "square.and.arrow.up")
-                        }
-                        .buttonStyle(.pkPrimary)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
-                    } else {
-                        ProgressView()
-                    }
                 } footer: {
-                    Text("Enthält das Motiv, das Foto des Teils und die Vorschläge der App, als ZIP-Datei. Zum Beispiel per Mail oder Nachricht an den Entwickler schicken.")
+                    Text("Der Bericht enthält das Motiv, das Foto des Teils und die Vorschläge der App, als ZIP-Datei. Er geht nur weg, wenn du ihn selbst sendest.")
                 }
             }
             .pkForm()
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                SendToDeveloper(file: file, subject: String(localized: "Puzzleknecht: Diagnose"),
+                                body: String(localized: "Hallo, anbei ein Teil, das Puzzleknecht nicht richtig gefunden hat."))
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                    .background(Theme.paper)
+                    .overlay(alignment: .top) { Rule() }
+            }
             .navigationTitle("Diagnose senden")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

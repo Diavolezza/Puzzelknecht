@@ -63,8 +63,9 @@ struct PuzzleListView: View {
                     Button { showNew = true } label: { Label("Neues Puzzle", systemImage: "plus") }
                 }
             }
-            .confirmationDialog("Puzzle löschen?", isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),
-                                titleVisibility: .visible, presenting: toDelete) { p in
+            .alert("Puzzle löschen?", isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),
+                   presenting: toDelete) { p in
+                Button("Abbrechen", role: .cancel) { toDelete = nil }
                 Button("Löschen", role: .destructive) { context.delete(p); toDelete = nil }
             } message: { p in
                 Text("„\(p.name)“ mit Motiv und gelegten Teilen wird gelöscht.")
