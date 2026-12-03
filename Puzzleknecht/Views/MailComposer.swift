@@ -44,7 +44,7 @@ struct MailComposer: UIViewControllerRepresentable {
     }
 }
 
-/// Senden an den Entwickler: per Mail, wenn möglich, sonst über das Teilen-Menü; die Adresse steht dabei.
+/// Senden an den Entwickler: per Mail, wenn möglich, sonst über das Teilen-Menü mit der Adresse darunter.
 struct SendToDeveloper: View {
     let file: URL?
     let subject: String
@@ -72,10 +72,13 @@ struct SendToDeveloper: View {
             } else {
                 ProgressView().frame(minHeight: 52)
             }
-            Text("An \(DeveloperMail.address)")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .textSelection(.enabled)
+            // Mit Mail steht die Adresse schon im Entwurf; nur über das Teilen-Menü muss man sie wissen
+            if !DeveloperMail.canCompose {
+                Text("An \(DeveloperMail.address)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            }
         }
         .sheet(isPresented: $showMail) {
             if let file {

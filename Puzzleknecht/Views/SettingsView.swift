@@ -123,7 +123,11 @@ struct SettingsView: View {
                 } header: {
                     Text("Über die App").pkLabel()
                 } footer: {
-                    Text("Die Statistik zählt nur, wie oft Vorschlag 1, 2 oder 3 gepasst hat. Sie enthält keine Fotos und bleibt auf dem iPhone, bis du sie selbst sendest, an \(DeveloperMail.address).")
+                    if DeveloperMail.canCompose {
+                        Text("Die Statistik zählt nur, wie oft Vorschlag 1, 2 oder 3 gepasst hat. Sie enthält keine Fotos und bleibt auf dem iPhone, bis du sie selbst sendest.")
+                    } else {
+                        Text("Die Statistik zählt nur, wie oft Vorschlag 1, 2 oder 3 gepasst hat. Sie enthält keine Fotos und bleibt auf dem iPhone, bis du sie selbst sendest, an \(DeveloperMail.address).")
+                    }
                 }
                 .pkSection()
 

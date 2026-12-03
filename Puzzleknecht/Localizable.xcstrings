@@ -705,6 +705,22 @@
         }
       }
     },
+    "Die Statistik zählt nur, wie oft Vorschlag 1, 2 oder 3 gepasst hat. Sie enthält keine Fotos und bleibt auf dem iPhone, bis du sie selbst sendest." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Statistik zählt nur, wie oft Vorschlag 1, 2 oder 3 gepasst hat. Sie enthält keine Fotos und bleibt auf dem iPhone, bis du sie selbst sendest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The statistics only count how often suggestion 1, 2 or 3 fitted. They contain no photos and stay on the iPhone until you send them yourself."
+          }
+        }
+      }
+    },
     "Die Stelle im Motiv" : {
       "localizations" : {
         "de" : {
