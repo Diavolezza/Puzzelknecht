@@ -99,7 +99,8 @@ struct SettingsView: View {
                     Link(destination: AppInfo.reviewURL) {
                         Label("Im App Store bewerten", systemImage: "star")
                     }
-                    if let statistics {
+                    // Die Statistik hilft nur in der Testphase (TestFlight), im App Store bleibt sie unsichtbar
+                    if let statistics, AppInfo.isTestBuild {
                         if DeveloperMail.canCompose {
                             Button { showStatisticsMail = true } label: {
                                 Label("Statistik an den Entwickler senden", systemImage: "chart.bar")
@@ -123,7 +124,9 @@ struct SettingsView: View {
                 } header: {
                     Text("Über die App").pkLabel()
                 } footer: {
-                    if DeveloperMail.canCompose {
+                    if !AppInfo.isTestBuild {
+                        EmptyView()
+                    } else if DeveloperMail.canCompose {
                         Text("Die Statistik zählt nur, wie oft Vorschlag 1, 2 oder 3 gepasst hat. Sie enthält keine Fotos und bleibt auf dem iPhone, bis du sie selbst sendest.")
                     } else {
                         Text("Die Statistik zählt nur, wie oft Vorschlag 1, 2 oder 3 gepasst hat. Sie enthält keine Fotos und bleibt auf dem iPhone, bis du sie selbst sendest, an \(DeveloperMail.address).")

@@ -12,6 +12,17 @@ enum AppInfo {
         return "\(v) (\(b))"
     }
 
+    /// Läuft als Testversion: aus Xcode oder über TestFlight installiert, nicht aus dem App Store.
+    /// Derselbe Build erkennt das selbst: TestFlight legt einen Test-Beleg („sandboxReceipt“) an,
+    /// der App Store einen echten („receipt“). Ohne Netz, ohne Rückfrage an den Nutzer.
+    static let isTestBuild: Bool = {
+        #if DEBUG
+        return true
+        #else
+        return Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+        #endif
+    }()
+
     /// Gerätemodell wie „iPhone16,1“
     static var model: String {
         var info = utsname()
