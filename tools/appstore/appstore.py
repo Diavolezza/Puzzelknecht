@@ -32,7 +32,7 @@ if os.path.exists("/etc/ssl/cert.pem"):
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BUNDLE_ID = "de.wanner-it.puzzleknecht"
-VERSION = "1.0"
+VERSION = "1.0.1"
 API = "https://api.appstoreconnect.apple.com"
 NAME = "Puzzleknecht"
 PRIVACY_URL = "https://diavolezza.github.io/puzzleknecht/privacy.html"
@@ -177,7 +177,8 @@ def texts():
     keys = {"Subtitle": ("en-US", "subtitle"), "Promotional text": ("en-US", "promotionalText"),
             "Keywords": ("en-US", "keywords"), "Description": ("en-US", "description"),
             "Untertitel": ("de-DE", "subtitle"), "Werbetext": ("de-DE", "promotionalText"),
-            "Schlüsselwörter": ("de-DE", "keywords"), "Beschreibung": ("de-DE", "description")}
+            "Schlüsselwörter": ("de-DE", "keywords"), "Beschreibung": ("de-DE", "description"),
+            "What's new": ("en-US", "whatsNew"), "Neu in dieser Version": ("de-DE", "whatsNew")}
     out = {"en-US": {}, "de-DE": {}}
     for name, value in check.texts():
         if name == "Review notes":
@@ -263,8 +264,10 @@ def apply(app):
             {"appStoreVersion": rel("appStoreVersions", vid)}, locale,
             {"description": t[locale]["description"], "keywords": t[locale]["keywords"],
              "promotionalText": t[locale]["promotionalText"], "supportUrl": SUPPORT_URL,
-             "marketingUrl": MARKETING_URL})
-        print(f"  {locale}: description, keywords, promotional text, URLs {'set' if changed else 'unchanged'}")
+             "marketingUrl": MARKETING_URL,
+             # "What's new" is refused for the very first version of an app
+             **({"whatsNew": t[locale]["whatsNew"]} if VERSION != "1.0" else {})})
+        print(f"  {locale}: description, keywords, promotional text, what's new, URLs {'set' if changed else 'unchanged'}")
     if version["attributes"].get("copyright") != COPYRIGHT:
         patch("appStoreVersions", vid, {"copyright": COPYRIGHT})
     print(f"▸ copyright {COPYRIGHT}")

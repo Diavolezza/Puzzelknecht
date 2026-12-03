@@ -26,5 +26,5 @@ The privacy and support pages are published from the repository Diavolezza/Diavo
 ## A later version
 
 1. Raise `MARKETING_VERSION` in the project (e.g. 1.1) and `VERSION` in `tools/appstore/appstore.py`.
-2. Add a "What's new" text to `docs/appstore/metadata.md` and to the script (`whatsNew`, not allowed for 1.0).
+2. Rewrite the "What's new" texts in `docs/appstore/metadata.md` (the script sends them for every version after 1.0).
 3. Steps 2 to 7 as above; the script creates the new version if none is editable.

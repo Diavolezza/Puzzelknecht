@@ -4,7 +4,7 @@ import pathlib, re
 
 LIMITS = {"Subtitle": 30, "Untertitel": 30, "Promotional text": 170, "Werbetext": 170,
           "Keywords": 100, "Schlüsselwörter": 100, "Description": 4000, "Beschreibung": 4000,
-          "Review notes": 4000}
+          "Review notes": 4000, "What's new": 4000, "Neu in dieser Version": 4000}
 PATTERN = r"\*\*([^*\n]+?)\*\* \(max\. \d+.*?\)\n\n```\n(.*?)\n```"
 
 

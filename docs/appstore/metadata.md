@@ -164,6 +164,24 @@ Auf Deutsch und Englisch.
 Tipps für gute Ergebnisse: gleichmäßiges Licht ohne harte Schatten, das Motiv flach hingelegt und oben im Foto auch oben im Puzzle, dann stimmt der Drehhinweis.
 ```
 
-## What's new (version 1.0)
+## What's new
 
-Not needed for the first version.
+The text for the version being prepared (`VERSION` in `tools/appstore/appstore.py`). Not used for 1.0.
+
+**What's new** (max. 4000)
+
+```
+• Questions before deleting or resetting now appear as a clear dialog in the middle of the screen.
+• Send a diagnosis or your statistics straight by mail: address, subject and file are already filled in.
+• Recommend Puzzleknecht or rate it in the App Store, both in the settings.
+• Small fixes in the menu.
+```
+
+**Neu in dieser Version** (max. 4000)
+
+```
+• Rückfragen vor dem Löschen oder Zurücksetzen erscheinen jetzt als klares Fenster in der Bildschirmmitte.
+• Diagnose oder Statistik direkt per Mail senden: Adresse, Betreff und Datei sind schon eingetragen.
+• Puzzleknecht weiterempfehlen oder im App Store bewerten, beides in den Einstellungen.
+• Kleine Korrekturen im Menü.
+```
