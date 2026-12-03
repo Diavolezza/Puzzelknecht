@@ -55,7 +55,7 @@ struct DiagnosisView: View {
             .pkForm()
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 SendToDeveloper(file: file, subject: String(localized: "Puzzleknecht: Diagnose"),
-                                body: String(localized: "Hallo, anbei ein Teil, das Puzzleknecht nicht richtig gefunden hat."))
+                                message: String(localized: "Hallo, anbei ein Teil, das Puzzleknecht nicht richtig gefunden hat."))
                     .padding(.horizontal, 20)
                     .padding(.vertical, 12)
                     .background(Theme.paper)

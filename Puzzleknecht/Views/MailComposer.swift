@@ -48,7 +48,7 @@ struct MailComposer: UIViewControllerRepresentable {
 struct SendToDeveloper: View {
     let file: URL?
     let subject: String
-    let body: String
+    let message: String
     @State private var showMail = false
 
     var body: some View {
@@ -79,7 +79,7 @@ struct SendToDeveloper: View {
         }
         .sheet(isPresented: $showMail) {
             if let file {
-                MailComposer(subject: subject, body: body, attachment: file, isPresented: $showMail)
+                MailComposer(subject: subject, body: message, attachment: file, isPresented: $showMail)
                     .ignoresSafeArea()
             }
         }

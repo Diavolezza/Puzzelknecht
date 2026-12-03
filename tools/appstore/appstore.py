@@ -418,7 +418,8 @@ def upload_screenshots(app):
 def choose_build(app, number):
     aid = app["id"]
     for _ in range(60):
-        builds = call("GET", f"/v1/builds?filter[app]={aid}&filter[version]={number}")["data"]
+        builds = call("GET", f"/v1/builds?filter[app]={aid}&filter[version]={number}"
+                             f"&filter[preReleaseVersion.version]={VERSION}")["data"]
         state = builds[0]["attributes"]["processingState"] if builds else "not there yet"
         print(f"▸ build {number}: {state}", flush=True)
         if state == "VALID":
@@ -544,8 +545,11 @@ def main():
         if i + 1 >= len(args):
             sys.exit("** --build needs the build number, e.g. --build 261201.1530")
         number = args[i + 1]
-        if number == "last":      # written by release.sh
-            number = (ROOT / "build/last-build").read_text().strip()
+        if number == "last":      # written by release.sh after a successful upload
+            last = ROOT / "build/last-build"
+            if not last.exists():
+                sys.exit("** no upload from release.sh to use – run tools/appstore/release.sh first")
+            number = last.read_text().strip()
         choose_build(app, number)
     if "--submit" in args:
         submit(app)
