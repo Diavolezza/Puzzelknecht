@@ -8,7 +8,7 @@ All commands run from the repository root on the Mac. The API script needs the t
 | 1. Check the app | Xcode: run on the iPhone, try "Try the sample"; `cd PuzzleknechtCore && swift test` | sample works, tests pass |
 | 2. Screenshots | `tools/appstore/screenshots.sh` | `build/appstore/<en,de>/iphone/*.png`, 1320 × 2868 |
 | 3. Upload a build | `tools/appstore/release.sh` | prints the build number (YYMMDD.HHMM) |
-| 4. Fill in the entry | `python3 tools/appstore/appstore.py --apply --screenshots --build last` | texts, URLs, categories, age rating, review contact and notes, price, countries, screenshots, build; the build also goes to the TestFlight group "Familie" |
+| 4. Fill in the entry | `python3 tools/appstore/appstore.py --apply --screenshots --build last` | texts, URLs, categories, age rating, review contact and notes, price, countries, screenshots, build; internal testers get it in TestFlight at once (add `--family` to give it to the external group "Familie" too, after Apple's beta review) |
 | 5. App Privacy (web only) | App Store Connect › Puzzleknecht › App Privacy › Get Started: "No, we do not collect data from this app" › Save › Publish | "Data Not Collected" |
 | 6. Look over it | `python3 tools/appstore/appstore.py` and the web page of the version | nothing missing |
 | 7. Submit | `python3 tools/appstore/appstore.py --submit` | "Waiting for Review" |

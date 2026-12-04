@@ -15,7 +15,9 @@ Usage (from the repository root):
   python3 tools/appstore/appstore.py --screenshots     upload build/appstore/<en|de>/iphone/*.png (6.9")
   python3 tools/appstore/appstore.py --build 261201.1530   (or --build last: the last upload of release.sh)
                                                        wait until the build is processed, choose it for the
-                                                       App Store version, add it to the TestFlight group "Familie"
+                                                       App Store version (internal testers get it in TestFlight
+                                                       at once); with --family also to the external TestFlight
+                                                       group "Familie" (needs Apple's beta review)
   python3 tools/appstore/appstore.py --submit          submit the version for App Review
 Options can be combined, e.g. --apply --screenshots --build 261201.1530.
 Not possible through the API: App Privacy ("Data not collected"), which must be entered once on the web.
@@ -417,7 +419,7 @@ def upload_screenshots(app):
         print(f"▸ {locale}: {len(files)} screenshots uploaded")
 
 
-def choose_build(app, number):
+def choose_build(app, number, family=False):
     aid = app["id"]
     # Apple stores each part of the build number as a number: "261203.0907" becomes "261203.907"
     number = ".".join(str(int(part)) for part in number.split("."))
@@ -446,7 +448,9 @@ def choose_build(app, number):
     version = find_version(aid, create=True)
     call("PATCH", f"/v1/appStoreVersions/{version['id']}/relationships/build", rel("builds", bid))
     print(f"▸ build {number} chosen for version {version['attributes']['versionString']}")
-    # TestFlight: also to the family
+    # TestFlight: to the family only on request (the family uses the App Store version)
+    if not family:
+        return
     group = next((g for g in call("GET", f"/v1/apps/{aid}/betaGroups")["data"]
                   if g["attributes"]["name"] == TESTFLIGHT_GROUP), None)
     if group and not group["attributes"].get("isInternalGroup"):
@@ -561,7 +565,7 @@ def main():
             if not last.exists():
                 sys.exit("** no upload from release.sh to use – run tools/appstore/release.sh first")
             number = last.read_text().strip()
-        choose_build(app, number)
+        choose_build(app, number, family="--family" in args)
     if "--submit" in args:
         submit(app)
     elif not args or args == ["--check"]:
