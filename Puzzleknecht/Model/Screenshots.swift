@@ -47,17 +47,17 @@ enum Screenshots {
         }
 
         guard let sample = SamplePuzzle.create(in: context) else { return nil }
-        sample.name = String(localized: "Sternennacht")
+        sample.name = String(localized: "Turmbau zu Babel")
         sample.lastUsed = now
-        // Rand und zwei Flächen gelegt, die drei Beispielteile noch frei (etwa 45 %)
+        // Rand, die Stadt links und der Himmel rechts oben gelegt, die drei Beispielteile noch frei (etwa 40 %)
         let g = sample.grid
-        let free: Set<Int> = [g.index(row: 4, col: 10), g.index(row: 2, col: 17), g.index(row: 14, col: 5)]
+        let free: Set<Int> = [g.index(row: 3, col: 11), g.index(row: 12, col: 17), g.index(row: 11, col: 3)]
         sample.placedCells = (0..<g.count).filter { i in
             let r = i / g.cols, c = i % g.cols
             let border = r == 0 || r == g.rows - 1 || c == 0 || c == g.cols - 1
-            let sky = r <= 5 && c <= 8
-            let town = r >= 9 && c >= 13
-            return (border || sky || town) && !free.contains(i)
+            let town = r >= 5 && r <= 10 && c <= 5
+            let sky = r <= 4 && c >= 14
+            return (border || town || sky) && !free.contains(i)
         }
         return sample
     }

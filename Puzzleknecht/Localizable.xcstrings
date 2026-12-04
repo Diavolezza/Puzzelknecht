@@ -2337,38 +2337,6 @@
         }
       }
     },
-    "Sternennacht" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sternennacht"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The Starry Night"
-          }
-        }
-      }
-    },
-    "Sternennacht (Beispiel)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sternennacht (Beispiel)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The Starry Night (sample)"
-          }
-        }
-      }
-    },
     "Teil einzeln auf einen einfarbigen Untergrund legen" : {
       "localizations" : {
         "de" : {
@@ -2493,6 +2461,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tower defense for 1 to 4 players"
+          }
+        }
+      }
+    },
+    "Turmbau zu Babel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turmbau zu Babel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Tower of Babel"
+          }
+        }
+      }
+    },
+    "Turmbau zu Babel (Beispiel)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turmbau zu Babel (Beispiel)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Tower of Babel (sample)"
           }
         }
       }

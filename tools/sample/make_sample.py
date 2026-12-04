@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """Builds the sample puzzle that ships with the app (and the extra motifs for the App Store screenshots).
 
-Motif: Vincent van Gogh, The Starry Night (1889), public domain. Source file: the copy in
-jcjohnson/neural-style (examples/inputs/starry_night.jpg), cut to 4:3 and enlarged.
+Motif: Pieter Bruegel the Elder, The Tower of Babel (1563, Kunsthistorisches Museum Vienna), public domain.
+Source file: tools/sample/source/babel.jpg, from Wikimedia Commons ("Pieter Bruegel the Elder - The Tower of
+Babel (Vienna) - Google Art Project - edited.jpg"), cut to 4:3.
 Screenshot motifs (public domain): Edvard Munch, The Scream (1893), from jcjohnson/neural-style;
 J. M. W. Turner, a shipwreck painting known as "The Shipwreck of the Minotaur" (about 1810), from
 lengstrom/fast-style-transfer (examples/style).
 The three piece photos are drawn from the motif: a jigsaw shape with knobs, slightly turned, a little
 colour shift and a soft shadow on a plain table. They are not photos of a real puzzle.
 
-Usage: python3 tools/sample/make_sample.py SOURCE_DIR
-  SOURCE_DIR contains starry_night.jpg (and, for the screenshots, the_scream.jpg and
-  the_shipwreck_of_the_minotaur.jpg). Writes Puzzleknecht/Sample/*.jpg and tools/sample/screenshot-motifs/*.jpg.
+Usage: python3 tools/sample/make_sample.py [SOURCE_DIR]
+  SOURCE_DIR (default tools/sample/source) contains babel.jpg; for the screenshot motifs also
+  the_scream.jpg and the_shipwreck_of_the_minotaur.jpg. Writes Puzzleknecht/Sample/*.jpg and, if those two are
+  there, tools/sample/screenshot-motifs/*.jpg.
 """
 import math, pathlib, sys
 import cv2
@@ -31,11 +33,15 @@ def enlarge(img, width):
 
 
 def poster(src_dir):
-    src = cv2.imread(str(src_dir / "starry_night.jpg"))
+    src = cv2.imread(str(src_dir / "babel.jpg"))
     h, w = src.shape[:2]
     cw = round(h * 4 / 3)
     x0 = (w - cw) // 2
-    return enlarge(src[:, x0:x0 + cw], WIDTH)
+    crop = src[:, x0:x0 + cw]
+    # a sharp source only needs scaling, a small one gets the mild sharpening of enlarge()
+    if crop.shape[1] >= WIDTH:
+        return cv2.resize(crop, (WIDTH, round(crop.shape[0] * WIDTH / crop.shape[1])), interpolation=cv2.INTER_AREA)
+    return enlarge(crop, WIDTH)
 
 
 def piece_mask(cell, tabs, scale):
@@ -117,13 +123,13 @@ def piece_photo(motif, row, col, tabs, turn, tilt, seed):
 
 # row, column (from 0), tabs (top, right, bottom, left), quarter turns, tilt in degrees
 PIECES = [
-    (4, 10, (1, -1, 1, -1), 0, 3),     # swirl in the sky
-    (2, 17, (-1, 1, -1, 1), 1, -4),    # moon
-    (14, 5, (1, -1, 0, -1), 2, 2),     # village at the bottom edge
+    (3, 11, (1, -1, 1, -1), 0, 3),     # red arches of the tower
+    (12, 17, (-1, 1, -1, 1), 1, -4),   # ship in the harbour
+    (11, 3, (1, 1, -1, -1), 2, 2),     # the king and his followers
 ]
 
 if __name__ == "__main__":
-    src_dir = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+    src_dir = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "tools" / "sample" / "source"
     OUT.mkdir(parents=True, exist_ok=True)
     motif = poster(src_dir)
     cv2.imwrite(str(OUT / "sample-poster.jpg"), motif, [cv2.IMWRITE_JPEG_QUALITY, 88])

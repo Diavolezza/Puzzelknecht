@@ -10,7 +10,7 @@ suggestions; pieces already placed drop out. Everything runs on the iPhone; the 
 
 The app speaks German when the iPhone is set to German, and English otherwise.
 
-No puzzle at hand? "Try the sample" opens Van Gogh's "The Starry Night" (public domain) as a 300-piece
+No puzzle at hand? "Try the sample" opens Pieter Bruegel the Elder's "The Tower of Babel" (public domain) as a 300-piece
 puzzle with three piece photos to tap. The piece photos are drawn from the motif by
 `tools/sample/make_sample.py`, they are not photos of a real puzzle.
 
@@ -101,7 +101,7 @@ and illustrators. To test yourself, put a picture and a folder of piece photos i
 MIT – see [LICENSE](LICENSE).
 
 OpenCV (Apache License 2.0) is included through [opencv-spm](https://github.com/yeatse/opencv-spm).
-The sample motifs (Van Gogh, Munch, Turner) are in the public domain.
+The sample motifs (Bruegel, Munch, Turner) are in the public domain.
 
 ## Privacy
 

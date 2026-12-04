@@ -14,7 +14,7 @@ the App Store Connect API, so this file is the single source.
 | Primary language | as chosen when the app record was created; both localizations are filled |
 | Primary category | Entertainment |
 | Secondary category | Utilities |
-| Content rights | Contains no third-party content except the sample motif, Vincent van Gogh, "The Starry Night" (1889, public domain) |
+| Content rights | Contains no third-party content except the sample motif, Pieter Bruegel the Elder, "The Tower of Babel" (1563, public domain) |
 | Copyright | 2026 Gerhard Wanner |
 | Price | Free |
 | Availability | All countries |
@@ -59,7 +59,7 @@ no in-app purchases, no parental controls or age assurance needed). Expected res
 ```
 Puzzleknecht shows where a jigsaw piece belongs. The user photographs the finished picture once (from the box or poster) and then photographs single pieces.
 
-You do not need a jigsaw puzzle to test the app: on the first screen, tap "Try the sample" (German: "Beispiel ausprobieren"). It opens a 300-piece puzzle of Van Gogh's "The Starry Night" (public domain) with three sample piece photos. Tap one of them: the app shows row and column, the spot in the picture and how to turn the piece. The sample can also be added again under Settings > Add the sample puzzle.
+You do not need a jigsaw puzzle to test the app: on the first screen, tap "Try the sample" (German: "Beispiel ausprobieren"). It opens a 300-piece puzzle of Bruegel's "The Tower of Babel" (public domain) with three sample piece photos. Tap one of them: the app shows row and column, the spot in the picture and how to turn the piece. The sample can also be added again under Settings > Add the sample puzzle.
 
 With a real puzzle: "New puzzle", photograph the box, enter the number of pieces, then "Photograph piece" with a single piece on a plain surface.
 
@@ -99,7 +99,7 @@ HOW IT WORKS
 • For plain pieces such as sky or water the app colours the area where the piece can be, instead of guessing a single spot.
 
 TRY IT FIRST
-No puzzle at hand? The built-in sample, Van Gogh's "The Starry Night" with 300 pieces, comes with three piece photos to tap.
+No puzzle at hand? The built-in sample, Bruegel's "The Tower of Babel" with 300 pieces, comes with three piece photos to tap.
 
 FOR PUZZLERS
 • Several puzzles at the same time, each with its own progress.
@@ -148,7 +148,7 @@ SO FUNKTIONIERT ES
 • Bei einfarbigen Teilen wie Himmel oder Wasser färbt die App den Bereich, in dem das Teil liegen kann, statt eine einzelne Stelle zu raten.
 
 ERST AUSPROBIEREN
-Kein Puzzle zur Hand? Das eingebaute Beispiel, die „Sternennacht“ von Van Gogh mit 300 Teilen, bringt drei Teilfotos zum Antippen mit.
+Kein Puzzle zur Hand? Das eingebaute Beispiel, der „Turmbau zu Babel“ von Bruegel mit 300 Teilen, bringt drei Teilfotos zum Antippen mit.
 
 FÜR PUZZLER
 • Mehrere Puzzles gleichzeitig, jedes mit eigenem Fortschritt.

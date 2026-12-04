@@ -80,6 +80,7 @@ struct PuzzleListView: View {
                     return
                 }
                 #endif
+                SamplePuzzle.refreshExisting(in: context)
                 if !onboardingShown {
                     onboardingShown = true
                     showOnboarding = true

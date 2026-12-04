@@ -11,7 +11,7 @@ braucht kein Netz.
 
 Ist das iPhone auf Deutsch eingestellt, spricht die App Deutsch, sonst Englisch.
 
-Kein Puzzle zur Hand? „Beispiel ausprobieren“ öffnet die „Sternennacht“ von Van Gogh (gemeinfrei) als Puzzle
+Kein Puzzle zur Hand? „Beispiel ausprobieren“ öffnet den „Turmbau zu Babel“ von Pieter Bruegel d. Ä. (gemeinfrei) als Puzzle
 mit 300 Teilen und drei Teilfotos zum Antippen. Die Teilfotos zeichnet `tools/sample/make_sample.py` aus dem
 Motiv, es sind keine Fotos eines echten Puzzles.
 
@@ -103,7 +103,7 @@ Wer selbst testet, legt ein Motiv und einen Ordner mit Teilfotos in einen Untero
 MIT – siehe [LICENSE](LICENSE).
 
 OpenCV (Apache-Lizenz 2.0) ist über [opencv-spm](https://github.com/yeatse/opencv-spm) eingebunden.
-Die Beispielmotive (Van Gogh, Munch, Turner) sind gemeinfrei.
+Die Beispielmotive (Bruegel, Munch, Turner) sind gemeinfrei.
 
 ## Datenschutz
 
