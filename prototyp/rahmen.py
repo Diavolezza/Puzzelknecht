@@ -33,6 +33,9 @@ def current(img, ws=600):
     tl=np.argmin(xs+ys); br=np.argmax(xs+ys); tr=np.argmax(xs-ys); bl=np.argmin(xs-ys)
     q=np.array([[xs[i],ys[i]] for i in (tl,tr,br,bl)],np.float32)/s
     return q, comp, thr, s
+
+
+def inner_frame(img, quad, R=800, band=0.25, strips=24):
     w1=np.linalg.norm(quad[1]-quad[0]); w2=np.linalg.norm(quad[2]-quad[3])
     h1=np.linalg.norm(quad[3]-quad[0]); h2=np.linalg.norm(quad[2]-quad[1])
     ar=(w1+w2)/(h1+h2); W,H=(R,int(R/ar)) if ar>=1 else (int(R*ar),R)
