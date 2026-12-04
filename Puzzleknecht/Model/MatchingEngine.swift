@@ -35,6 +35,8 @@ struct RectifiedPoster: @unchecked Sendable {
     /// Verkleinerte Fassung für die Anzeige im Formular. Das volle Motiv (bis 3600 Pixel) bei jedem
     /// Neuzeichnen zu skalieren, etwa wenn die Tastatur das Formular verschiebt, kostet spürbar Zeit.
     let preview: CGImage
+    /// Ecken im Foto (normiert, Ursprung oben links), aus denen das Motiv entzerrt wurde, sonst nil
+    var corners: [CGPoint]? = nil
     var aspect: Double { Double(image.width) / Double(image.height) }
 }
 
@@ -134,27 +136,38 @@ actor MatchingEngine {
     }
 
     /// Entzerrt ein Foto des Motivs (oder nimmt es unverändert) und erzeugt das JPEG zum Speichern.
-    func rectify(photo: Data, automatic: Bool) throws -> RectifiedPoster {
+    /// Mit `corners` (von Hand gesetzt, normiert) wird genau dieses Viereck entzerrt.
+    func rectify(photo: Data, automatic: Bool, corners manual: [CGPoint]? = nil) throws -> RectifiedPoster {
         guard let cg = Imaging.loadCGImage(data: photo, maxPixelSize: Self.posterPixels) else {
             throw EngineError.unreadable
         }
         // Unter etwa 1000 Pixeln Breite sind die Teile im Motiv nur noch 25 Pixel groß
         guard min(cg.width, cg.height) >= Self.minPosterSide else { throw EngineError.posterTooSmall }
         var image = cg
-        var found = false
-        if automatic {
-            let r = PosterRectification.rectify(cg)
-            image = r.image
-            found = r.found
+        var corners: [CGPoint]?
+        if let manual, let out = PosterRectification.warp(cg, corners: manual, inset: 0.002) {
+            image = out
+            corners = manual
+        } else if automatic, let d = PosterRectification.detect(cg),
+                  let out = PosterRectification.warp(cg, corners: d.corners, inset: d.innerFrame ? 0.007 : 0.004) {
+            image = out
+            corners = d.corners
         }
         guard let jpeg = Self.jpeg(image) else { throw EngineError.unreadable }
-        return RectifiedPoster(image: image, jpeg: jpeg, found: found, preview: Self.preview(of: image))
+        return RectifiedPoster(image: image, jpeg: jpeg, found: corners != nil, preview: Self.preview(of: image),
+                               corners: corners)
+    }
+
+    /// Das Foto selbst (richtig herum, verkleinert), zum Setzen der Ecken von Hand
+    func photoPreview(_ photo: Data) -> CGImage? {
+        Imaging.loadCGImage(data: photo, maxPixelSize: 1600)
     }
 
     /// Motiv um 90° im Uhrzeigersinn drehen.
     func rotate(_ poster: RectifiedPoster) throws -> RectifiedPoster {
         guard let r = Imaging.rotatedClockwise(poster.image), let jpeg = Self.jpeg(r) else { throw EngineError.unreadable }
-        return RectifiedPoster(image: r, jpeg: jpeg, found: poster.found, preview: Self.preview(of: r))
+        return RectifiedPoster(image: r, jpeg: jpeg, found: poster.found, preview: Self.preview(of: r),
+                               corners: poster.corners)
     }
 
     /// Gespeichertes Motiv (JPEG) um 90° im Uhrzeigersinn drehen.

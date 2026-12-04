@@ -769,6 +769,22 @@
         }
       }
     },
+    "Die vier Punkte auf die Ecken des Puzzlebilds ziehen, ohne Rand und Titel." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die vier Punkte auf die Ecken des Puzzlebilds ziehen, ohne Rand und Titel."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag the four points onto the corners of the puzzle picture, without border and title."
+          }
+        }
+      }
+    },
     "Diese Stelle ist schon als gelegt eingetragen, die Bildpunkte passen aber klar. Vermutlich wurde dort früher ein anderes Teil falsch eingetragen." : {
       "localizations" : {
         "de" : {
@@ -797,6 +813,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rotate"
+          }
+        }
+      }
+    },
+    "Ecke oben links" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecke oben links"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top left corner"
+          }
+        }
+      }
+    },
+    "Ecke oben rechts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecke oben rechts"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top right corner"
+          }
+        }
+      }
+    },
+    "Ecke unten links" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecke unten links"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom left corner"
+          }
+        }
+      }
+    },
+    "Ecke unten rechts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecke unten rechts"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom right corner"
+          }
+        }
+      }
+    },
+    "Ecken anpassen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecken anpassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjust corners"
+          }
+        }
+      }
+    },
+    "Ecken von Hand gesetzt." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecken von Hand gesetzt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corners set by hand."
           }
         }
       }
@@ -1377,18 +1489,18 @@
         }
       }
     },
-    "Kein Rand erkannt, es wird das ganze Foto verwendet." : {
+    "Kein Rand erkannt, es wird das ganze Foto verwendet. Mit „Ecken anpassen“ lässt sich das Bild von Hand zuschneiden." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein Rand erkannt, es wird das ganze Foto verwendet."
+            "value" : "Kein Rand erkannt, es wird das ganze Foto verwendet. Mit „Ecken anpassen“ lässt sich das Bild von Hand zuschneiden."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No edge found, the whole photo is used."
+            "value" : "No edge found, the whole photo is used. With \"Adjust corners\" you can crop the picture by hand."
           }
         }
       }
@@ -2509,6 +2621,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "About the app"
+          }
+        }
+      }
+    },
+    "Übernehmen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übernehmen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply"
           }
         }
       }

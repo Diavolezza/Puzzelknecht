@@ -15,6 +15,10 @@ struct PosterSettingsView: View {
     @State private var errorText: String?
     /// Vierteldrehungen gegenüber dem gespeicherten Motiv
     @State private var turns = 0
+    /// Das neue Foto und die Ecken, aus denen es entzerrt wurde (für „Ecken anpassen“)
+    @State private var photo: Data?
+    @State private var corners: [CGPoint]?
+    @State private var editCorners = false
 
     private var aspect: Double {
         guard let image, image.size.height > 0 else { return 1 }
@@ -48,6 +52,14 @@ struct PosterSettingsView: View {
                     }
                     .disabled(busy)
                     .listRowBackground(Color.clear)
+                    if photo != nil {
+                        Button {
+                            editCorners = true
+                        } label: {
+                            Label("Ecken anpassen", systemImage: "crop")
+                        }
+                        .disabled(busy)
+                    }
                     Button {
                         rotate()
                     } label: {
@@ -84,6 +96,13 @@ struct PosterSettingsView: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) { Button("Sichern") { save() }.disabled(busy) }
             }
+            .fullScreenCover(isPresented: $editCorners) {
+                if let photo {
+                    CornerEditorView(photo: photo, initial: corners) { c in
+                        replace(with: photo, corners: c)
+                    }
+                }
+            }
             .task {
                 data = puzzle.posterData
                 image = UIImage(data: data)
@@ -94,12 +113,14 @@ struct PosterSettingsView: View {
     }
 
     /// Neues Foto des Motivs: entzerren und so drehen, dass es zum Raster passt (Querformat bleibt Querformat).
-    private func replace(with photo: Data) {
+    private func replace(with photo: Data, corners manual: [CGPoint]? = nil) {
         busy = true
         errorText = nil
+        self.photo = photo
         Task {
             do {
-                var p = try await MatchingEngine.shared.rectify(photo: photo, automatic: true)
+                var p = try await MatchingEngine.shared.rectify(photo: photo, automatic: true, corners: manual)
+                corners = p.corners
                 if (p.aspect >= 1) != (cols >= rows) {
                     p = try await MatchingEngine.shared.rotate(p)
                 }

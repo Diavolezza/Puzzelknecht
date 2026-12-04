@@ -15,6 +15,9 @@ struct NewPuzzleView: View {
     @State private var photo: Data?
     @State private var poster: RectifiedPoster?
     @State private var automatic = true
+    /// Von Hand gesetzte Ecken (normiert im Foto); haben Vorrang vor der Erkennung
+    @State private var manualCorners: [CGPoint]?
+    @State private var editCorners = false
     /// Vierteldrehungen im Uhrzeigersinn gegenüber dem Foto, damit das Motiv so liegt wie das Puzzle
     @State private var turns = 0
     @State private var busy = false
@@ -47,8 +50,17 @@ struct NewPuzzleView: View {
                         }
                         .disabled(busy)
                         Toggle("Rand automatisch erkennen", isOn: $automatic)
-                        if automatic && !poster.found {
-                            Text("Kein Rand erkannt, es wird das ganze Foto verwendet.")
+                        Button {
+                            editCorners = true
+                        } label: {
+                            Label("Ecken anpassen", systemImage: "crop")
+                        }
+                        .disabled(busy || photo == nil)
+                        if manualCorners != nil {
+                            Text("Ecken von Hand gesetzt.")
+                                .font(.footnote).foregroundStyle(Theme.secondary)
+                        } else if automatic && !poster.found {
+                            Text("Kein Rand erkannt, es wird das ganze Foto verwendet. Mit „Ecken anpassen“ lässt sich das Bild von Hand zuschneiden.")
                                 .font(.footnote).foregroundStyle(Theme.secondary)
                         }
                     } else if busy {
@@ -59,6 +71,7 @@ struct NewPuzzleView: View {
                     }
                     PhotoSourceButtons(cameraTitle: poster == nil ? "Motiv fotografieren" : "Neu fotografieren", cameraMode: .poster) { data in
                         photo = data
+                        manualCorners = nil
                         rectify()
                     }
                     .listRowBackground(Color.clear)
@@ -113,7 +126,18 @@ struct NewPuzzleView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Sichern") { save() }.disabled(poster == nil) }
             }
             .onChange(of: pieceCount) { _, _ in guessGrid() }
-            .onChange(of: automatic) { _, _ in rectify() }
+            .onChange(of: automatic) { _, _ in
+                manualCorners = nil
+                rectify()
+            }
+            .fullScreenCover(isPresented: $editCorners) {
+                if let photo {
+                    CornerEditorView(photo: photo, initial: manualCorners ?? poster?.corners) { corners in
+                        manualCorners = corners
+                        rectify()
+                    }
+                }
+            }
         }
     }
 
@@ -150,7 +174,8 @@ struct NewPuzzleView: View {
         errorText = nil
         Task {
             do {
-                var p = try await MatchingEngine.shared.rectify(photo: photo, automatic: automatic)
+                var p = try await MatchingEngine.shared.rectify(photo: photo, automatic: automatic,
+                                                                corners: manualCorners)
                 for _ in 0..<turns { p = try await MatchingEngine.shared.rotate(p) }
                 poster = p
                 guessGrid()

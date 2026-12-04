@@ -176,11 +176,25 @@ public enum PieceSegmentation {
 
 /// Entzerren des Motivs (Poster oder Schachteldeckel).
 public enum PosterRectification {
+    /// Erkannte Ecken des Motivs (oben links, oben rechts, unten rechts, unten links), normiert auf 0…1
+    /// mit Ursprung oben links, und ob es der Rahmen um das Puzzlebild ist (dann etwas mehr abschneiden).
+    public struct Detection {
+        public let corners: [CGPoint]
+        public let innerFrame: Bool
+    }
+
     /// Liefert das entzerrte Motiv; wird kein Rand gefunden, das unveränderte Bild.
-    /// Zuerst über den Farbabstand zum Untergrund (zuverlässig auf dem Tisch), sonst mit der
-    /// Rechteckerkennung von Vision. Hat das Poster oder die Schachtel einen Rand um das Puzzlebild
-    /// (Titel, weiße Linie), wird nur das Bild innerhalb dieses Rahmens genommen.
     public static func rectify(_ cg: CGImage) -> (image: CGImage, found: Bool) {
+        if let d = detect(cg), let out = warp(cg, corners: d.corners, inset: d.innerFrame ? 0.007 : 0.004) {
+            return (out, true)
+        }
+        return (cg, false)
+    }
+
+    /// Sucht das Motiv: zuerst über den Farbabstand zum Untergrund (zuverlässig auf dem Tisch), sonst mit
+    /// der Rechteckerkennung von Vision. Hat das Poster oder die Schachtel einen Rand um das Puzzlebild
+    /// (Titel, weiße Linie), zählt nur das Bild innerhalb dieses Rahmens.
+    public static func detect(_ cg: CGImage) -> Detection? {
         let small = Imaging.rgbImage(from: cg, maxSide: 800)
         let outer = PosterOutline.corners(in: small, workingSize: 600)
         // 1. Rahmen innerhalb des gefundenen Posters; 2. sonst im ganzen Foto (das Poster füllt das Bild
@@ -191,18 +205,21 @@ public enum PosterRectification {
         let inner = outer.flatMap { PosterOutline.innerFrame(in: small, outer: $0) }
             ?? PosterOutline.innerFrame(in: small, outer: whole)
         if let c = inner ?? outer {
-            let f = Double(cg.width) / Double(small.width)
-            let h = Double(cg.height)
-            // Bildpixel (Ursprung oben links) → Core-Image-Koordinaten (Ursprung unten links)
-            func pt(_ p: PosterOutline.Point) -> CGPoint { CGPoint(x: p.x * f, y: h - p.y * f) }
-            // Am inneren Rahmen etwas mehr abschneiden: die feine Linie selbst gehört nicht zum Puzzle
-            if let out = perspective(cg, topLeft: pt(c[0]), topRight: pt(c[1]),
-                                     bottomRight: pt(c[2]), bottomLeft: pt(c[3]),
-                                     inset: inner == nil ? 0.004 : 0.007) {
-                return (out, true)
-            }
+            let w = Double(small.width), h = Double(small.height)
+            return Detection(corners: c.map { CGPoint(x: $0.x / w, y: $0.y / h) }, innerFrame: inner != nil)
         }
-        return rectifyWithVision(cg)
+        return detectWithVision(cg)
+    }
+
+    /// Entzerrt das Viereck mit den normierten Ecken (Ursprung oben links) und schneidet `inset`
+    /// (Anteil der längeren Seite) ringsum ab.
+    public static func warp(_ cg: CGImage, corners c: [CGPoint], inset: Double) -> CGImage? {
+        guard c.count == 4 else { return nil }
+        let w = CGFloat(cg.width), h = CGFloat(cg.height)
+        // normiert, oben links → Core-Image-Koordinaten (Ursprung unten links)
+        func pt(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x * w, y: h - p.y * h) }
+        return perspective(cg, topLeft: pt(c[0]), topRight: pt(c[1]), bottomRight: pt(c[2]),
+                           bottomLeft: pt(c[3]), inset: inset)
     }
 
     /// Perspektivisch entzerren und einen schmalen Rand (Kante des Posters) abschneiden.
@@ -221,7 +238,7 @@ public enum PosterRectification {
         return ctx.createCGImage(out, from: e.insetBy(dx: m, dy: m))
     }
 
-    static func rectifyWithVision(_ cg: CGImage) -> (image: CGImage, found: Bool) {
+    static func detectWithVision(_ cg: CGImage) -> Detection? {
         let req = VNDetectRectanglesRequest()
         req.minimumAspectRatio = 0.2
         req.maximumAspectRatio = 1.0
@@ -230,16 +247,11 @@ public enum PosterRectification {
         req.quadratureTolerance = 25
         req.minimumConfidence = 0.3
         let handler = VNImageRequestHandler(cgImage: cg, options: [:])
-        guard (try? handler.perform([req])) != nil, let r = req.results?.first else { return (cg, false) }
-
-        // Vision: normiert, Ursprung unten links – wie Core Image
-        let w = CGFloat(cg.width), h = CGFloat(cg.height)
-        func pt(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x * w, y: p.y * h) }
-        guard let res = perspective(cg, topLeft: pt(r.topLeft), topRight: pt(r.topRight),
-                                    bottomRight: pt(r.bottomRight), bottomLeft: pt(r.bottomLeft)) else {
-            return (cg, false)
-        }
-        return (res, true)
+        guard (try? handler.perform([req])) != nil, let r = req.results?.first else { return nil }
+        // Vision: normiert, Ursprung unten links
+        func pt(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x, y: 1 - p.y) }
+        return Detection(corners: [pt(r.topLeft), pt(r.topRight), pt(r.bottomRight), pt(r.bottomLeft)],
+                         innerFrame: false)
     }
 }
 #endif
