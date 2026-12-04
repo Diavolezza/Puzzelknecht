@@ -34,8 +34,8 @@ xcodebuild -project Puzzleknecht.xcodeproj -scheme Puzzleknecht -configuration R
 plutil -p "$ARCHIVE/Info.plist" | grep -E "CFBundleShortVersionString|CFBundleVersion|SigningIdentity|Team" || true
 echo "▸ exporting$([ "$MODE" = "--no-upload" ] && echo "" || echo " and uploading to App Store Connect")"
 xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportPath build/release/export \
-  -exportOptionsPlist build/release/ExportOptions.plist -allowProvisioningUpdates > build/release/export.log 2>&1
-grep -E "error|Upload|uploaded|EXPORT" build/release/export.log | tail -15
+  -exportOptionsPlist build/release/ExportOptions.plist -allowProvisioningUpdates > build/release/export.log 2>&1 || true
+grep -E "error|Error|Upload|uploaded|EXPORT|FAILED" build/release/export.log | tail -15 || true
 grep -q "EXPORT SUCCEEDED" build/release/export.log || { echo "** export or upload failed – see build/release/export.log **"; exit 1; }
 echo "$BUILD" > build/last-build
 echo "▸ build $BUILD – App Store Connect needs 5–30 minutes to process it."
