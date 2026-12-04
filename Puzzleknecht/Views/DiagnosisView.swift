@@ -27,14 +27,12 @@ struct DiagnosisView: View {
 
                 if known {
                     Section {
-                        ZStack {
-                            Theme.stage
-                            PosterGridView(image: poster, grid: puzzle.grid, placed: puzzle.placed,
-                                           highlight: CellHighlight(rows: row...row, cols: col...col, dimOutside: false),
-                                           onTapCell: { r, c in row = r; col = c })
-                        }
-                        .frame(maxHeight: 360)
-                        .listRowInsets(Theme.imageRowInsets)
+                        PosterGridView(image: poster, grid: puzzle.grid, placed: puzzle.placed,
+                                       highlight: CellHighlight(rows: row...row, cols: col...col, dimOutside: false),
+                                       onTapCell: { r, c in row = r; col = c })
+                            .frame(maxHeight: 360)
+                            .frame(maxWidth: .infinity)
+                            .listRowInsets(Theme.imageRowInsets)
                         Stepper(value: $row, in: 0...(puzzle.rows - 1)) {
                             Text("Reihe \(row + 1)")
                         }

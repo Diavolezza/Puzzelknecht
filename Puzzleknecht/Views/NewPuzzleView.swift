@@ -34,12 +34,10 @@ struct NewPuzzleView: View {
             Form {
                 Section {
                     if let poster {
-                        ZStack {
-                            Theme.stage
-                            PosterGridView(image: UIImage(cgImage: poster.preview), grid: grid)
-                        }
-                        .frame(maxHeight: 360)
-                        .listRowInsets(Theme.imageRowInsets)
+                        PosterGridView(image: UIImage(cgImage: poster.preview), grid: grid)
+                            .frame(maxHeight: 360)
+                            .frame(maxWidth: .infinity)
+                            .listRowInsets(Theme.imageRowInsets)
                         BoxChoice(options: [(true, "Querformat"), (false, "Hochformat")], selection: landscape)
                             .disabled(busy)
                             .accessibilityLabel(Text("Format"))

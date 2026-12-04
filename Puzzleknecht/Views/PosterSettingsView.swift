@@ -34,12 +34,10 @@ struct PosterSettingsView: View {
             Form {
                 Section {
                     if let image {
-                        ZStack {
-                            Theme.stage
-                            PosterGridView(image: image, grid: PuzzleGrid(rows: rows, cols: cols))
-                        }
-                        .frame(maxHeight: 360)
-                        .listRowInsets(Theme.imageRowInsets)
+                        PosterGridView(image: image, grid: PuzzleGrid(rows: rows, cols: cols))
+                            .frame(maxHeight: 360)
+                            .frame(maxWidth: .infinity)
+                            .listRowInsets(Theme.imageRowInsets)
                     }
                     if busy {
                         HStack(spacing: 12) {

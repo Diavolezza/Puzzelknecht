@@ -23,7 +23,8 @@ enum Theme {
     /// Grund unter dem Motiv, in beiden Modi dunkel
     static let stage = Color(hex: 0x141518)
     /// Abstand eines Bilds in einer Formularzeile: so weit eingerückt wie die übrigen Zeilen und
-    /// frei von den runden Ecken des Abschnitts, damit das Bild rundum eckig bleibt.
+    /// frei von den runden Ecken des Abschnitts, damit das Bild rundum eckig bleibt. Ohne dunklen
+    /// Grund daneben: Ein Hochformat steht mittig auf dem Papierton.
     static let imageRowInsets = EdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 20)
 }
 
