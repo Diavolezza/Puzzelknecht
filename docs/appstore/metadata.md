@@ -172,7 +172,7 @@ The text for the version being prepared (`VERSION` in `tools/appstore/appstore.p
 
 ```
 • Posters and boxes with a border: the picture inside the frame line is now found and cut out on its own.
-• New: “Adjust corners” – set the four corners of the picture by hand, with a magnifier. Dragged slowly, a point moves more finely than your finger.
+• New: “Adjust corners” – set the four corners of the picture by hand: zoom in with two fingers, with a magnifier while dragging.
 • New sample puzzle: The Tower of Babel by Pieter Bruegel the Elder.
 • Small fixes in the layout.
 ```
@@ -181,7 +181,7 @@ The text for the version being prepared (`VERSION` in `tools/appstore/appstore.p
 
 ```
 • Poster und Schachteln mit Rand: Das Bild innerhalb der Rahmenlinie wird jetzt selbst gefunden und ausgeschnitten.
-• Neu: „Ecken anpassen“ – die vier Ecken des Bilds von Hand setzen, mit Lupe. Langsam gezogen bewegt sich ein Punkt feiner als der Finger.
+• Neu: „Ecken anpassen“ – die vier Ecken des Bilds von Hand setzen: mit zwei Fingern vergrößern, beim Ziehen mit Lupe.
 • Neues Beispielpuzzle: Der Turmbau zu Babel von Pieter Bruegel dem Älteren.
 • Kleine Korrekturen in der Darstellung.
 ```

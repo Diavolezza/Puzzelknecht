@@ -158,9 +158,10 @@ actor MatchingEngine {
                                corners: corners)
     }
 
-    /// Das Foto selbst (richtig herum, verkleinert), zum Setzen der Ecken von Hand
+    /// Das Foto selbst (richtig herum, bis 4096 px), zum Setzen der Ecken von Hand: so scharf,
+    /// dass es sich beim Vergrößern bis zu den einzelnen Bildpunkten des Fotos lohnt
     func photoPreview(_ photo: Data) -> CGImage? {
-        Imaging.loadCGImage(data: photo, maxPixelSize: 1600)
+        Imaging.loadCGImage(data: photo, maxPixelSize: 4096)
     }
 
     /// Motiv um 90° im Uhrzeigersinn drehen.

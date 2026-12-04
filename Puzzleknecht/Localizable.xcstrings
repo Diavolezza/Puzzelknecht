@@ -769,18 +769,18 @@
         }
       }
     },
-    "Die vier Punkte auf die Ecken des Puzzlebilds ziehen, ohne Rand und Titel. Langsam gezogen bewegt sich ein Punkt feiner als der Finger." : {
+    "Die vier Punkte auf die Ecken des Puzzlebilds ziehen, ohne Rand und Titel. Mit zwei Fingern vergrößern, mit einem verschieben, Doppeltippen zeigt wieder alles." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die vier Punkte auf die Ecken des Puzzlebilds ziehen, ohne Rand und Titel. Langsam gezogen bewegt sich ein Punkt feiner als der Finger."
+            "value" : "Die vier Punkte auf die Ecken des Puzzlebilds ziehen, ohne Rand und Titel. Mit zwei Fingern vergrößern, mit einem verschieben, Doppeltippen zeigt wieder alles."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drag the four points onto the corners of the puzzle picture, without border and title. Dragged slowly, a point moves more finely than your finger."
+            "value" : "Drag the four points onto the corners of the puzzle picture, without border and title. Pinch with two fingers to zoom, drag with one to move, double-tap to see everything again."
           }
         }
       }
