@@ -404,3 +404,59 @@ final class PieceMaskTests: XCTestCase {
         XCTAssertNil(PosterOutline.pieceMask(in: RGBImage(width: 200, height: 200, repeating: 180)))
     }
 }
+
+final class InnerFrameTests: XCTestCase {
+    typealias P = PosterOutline.Point
+
+    /// Poster mit blauem Rand, weißer Linie und Bild darin; `frame` false: Bild bis an den Papierrand
+    private func poster(frame: Bool) -> RGBImage {
+        let w = 400, h = 300
+        var img = RGBImage(width: w, height: h, repeating: 120)
+        for y in 30..<270 {
+            for x in 40..<360 {
+                let i = y * w + x
+                var (r, g, b): (Float, Float, Float) = (30, 50, 140)          // blauer Rand
+                let inPicture = frame ? (x >= 70 && x < 330 && y >= 52 && y < 248) : true
+                let onLine = frame && !inPicture && x >= 67 && x < 333 && y >= 49 && y < 251
+                if onLine { (r, g, b) = (250, 250, 250) }
+                if inPicture {
+                    // Bild: weiche Farbverläufe mit etwas Struktur
+                    let fx = Float(x), fy = Float(y)
+                    r = 140 + 60 * sin(fx / 9) * cos(fy / 13)
+                    g = 110 + 50 * sin(fy / 7 + fx / 23)
+                    b = 90 + 40 * cos(fx / 17)
+                }
+                img.r.data[i] = r; img.g.data[i] = g; img.b.data[i] = b
+            }
+        }
+        return img
+    }
+
+    func testFindsTheWhiteFrame() {
+        let outer = [P(x: 40, y: 30), P(x: 360, y: 30), P(x: 360, y: 270), P(x: 40, y: 270)]
+        guard let q = PosterOutline.innerFrame(in: poster(frame: true), outer: outer) else {
+            return XCTFail("kein innerer Rahmen gefunden")
+        }
+        let expected = [P(x: 68, y: 50), P(x: 332, y: 50), P(x: 332, y: 250), P(x: 68, y: 250)]
+        for (a, e) in zip(q, expected) {
+            XCTAssertEqual(a.x, e.x, accuracy: 5)
+            XCTAssertEqual(a.y, e.y, accuracy: 5)
+        }
+    }
+
+    func testNoFrameWhenThePictureFillsThePoster() {
+        let outer = [P(x: 40, y: 30), P(x: 360, y: 30), P(x: 360, y: 270), P(x: 40, y: 270)]
+        XCTAssertNil(PosterOutline.innerFrame(in: poster(frame: false), outer: outer))
+    }
+
+    func testHomographyMapsCorners() {
+        let src = [P(x: 0, y: 0), P(x: 100, y: 0), P(x: 100, y: 50), P(x: 0, y: 50)]
+        let dst = [P(x: 10, y: 20), P(x: 210, y: 5), P(x: 230, y: 130), P(x: 0, y: 140)]
+        guard let hmg = Homography(from: src, to: dst) else { return XCTFail() }
+        for (s, d) in zip(src, dst) {
+            let p = hmg.apply(s)
+            XCTAssertEqual(p.x, d.x, accuracy: 1e-6)
+            XCTAssertEqual(p.y, d.y, accuracy: 1e-6)
+        }
+    }
+}

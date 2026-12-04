@@ -178,16 +178,27 @@ public enum PieceSegmentation {
 public enum PosterRectification {
     /// Liefert das entzerrte Motiv; wird kein Rand gefunden, das unveränderte Bild.
     /// Zuerst über den Farbabstand zum Untergrund (zuverlässig auf dem Tisch), sonst mit der
-    /// Rechteckerkennung von Vision.
+    /// Rechteckerkennung von Vision. Hat das Poster oder die Schachtel einen Rand um das Puzzlebild
+    /// (Titel, weiße Linie), wird nur das Bild innerhalb dieses Rahmens genommen.
     public static func rectify(_ cg: CGImage) -> (image: CGImage, found: Bool) {
         let small = Imaging.rgbImage(from: cg, maxSide: 800)
-        if let c = PosterOutline.corners(in: small, workingSize: 600) {
+        let outer = PosterOutline.corners(in: small, workingSize: 600)
+        // 1. Rahmen innerhalb des gefundenen Posters; 2. sonst im ganzen Foto (das Poster füllt das Bild
+        // oder hebt sich kaum vom Tisch ab, z. B. dunkelblau auf dunklem Stein); 3. sonst das Poster selbst
+        let whole = [PosterOutline.Point(x: 0, y: 0), PosterOutline.Point(x: Double(small.width), y: 0),
+                     PosterOutline.Point(x: Double(small.width), y: Double(small.height)),
+                     PosterOutline.Point(x: 0, y: Double(small.height))]
+        let inner = outer.flatMap { PosterOutline.innerFrame(in: small, outer: $0) }
+            ?? PosterOutline.innerFrame(in: small, outer: whole)
+        if let c = inner ?? outer {
             let f = Double(cg.width) / Double(small.width)
             let h = Double(cg.height)
             // Bildpixel (Ursprung oben links) → Core-Image-Koordinaten (Ursprung unten links)
             func pt(_ p: PosterOutline.Point) -> CGPoint { CGPoint(x: p.x * f, y: h - p.y * f) }
+            // Am inneren Rahmen etwas mehr abschneiden: die feine Linie selbst gehört nicht zum Puzzle
             if let out = perspective(cg, topLeft: pt(c[0]), topRight: pt(c[1]),
-                                     bottomRight: pt(c[2]), bottomLeft: pt(c[3])) {
+                                     bottomRight: pt(c[2]), bottomLeft: pt(c[3]),
+                                     inset: inner == nil ? 0.004 : 0.007) {
                 return (out, true)
             }
         }
@@ -196,7 +207,7 @@ public enum PosterRectification {
 
     /// Perspektivisch entzerren und einen schmalen Rand (Kante des Posters) abschneiden.
     static func perspective(_ cg: CGImage, topLeft: CGPoint, topRight: CGPoint,
-                            bottomRight: CGPoint, bottomLeft: CGPoint) -> CGImage? {
+                            bottomRight: CGPoint, bottomLeft: CGPoint, inset: Double = 0.004) -> CGImage? {
         let f = CIFilter.perspectiveCorrection()
         f.inputImage = CIImage(cgImage: cg)
         f.topLeft = topLeft
@@ -206,7 +217,7 @@ public enum PosterRectification {
         guard let out = f.outputImage else { return nil }
         let ctx = CIContext(options: [.useSoftwareRenderer: false])
         let e = out.extent
-        let m = 0.004 * max(e.width, e.height)
+        let m = inset * max(e.width, e.height)
         return ctx.createCGImage(out, from: e.insetBy(dx: m, dy: m))
     }
 
