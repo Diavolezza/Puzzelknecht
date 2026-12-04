@@ -39,7 +39,7 @@ struct NewPuzzleView: View {
                             PosterGridView(image: UIImage(cgImage: poster.preview), grid: grid)
                         }
                         .frame(maxHeight: 360)
-                        .listRowInsets(EdgeInsets())
+                        .listRowInsets(Theme.imageRowInsets)
                         BoxChoice(options: [(true, "Querformat"), (false, "Hochformat")], selection: landscape)
                             .disabled(busy)
                             .accessibilityLabel(Text("Format"))

@@ -39,7 +39,7 @@ struct PosterSettingsView: View {
                             PosterGridView(image: image, grid: PuzzleGrid(rows: rows, cols: cols))
                         }
                         .frame(maxHeight: 360)
-                        .listRowInsets(EdgeInsets())
+                        .listRowInsets(Theme.imageRowInsets)
                     }
                     if busy {
                         HStack(spacing: 12) {
