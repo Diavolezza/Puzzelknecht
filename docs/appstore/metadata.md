@@ -171,17 +171,17 @@ The text for the version being prepared (`VERSION` in `tools/appstore/appstore.p
 **What's new** (max. 4000)
 
 ```
-• Questions before deleting or resetting now appear as a clear dialog in the middle of the screen.
-• Send a diagnosis or your statistics straight by mail: address, subject and file are already filled in.
-• Recommend Puzzleknecht or rate it in the App Store, both in the settings.
-• Small fixes in the menu.
+• Posters and boxes with a border: the picture inside the frame line is now found and cut out on its own.
+• New: “Adjust corners” – set the four corners of the picture by hand, with a magnifier. Dragged slowly, a point moves more finely than your finger.
+• New sample puzzle: The Tower of Babel by Pieter Bruegel the Elder.
+• Small fixes in the layout.
 ```
 
 **Neu in dieser Version** (max. 4000)
 
 ```
-• Rückfragen vor dem Löschen oder Zurücksetzen erscheinen jetzt als klares Fenster in der Bildschirmmitte.
-• Diagnose oder Statistik direkt per Mail senden: Adresse, Betreff und Datei sind schon eingetragen.
-• Puzzleknecht weiterempfehlen oder im App Store bewerten, beides in den Einstellungen.
-• Kleine Korrekturen im Menü.
+• Poster und Schachteln mit Rand: Das Bild innerhalb der Rahmenlinie wird jetzt selbst gefunden und ausgeschnitten.
+• Neu: „Ecken anpassen“ – die vier Ecken des Bilds von Hand setzen, mit Lupe. Langsam gezogen bewegt sich ein Punkt feiner als der Finger.
+• Neues Beispielpuzzle: Der Turmbau zu Babel von Pieter Bruegel dem Älteren.
+• Kleine Korrekturen in der Darstellung.
 ```
