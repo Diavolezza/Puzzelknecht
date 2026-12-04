@@ -10,9 +10,9 @@ struct CornerEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var image: UIImage?
     @State private var corners: [CGPoint] = CornerEditorView.defaultCorners
-    /// Ecke, die gerade gezogen wird, und wo sie beim Anfassen lag
+    /// Ecke, die gerade gezogen wird, und der Fingerweg bis zum letzten Schritt
     @State private var dragging: Int?
-    @State private var dragStart: CGPoint = .zero
+    @State private var lastTranslation: CGSize = .zero
 
     static let defaultCorners = [CGPoint(x: 0.08, y: 0.08), CGPoint(x: 0.92, y: 0.08),
                                  CGPoint(x: 0.92, y: 0.92), CGPoint(x: 0.08, y: 0.92)]
@@ -36,7 +36,7 @@ struct CornerEditorView: View {
                                 }
                                 if let i = dragging {
                                     loupe(image, corner: corners[i], frame: frame)
-                                        .position(x: corners[i].x < 0.5 ? geo.size.width - 76 : 76, y: 76)
+                                        .position(x: corners[i].x < 0.5 ? geo.size.width - 86 : 86, y: 86)
                                 }
                             }
                             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
@@ -47,7 +47,7 @@ struct CornerEditorView: View {
                     }
                 }
                 VStack(spacing: 12) {
-                    Text("Die vier Punkte auf die Ecken des Puzzlebilds ziehen, ohne Rand und Titel.")
+                    Text("Die vier Punkte auf die Ecken des Puzzlebilds ziehen, ohne Rand und Titel. Langsam gezogen bewegt sich ein Punkt feiner als der Finger.")
                         .font(.footnote)
                         .foregroundStyle(Theme.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -121,10 +121,17 @@ struct CornerEditorView: View {
                     .onChanged { v in
                         if dragging != i {
                             dragging = i
-                            dragStart = corners[i]
+                            lastTranslation = .zero
                         }
-                        corners[i] = CGPoint(x: min(1, max(0, dragStart.x + v.translation.width / frame.width)),
-                                             y: min(1, max(0, dragStart.y + v.translation.height / frame.height)))
+                        // Langsam gezogen bewegt sich der Punkt nur ein Viertel so weit wie der Finger,
+                        // zum genauen Setzen; schnell gezogen folgt er ihm ganz.
+                        let speed = hypot(v.velocity.width, v.velocity.height)
+                        let gain = 0.25 + 0.75 * min(1, max(0, (speed - 60) / 340))
+                        let dx = (v.translation.width - lastTranslation.width) * gain
+                        let dy = (v.translation.height - lastTranslation.height) * gain
+                        lastTranslation = v.translation
+                        corners[i] = CGPoint(x: min(1, max(0, corners[i].x + dx / frame.width)),
+                                             y: min(1, max(0, corners[i].y + dy / frame.height)))
                     }
                     .onEnded { _ in dragging = nil }
             )
@@ -132,9 +139,9 @@ struct CornerEditorView: View {
                                                          "Ecke unten rechts", "Ecke unten links"][i])))
     }
 
-    /// Lupe: dreifach vergrößert um die gezogene Ecke, mit Fadenkreuz
+    /// Lupe: vierfach vergrößert um die gezogene Ecke, mit Fadenkreuz
     private func loupe(_ image: UIImage, corner: CGPoint, frame: CGRect) -> some View {
-        let d: CGFloat = 120, zoom: CGFloat = 3
+        let d: CGFloat = 140, zoom: CGFloat = 4
         let w = frame.width * zoom, h = frame.height * zoom
         return Image(uiImage: image)
             .resizable()
